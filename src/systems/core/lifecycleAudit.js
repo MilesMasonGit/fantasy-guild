@@ -2,7 +2,7 @@ import {
     FOUNDATION_KINDS, RESPAWN_MODES, respawnOf, foundationTierOf, foundationMinTierOf, foundationTierMeets,
     STATION_KINDS, stationKindOffers, isRetiredStationKind, retiredStationKindsOf, stationKindLabel,
     stationKindSkill, stationKindsOfSkill, recipeStationKinds,
-    groveTieOf, shrineOf, offeringTermsOf, chargesOf, cropTermsOf
+    groveTieOf, shrineOf, offeringTermsOf, chargesOf, cropTermsOf, isPlantingRecipe
 } from '../../config/registries/tokenConstants.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { HIDEOUT_KIND } from '../../config/registries/crime.js';
@@ -530,6 +530,11 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
         } else if (!tokens[outputs[0].tokenId]) {
             recipeError(recipe, 'outputs[0].tokenId', `builds ${show(outputs[0].tokenId)}, which does not exist.`);
         }
+        // A planting recipe is any skill's (Farming's Fields, Forestry's Forests): nobody builds it.
+        const planting = isPlantingRecipe(recipe);
+        if (planting && !(Number(recipe.plant.growMs) > 0)) {
+            recipeError(recipe, 'plant.growMs', `grows for ${show(recipe.plant.growMs ?? 'blank')} ms; it must be more than 0.`);
+        }
         if (hasValue(recipe.foundationMinTier) && !isPositiveInteger(recipe.foundationMinTier)) {
             recipeError(recipe, 'foundationMinTier', `minimum Foundation tier is ${show(recipe.foundationMinTier)}; it must be a whole number of 1 or more.`);
         }
@@ -550,7 +555,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 .filter((t) => t?.foundation?.kind === kind && skillIds.has(t.foundation.skill))
                 .map((t) => t.foundation.skill));
             const mismatched = [...skills].filter((s) => s !== recipe.skill);
-            if (mismatched.length > 0) {
+            if (!planting && mismatched.length > 0) {
                 recipeError(recipe, 'skill',
                     `is a ${show(recipe.skill ?? 'blank')} recipe, but ${kind} Foundations are built with ${mismatched.join(', ')}.`);
             }
