@@ -19,6 +19,7 @@ Every item and Token of every skill, levels 1 to 99, is decided over the next fe
 - **The seven metals and seven woods stay.** Give each tier character through special items and looks, and cut copies that add nothing.
 - **The better idea usually beats existing art.** Say when a change would waste a finished drawing, look for another use for it first, and let the owner decide.
 - **One skill at a time, a group at a time**: proposals go on the Guild Art Board, the owner gives verdicts, the open points are settled in chat, and each finished skill gets one change pack. Mining is first.
+- **Several passes.** The first pass rules on what exists and fixes it; empty levels are filled on a second or third pass: "This won't be the last review we do, and when we need to fill in gaps we'll address it on a second or third pass." Until then, don't draft new content to fill a gap (this pauses the standing drafts of T-1014).
 
 ## Rules for items
 

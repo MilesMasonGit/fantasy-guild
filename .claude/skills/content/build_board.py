@@ -115,6 +115,7 @@ def apply_drafts(doc_, view, by_id, files, ship):
             v = by_id[eid]
             if d.get('art'):
                 v['art'], v['artFrom'] = d['art'], 'draft'
+                v.pop('artNote', None)
         v['draft'] = {'op': op, 'why': d.get('why', ''), 'changes': lst(d.get('changes')), 'at': d.get('at') or review.get('at', '')}
         if d.get('sprite'):
             if v.get('sprite') and v['sprite'] != 'sprites/' + d['sprite'] + '.png':
@@ -122,8 +123,10 @@ def apply_drafts(doc_, view, by_id, files, ship):
             v['sprite'] = ship(d['sprite'])
             v.pop('sameSprite', None)
             v.pop('spriteGuess', None)
+        # What the change moves on the board itself, such as the skill and level it is filed under.
+        v.update(d.get('set') or {})
+        v['rung'] = cat.rung(v.get('level'))
         v['needsArt'] = v['art'] in ('N', 'A') or not v.get('sprite')
-        v['review'] = True
     view.extend(added.values())
     by_id.update(added)
     for eid in lst(review.get('ids')):
@@ -454,6 +457,10 @@ def main():
         v['artFrom'] = 'catalogue' if catc and catc.get('art') else 'files'
         if catc and catc.get('artNote'):
             v['artNote'] = catc['artNote']
+        if kind == 'items' and sid in files and sid.startswith('t_'):
+            # A Token's picture is 64 px, an item's 32: the item still needs its own.
+            v['art'], v['artFrom'] = 'N', 'files'
+            v['artNote'] = "shows a Token's 64 px picture; items are 32 px"
         if sid and sid in files:
             v['sprite'] = ship(sid)
         else:

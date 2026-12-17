@@ -173,6 +173,8 @@ player for these is T-138 (built when the first strips exist).
   - Drink
   - Consumable (potions, scrolls)
 
+**Map items, size undecided (owner, 2026-12-16).** All 32 map items (9 Prospecting Maps, 23 camp maps) show a Token's 64 px picture. Either each gets a 32 x 32 item picture, or the game learns to show "large items" at a bigger size. Hold the drawing until the owner picks.
+
 ## 4. Skill loops (brief 230)
 
 From the skill loops interview (owner, 2026-10-22 to 2026-10-24,

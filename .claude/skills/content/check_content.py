@@ -122,7 +122,7 @@ def main():
                              {'ok': 'keep it', 'cut': 'cut it', 'change': 'change it'}[verdict(r)]
                              ) + (f" ({r['note']})" if r.get('note') and not r.get('handled') else '')
         answers = [f"{d['op']}: {name(k)} ({k}): {says(d, rows.get(k, {}))}" for k, d in drafts.items()]
-        lost = sorted(k for k in rows if k not in cms_ids and k not in by_id) if cms_ids else []
+        lost = sorted(k for k, r in rows.items() if k not in cms_ids and k not in by_id and not r.get('handled')) if cms_ids else []
         for title, items in (('Proposals on the board and what the owner said', answers), ('Locked entries (ask the owner before changing these)', locked),
                              ('Change it notes waiting', notes('change')), ('Cut notes waiting', notes('cut')),
                              ('Notes with no verdict waiting', bare), ('Comments open (oldest first)', open_c),

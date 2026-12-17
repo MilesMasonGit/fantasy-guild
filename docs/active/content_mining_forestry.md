@@ -2,7 +2,18 @@ Status: approved 2026-11-04, **Mining and Forestry amended 2026-11-24 by the own
 
 # Content roadmap: Mining and Forestry Tokens
 
-*Mining is open again in the full content review (owner, 2026-12-16; [the rules](../reference/CONTENT_PHILOSOPHY.md)). Group 1, ores, stones and their veins, is on the Guild Art Board with its proposals in [content_drafts.json](content_drafts.json). Group 2: gems, the Geode, comets, Fallen Star, Fossil Bed and the empty levels 91 to 98. Group 3: Prospecting Maps, the Scrap Heap and the rusty tools.*
+*Mining is open again in the full content review (owner, 2026-12-16; [the rules](../reference/CONTENT_PHILOSOPHY.md)). The proposals are in [content_drafts.json](content_drafts.json).*
+
+**The owner's first pass over Mining, 2026-12-16:**
+
+- **Looks right**: the seven ores and their veins, Coal, Clay, Quartz, Stone, Marble, Basalt and their nodes, the six uncut gems, the Fallen Star.
+- **Salt and the Salt Deposit (level 25) join**; Salt goes into Cheese and Boiled Egg. A use in magic is decided with Alchemy, Summoning and Enchanting.
+- **Emberstone is cut** (an idea for level 75; don't bring it back).
+- **Bones come from enemies and Red Scale from Red Dragons.** The Fossil Bed stays and gives a mix of bones, scales and fossils; new kinds of fossil and bone come in a later pass. For Combat's review: the Red Dragon is level 88, but Dragonscale is made at Crafting 81.
+- **No more rusty items, and no Scrap Heap**: they leave with the opening pack (T-785), since Limes's lessons still name them (T-786).
+- **New art**: the Geode, the Fossil Bed, the three comets, and every map (below).
+- **Maps, undecided**: all 32 map items show a Token's 64 px picture. Either they get 32 px pictures of their own, or the game gains "large items" shown at a bigger size, because maps are special. The owner decides later; nothing is built for it until then.
+- **Empty levels 71 to 79 and 91 to 98** wait for a later pass.
 
 *Part of the gathering sessions of [concept_content_roadmap.md](concept_content_roadmap.md). From the owner's picks, 2026-11-04. Levels are the planning agent's and rough; yields and timings are the ledger's.*
 
