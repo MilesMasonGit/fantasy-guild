@@ -13,7 +13,12 @@ Status: approved 2026-11-04, amended 2026-11-21 (Planned entries staged 2026-11-
 - **Levels**: Iron Gears 45 to 39, Silver Ring Band 39 to 45, since level 40 buildings need Gears.
 - **Copper and Iron Bows and Wands** stay until Fletching and Enchanting replace them; nothing to draw.
 
-### Special weapons, up for review
+**Pack `2026-12-17-smithing-review`, staged and waiting for the owner**: the nine new special weapons and both Kunai go live with a recipe and their own effect (Kunai, Shuriken and Chakram come 40 to a bar, by BALANCE_RULES); the Gears and Ring Band swap; looks on the Planned gear; the two cuts. New weapons borrow a picture until theirs is drawn.
+
+- **Not in it**: the undead bonus (T-1057); Plate Gloves and Boots go live with the cloth and leather ones (T-776); Arrowheads wait for Fletching.
+- **For the balancer**: every amount, XP, time and bonus size of the eleven weapons is a stand-in; plane 3 comes 6 % sooner.
+
+### Special weapons, agreed 2026-12-16
 
 The owner: "Yes, I like the idea of having "Special Weapons" for each tier. Iron Cleaver, Copper Kunai, Mythril Scimitar, etc, etc. Perhaps we could have two or even three per tier."
 

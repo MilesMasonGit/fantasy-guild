@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1057**
+**Next free number: T-1058**
 
 ---
 
@@ -430,6 +430,7 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1054 | P3 | open | *For: writer.* **Limes's Field line and the Guidebook's Fields topic say a Field sows itself again** (phase F4, after T-1052): brief [1260](../active/briefs/1260_farmland_lifecycle.md). | content review 2026-12-16 |
 | T-1055 | P3 | open | *For: director.* **Code and tests name content the review cuts.** Already cut in the game: `item_worm`, `token_wheat_sprout`, `token_wild_wheat_patch`, `token_berry_thicket` (`src/config/worldPlaceholder.js:40` names the wild wheat patch). With the Cooking pack: `token_crab_rocks`, `token_crab`, `item_crab_banner`, `item_crab_meat`, `item_cooked_crab` (`src/config/worldPlaceholder.js:93`; tests that read the shipped Crab, such as `DamageGroupLines`, `ProcessingChain`, `LifecycleAudit`, `FoundationsPack`, `renderGolden`). Point them at a fixture or another shipped id. | content review 2026-12-16 |
 | T-1056 | P2 | open | *For: director.* **A drink may give XP, a scroll may not** (owner, 2026-12-16: "Give the XP bonus to the drinks, we'll give a different rule to the scrolls. I think I want scrolls to have a more dramatic effect."). `src/systems/core/scrollRule.js` refuses the opposite: its `XP_DRINK` finding blocks the pack check and the ledger. Turn it round (an XP scroll is refused, an XP drink is fine), keep the rule that the two never give the same effect, and change its test (`ScrollRule.test.js`), the sentence the CMS shows and `cms/src/utils/constants.js:157`. The content agent's drink pack waits for it. | content review 2026-12-16 |
+| T-1057 | P3 | open | *For: director.* **Silver weapons hurt undead more** (owner, agreed in the Smithing review 2026-12-16). Nothing marks an enemy as undead today. Wanted: a way to mark one (the Wraith and the Lich, both Planned) and a weapon rule of more damage against marked enemies, for the Silver Dagger and Silver Sword. The content agent then sets both in a pack; the amount is the balancer's. Not urgent: no undead enemy is in the game yet. | content review 2026-12-16 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
