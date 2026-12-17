@@ -2,6 +2,7 @@ import { INITIAL_STATE, GAME_VERSION } from '../../state/StateSchema.js';
 import { logger } from '../../utils/Logger.js';
 import { currentSpriteName } from '../../utils/AssetManager.js';
 import { followRenames } from './followRenames.js';
+import { fieldsToFarmland } from './fieldsToFarmland.js';
 import { widenToShippedMat } from '../atlas/MatWidening.js';
 import { REFUSE_OTHER_VERSIONS, SAVE_STEPS } from './SaveSteps.js';
 
@@ -151,6 +152,9 @@ export function migrateState(state, savedVersion, { refuse = REFUSE_OTHER_VERSIO
 
     // Content renamed in the CMS since the save was written: the old ids it holds take the new ones.
     migrated = followRenames(migrated);
+
+    // A Field that grew its own crop, saved before the content made it Farmland's work.
+    migrated = fieldsToFarmland(migrated);
 
     return migrated;
 }
