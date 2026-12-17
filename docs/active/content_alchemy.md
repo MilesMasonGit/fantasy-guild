@@ -12,6 +12,16 @@ Status: approved 2026-11-04, amended 2026-11-21 (Planned entries staged 2026-11-
 - **Recipes**: the Master's Draught (90) needed the Elder Draught (Cooking 97), now Spiced Wine; the Elixir of Legends gains a Blue Scale.
 - **For the second pass**: more herbs, as the owner asked; nothing new to brew between 45 and 60, or after 90; no ward against Poison, Light or Dark.
 
+**The owner's pass over Alchemy, 2026-12-16**: every proposal above is agreed, names and recipes included. The bottles of Valor, the Bountiful Draught and the Elixir of Brambles were flagged and re-picked. New rulings:
+
+- **Small bottles for early potions** (owner): "I want to use the smaller styled ones for earlier potions." Tubes and small octagons up to about level 32, round flasks in the middle, shaped bottles late. Bottles already marked Looks right stay.
+- **"We'll also need a wider variety of potions in the game."** And more herbs. This amends the 2026-11-04 "I don't want too many types of herbs. About eight".
+- **A wild field or orchard uses the same Token as the grown one**, so Wild Lavender becomes a Lavender Garden once Farmland is rebuilt ([brief 1260](briefs/1260_farmland_lifecycle.md)).
+
+**Up for review**: 18 new potions and 6 herbs (Chamomile 8, Foxglove 25, Wolfsbane 46, Frostfern 55, Ghost Orchid 70, Dragon's Tongue 85). The shape behind them: **drinks give XP and yield, potions give everything stranger**. Each new potion uses an effect the engine already has; whether a potion can carry each one (Treasure Find, Golden Touch, Refine, Transmute, Quiet and Walk Speed most of all) is checked before its pack. None is a stronger copy of another.
+
+**One Alchemy pack follows** once these are settled, with the Coconut Grove's picture (its CMS picture field is empty). No potion helps Summoning, Faith or Enchanting yet: those reviews decide.
+
 ## The owner's rulings (2026-11-04)
 
 - **"We'll have to plan out potion types and effects first."**

@@ -19,7 +19,7 @@
 3. **Becoming.** When grown, the Farmland turns into the recipe's Token in place: a Field, a Bush or an Orchard/Forest. It remembers that it stands on Farmland (`builtOn`), so the Shop's price still counts it.
 4. **A Field's end.** A Field is ripe from the start, is harvested by a Farming hero in a few quick cycles, and after the last one turns back into **empty Farmland**. Nothing is replanted and the pick is not kept.
 5. **Clearing** a Bush, an Orchard or a Forest that stands on Farmland leaves the Farmland; an Orchard's or a Forest's own trees go with it, as now. Clearing a growing Farmland leaves empty Farmland and the seeds are lost, so it asks first. Clearing empty Farmland works as today.
-6. **Wild and camp copies** (a map's Forest, the Starter Camp's Oak Forest) do not stand on Farmland and clear as today.
+6. **Wild and camp copies** (a map's Forest, the Starter Camp's Oak Forest) do not stand on Farmland and clear as today. **The same Token serves wild and grown** (owner, 2026-12-16): a Lavender Garden the world placed replaces today's Wild Lavender Token. A wild Field refills where it stands after its last harvest, as Wild Lavender does now; one on Farmland turns back into Farmland.
 
 **Suggested shape** (the engineer may choose better): each crop's Field is its own Token (`Wheat Field`, `Lavender Garden`) holding ordinary charges, which turns into Farmland when they run out; then most of `Fields.js` retires. The content pack needs to know the shape, so settle it first and write it in `cms/incoming/README.md`.
 

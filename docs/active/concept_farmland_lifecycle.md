@@ -37,7 +37,7 @@ Status: briefed (approved 2026-12-16; [brief 1260](briefs/1260_farmland_lifecycl
 - **Clearing a Patch, Grove or Bush** gives the Farmland back too, as for Orchards.
 - **The recipe is a Farming one** at the plant's own level, Forests at their wood's Forestry level. Construction loses these builds and their XP.
 - **Cost is the plant's seeds only**; the wood and stone in today's Field and Herb Garden go.
-- **Wild plants stay** out in the world as they are, and are where a plant's first seeds come from.
+- **Wild plants stay** out in the world, and are where a plant's first seeds come from. **A wild field or orchard is the same Token as the grown one** (owner, 2026-12-16): wild lavender is a Lavender Garden. Not standing on Farmland, a wild Field grows back where it is after its harvest (content agent's default).
 - **A ripe Field waits for ever**, as now. Nothing spoils.
 - **Boosts stay**: the Well shortens growing (now for all three kinds), the Composter makes a harvest bigger.
 - **The Starter Camp's Field** becomes a Farmland.
