@@ -145,7 +145,10 @@ describe('the Recipe editor: a planting\'s growing time', () => {
         expect(screen.queryByText('Build Time (ms)')).toBeNull();
         expect(screen.queryByText('XP')).toBeNull();
         expect(screen.getByText('Seeds')).toBeTruthy();
-        expect(within(row).getByTestId('planting-unused').textContent).toMatch(/no Build Time or XP to set/);
+        expect(within(row).getByTestId('planting-unused').textContent).toMatch(/no Build Time or XP to set, and it needs nothing beside it, so no context/);
+        // A planting reads no context, so the card does not ask for one; nor does it say a hero builds it.
+        expect(container.querySelector('[data-testid="requires-context"]')).toBeNull();
+        expect(container.querySelector('[data-testid="foundation-kinds-note"]').textContent).toMatch(/^A planting is offered on every Foundation of a ticked kind, whoever builds it/);
         expect(container.querySelector('[data-testid="builds-column"]').textContent).toMatch(/Grows into/);
         // The Field is a Farming planting on Construction's Farmland: no skill mismatch is shown.
         expect(container.querySelector('[data-testid="foundation-kinds"]').textContent).not.toMatch(/so this recipe will not appear/);
@@ -171,12 +174,27 @@ describe('the Recipe editor: a planting\'s growing time', () => {
         const { container } = render(React.createElement(RecipeEditor));
         expect(screen.getByText('Build Time (ms)')).toBeTruthy();
         expect(screen.getByText('Building cost')).toBeTruthy();
+        expect(container.querySelector('[data-testid="requires-context"]')).toBeTruthy();
+        expect(container.querySelector('[data-testid="foundation-kinds-note"]').textContent).toMatch(/^Tick a kind to make this a building recipe: a Construction hero builds/);
         fireEvent.click(container.querySelector('[data-planting-add]'));
         expect(pool('construction')[0].plant).toEqual({});
         expect(screen.queryByText('Build Time (ms)')).toBeNull();
+        expect(container.querySelector('[data-testid="requires-context"]')).toBeNull();
         fireEvent.click(container.querySelector('[data-planting-remove]'));
         expect(pool('construction')[0].plant).toBeUndefined();
         expect(screen.getByText('Build Time (ms)')).toBeTruthy();
+    });
+
+    it('a planting with a context written shows it only to be removed', () => {
+        const at = pool('farming').findIndex((r) => r.id === PLANT_FIELD);
+        useEntityStore.getState().updateRecipe('farming', at, { requiresContext: [{ tag: 'anvil', minTier: 1, chargeCost: 0 }] });
+        useEntityStore.getState().focusRecipe(PLANT_FIELD);
+        const { container } = render(React.createElement(RecipeEditor));
+        const block = container.querySelector('[data-testid="requires-context"]');
+        expect(within(block).getByTestId('planting-context-unread').textContent).toMatch(/A planting needs nothing beside it, so the game never reads these/);
+        fireEvent.click(within(block).getByTitle('Remove'));
+        expect(pool('farming')[at].requiresContext).toEqual([]);
+        expect(container.querySelector('[data-testid="requires-context"]')).toBeNull();
     });
 
     it('unticking every Foundation kind drops the growing time with it', () => {

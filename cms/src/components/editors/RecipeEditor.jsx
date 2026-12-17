@@ -416,9 +416,11 @@ function FoundationKindsRow({ recipe, tokens, skillName, onChange }) {
       <label className="text-[10px] font-bold uppercase tracking-wider block mb-1 text-gray-500">
         Builds on Foundation
       </label>
-      <p className="text-[10px] text-gray-600 mb-1.5 leading-relaxed">
-        Tick a kind to make this a building recipe: a {skillName(recipe.skill)} hero builds its one
-        Token output on that kind of Foundation, and ordinary stations no longer see it.
+      <p className="text-[10px] text-gray-600 mb-1.5 leading-relaxed" data-testid="foundation-kinds-note">
+        {isPlantingRecipe(recipe)
+          ? 'A planting is offered on every Foundation of a ticked kind, whoever builds it, and ordinary stations no longer see it.'
+          : <>Tick a kind to make this a building recipe: a {skillName(recipe.skill)} hero builds its one
+            Token output on that kind of Foundation, and ordinary stations no longer see it.</>}
       </p>
       <div className="flex flex-wrap gap-3">
         {FOUNDATION_KINDS.map((kind) => (
@@ -655,7 +657,7 @@ function PlantingRow({ recipe, tokens, skillName, onChange }) {
           : into ? ` ${into.name || into.id} stays once grown and is worked as it is in the wild.` : ''}
       </p>
       <p className="text-[10px] text-gray-600 leading-relaxed" data-testid="planting-unused">
-        A planting takes no hero time and teaches no XP, so it has no Build Time or XP to set; the harvests are the grown Token&apos;s own work.
+        A planting takes no hero time and teaches no XP, so it has no Build Time or XP to set, and it needs nothing beside it, so no context; the harvests are the grown Token&apos;s own work.
       </p>
       {faults.map((f) => (
         <p key={f.field + f.text} className="text-[10px] leading-relaxed" style={{ color: 'var(--color-warning)' }} data-testid="planting-fault">
@@ -801,11 +803,17 @@ function RecipeCard({ recipe, tokens, stations = [], skillName, availableContext
         />
       )}
 
-      {/* N context requirements, ALL of which must be present. A higher tier satisfies a lower requirement. */}
-      <div>
+      {/* N context requirements, ALL of which must be present. A higher tier satisfies a lower requirement. A planting reads none, so it is shown only to be removed. */}
+      {(!planting || context.length > 0) && (
+      <div data-testid="requires-context">
         <label className="text-[10px] font-bold uppercase tracking-wider block mb-1.5 text-gray-500">
           Requires context (all of)
         </label>
+        {planting && (
+          <p className="text-[10px] mb-1.5 leading-relaxed" style={{ color: 'var(--color-warning)' }} data-testid="planting-context-unread">
+            ⚠️ A planting needs nothing beside it, so the game never reads these. Remove them.
+          </p>
+        )}
         <div className="space-y-1.5 mb-2">
           {context.length === 0 && (
             <span className="text-[11px] text-gray-600">
@@ -860,12 +868,13 @@ function RecipeCard({ recipe, tokens, stations = [], skillName, availableContext
             ))}
           </div>
         )}
-        {context.length > 1 && (
+        {context.length > 1 && !planting && (
           <p className="text-[10px] text-gray-600 mt-1.5">
             All {context.length} must be nearby at once for this recipe to run.
           </p>
         )}
       </div>
+      )}
 
       {/* Timing belongs to the recipe, so a Feast can take longer than Bread on the same station. A planting has none: it grows by itself. */}
       <div className="grid grid-cols-2 gap-4">

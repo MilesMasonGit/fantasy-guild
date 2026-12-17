@@ -215,6 +215,19 @@ growing Farmland empties it and its seeds are lost (the game asks first). Cleari
 takes it away, as today. The **Evergreen** perk (Free Replant): the harvest that ends a Field on
 Farmland gives back its planting recipe's seeds, dropped where it stood.
 
+**What a pack is refused for** (the game's own check, `lifecycleAudit.js`, in its words): a planting
+with no growing time (`plant: {}` or `growMs` of 0 or less), one that does not become exactly one
+Token (no `tokenId` output, an item output, or a second output), one that names no seeds (no
+`inputs`, or only quantities of 0), a `plant` that is not a block, and a `plant` block on a recipe
+that names no Foundation kind (nothing would ever plant it). A Token with `returnsToFoundation`
+must hold Charges (`uses` of 1 or more), and the field is `true` or left out, never `false`.
+
+**How the Ledger prices it.** The planting takes no hero time: its seeds are paid, then it grows. A
+Field is rated planted: one planting's harvests, then its seeds and its growing again (never an
+endless source), its Farmland taken as planted again the moment it is empty. Its read-out row shows
+the harvests, the hero's minutes on them against the growing minutes, and which holds it back. A Bush
+or an Orchard is paid once, as a build is, and worked as it is in the wild.
+
 ### A skill's perks
 
 One entry per skill, `"kind": "skillPerks"`, `"id"` the skill's id (`forestry`), `create` when the
