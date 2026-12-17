@@ -10,11 +10,11 @@ export const COUNTDOWN_POLL_MS = 1000;
 
 /**
  * The waits a hovered Token shows on the mat, first found first: leaving the mat, recharging,
- * regrowing, a shrine's lit time, a Field's crop, a spawner's next spawn, the next loot. A growing
+ * regrowing, a shrine's lit time, a Field's crop, Farmland's planting, a spawner's next spawn, the next loot. A growing
  * Sapling and a demolition are the card's alone.
  */
 export const MAT_WAIT_KINDS = Object.freeze([
-    TIMER_KIND.LEAVE, TIMER_KIND.REFRESH, TIMER_KIND.REGROW, TIMER_KIND.LIT, TIMER_KIND.RIPEN, TIMER_KIND.SPAWN, TIMER_KIND.PRODUCE
+    TIMER_KIND.LEAVE, TIMER_KIND.REFRESH, TIMER_KIND.REGROW, TIMER_KIND.LIT, TIMER_KIND.RIPEN, TIMER_KIND.PLANT, TIMER_KIND.SPAWN, TIMER_KIND.PRODUCE
 ]);
 
 /**

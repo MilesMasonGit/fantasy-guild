@@ -75,9 +75,9 @@ function src(overrides = {}) {
 }
 
 describe('which waits show on the mat, pure', () => {
-    it('the seven: leaving, recharging, regrowing, lit, a crop, the next spawn, the next loot', () => {
+    it('the eight: leaving, recharging, regrowing, lit, a crop, Farmland growing, the next spawn, the next loot', () => {
         expect([...MAT_WAIT_KINDS].sort()).toEqual([
-            TIMER_KIND.LEAVE, TIMER_KIND.REFRESH, TIMER_KIND.REGROW, TIMER_KIND.LIT, TIMER_KIND.RIPEN, TIMER_KIND.SPAWN, TIMER_KIND.PRODUCE
+            TIMER_KIND.LEAVE, TIMER_KIND.REFRESH, TIMER_KIND.REGROW, TIMER_KIND.LIT, TIMER_KIND.RIPEN, TIMER_KIND.PLANT, TIMER_KIND.SPAWN, TIMER_KIND.PRODUCE
         ].sort());
         expect(MAT_WAIT_KINDS).not.toContain(TIMER_KIND.GROW);
         expect(MAT_WAIT_KINDS).not.toContain(TIMER_KIND.DEMOLITION);

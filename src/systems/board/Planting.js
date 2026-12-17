@@ -223,4 +223,4 @@ export function finishClearing(instance, { heroId = null } = {}) {
     return true;
 }
 
-export { isGrowing, growingRecipe, nextGrowing, seedsIn, plantingRecipesOf, plantsOn, returnsHome, clearsToFoundation } from './plantingState.js';
+export { isGrowing, growingRecipe, nextGrowing, seedsIn, plantingRecipesOf, plantsOn, returnsHome, clearsToFoundation, foundationUnder } from './plantingState.js';

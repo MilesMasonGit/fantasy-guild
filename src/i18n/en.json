@@ -977,6 +977,38 @@
     "heroSpeech": {
         "arrived": "Working at {token}."
     },
+    "planting": {
+        "pick": "Pick What to Plant",
+        "choose": "Choose what to plant",
+        "nothing": "Nothing planted",
+        "heading": "Planted",
+        "groupFields": "Fields",
+        "groupBushes": "Bushes",
+        "groupOrchards": "Orchards and Forests",
+        "search": "Search",
+        "noneYet": "Nothing to plant here yet.",
+        "noMatch": "Nothing matches.",
+        "seeds": "Seeds",
+        "plant": "Plant",
+        "growTime": "Growing time",
+        "growTimeTip": "Grows for {time}, then becomes {into}",
+        "growTimeBase": "Without what is in reach: {time}",
+        "short": "Short of {seeds}",
+        "cantNow": "Can’t be planted here now",
+        "growingTip": "Grows into {into} in {time}",
+        "growingTipSeeds": "Grows into {into} in {time}. Planted with {seeds}",
+        "turnsBackInto": "Turns back into",
+        "turnsBackTip": "Turns back into {into} after its last harvest, empty until something is planted",
+        "demolishEmpty": "Demolish: empties it, and the seeds planted in it are lost",
+        "demolishBack": "Demolish: turns it back into {into}",
+        "clearAsk": "Demolish {name}? The {seeds} planted in it will be lost.",
+        "clearKeep": "Keep",
+        "clearConfirm": "Demolish",
+        "clearEmptyIn": "Marked for demolition: emptied in {time}, its seeds lost",
+        "clearEmptyMarked": "Marked for demolition: waiting for a hero with Construction. Its seeds will be lost",
+        "clearBackIn": "Marked for demolition: turns back into {into} in {time}",
+        "clearBackMarked": "Marked for demolition: waiting for a hero with Construction, then turns back into {into}"
+    },
     "hoverMoment": {
         "pick": {
             "building": "Pick Building",
