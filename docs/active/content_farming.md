@@ -13,6 +13,15 @@ Status: approved 2026-11-04, **amended 2026-11-24 by the owner's review** ([brie
 - **Cuts**: Ripe Wheat and Wheat Sprout (nothing places them) and the Berry Thicket event (ruling 7 of 2026-11-24).
 - **For later reviews**: Turnip and Cabbage each go only into Garden Stew (Cooking). Only the Apple has an Orchard, though ruling 4 wants one per fruit tree; the levels from 81 hold only Voidcap (a later pass).
 
+**The owner's pass over Farming, 2026-12-16**:
+
+- **How Farmland works is ruled anew**: [concept_farmland_lifecycle.md](concept_farmland_lifecycle.md). ⚠️ Overrides points 1 to 4 of "Amended 2026-11-24" below where they clash (an emptied Field no longer replants itself).
+- **Agreed, needs art**: the 15 recoloured seeds, Voidcap Spores, Mint, Mandrake, Moonpetal, Starflower, Emberroot, Voidcap, Flax, the Field and the Apple Orchard (a redraw).
+- **Redberry keeps its name**, bush included. The Herb Garden splits into one garden per herb.
+- **Cut**: Worm, Wild Wheat Patch, Ripe Wheat, Wheat Sprout, the Berry Thicket event. With the Worm goes the recipe Bait from Worm, the Frog's drop and the Worm every crop can give.
+- **The Beeswax Comb was cut, then kept** (owner, in chat) with its own picture: a piece of golden honeycomb.
+- **No verdict**: Sage and Nightshade (Alchemy's review takes them). The other fruit, trees and bushes look right.
+
 ## The owner's rulings (2026-11-04)
 
 - **A crop's Farming level matches its first Cooking recipe**, as with fish. **"Try and keep one unlock per level."** Where two would share a level, one comes a level or two sooner.
