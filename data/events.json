@@ -26,17 +26,6 @@
     "ground": [],
     "biomes": []
   },
-  "event_fallen_maple": {
-    "id": "event_fallen_maple",
-    "name": "Fallen Maple",
-    "typeId": "token_fallen_maple",
-    "kind": "node",
-    "weight": 10,
-    "ground": [
-      "grass"
-    ],
-    "biomes": []
-  },
   "event_fish_shoal": {
     "id": "event_fish_shoal",
     "name": "Fish Shoal",

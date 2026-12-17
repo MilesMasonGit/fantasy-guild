@@ -5560,7 +5560,7 @@
         "id": "stm_nature_blessing",
         "keyword": "provides",
         "payload": {
-          "type": "NEVER_RUNS_OUT",
+          "type": "REFRESH",
           "bucket": "flat",
           "value": 100
         },
@@ -5584,7 +5584,7 @@
         "id": "stm_motherlode",
         "keyword": "provides",
         "payload": {
-          "type": "NEVER_RUNS_OUT",
+          "type": "REFRESH",
           "bucket": "flat",
           "value": 100,
           "category": "mining"

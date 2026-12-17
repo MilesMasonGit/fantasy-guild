@@ -1782,11 +1782,6 @@
         "status": "live",
         "tier": 0
       },
-      "token_shrimp_market": {
-        "status": "parked",
-        "tier": 3,
-        "note": "Parked (brief 330 W6): Markets are cut; nothing builds it."
-      },
       "token_wheat_field": {
         "status": "live",
         "tier": 0,
@@ -7817,11 +7812,11 @@
         "type": "material",
         "plan": {
           "status": "planned",
-          "tier": 2,
-          "note": "Forestry 10 (Material); from Hollow Tree; used by Swift Hands, Copper Arrow, Iron Arrow, Silver Arrow, Mythril Arrow, Adamantine Arrow, Darkmetal Arrow.",
+          "tier": 0,
+          "note": "Combat 2 (Material); from the Chicken, and the Harpy later; a Bird Nest breaks into a few once Feathers go live; used by Swift Hands, Copper Arrow, Iron Arrow, Silver Arrow, Mythril Arrow, Adamantine Arrow, Darkmetal Arrow.",
           "catalogueId": "feather",
-          "skill": "forestry",
-          "level": 10,
+          "skill": "combat",
+          "level": 2,
           "usedBy": [
             "item_swift_hands",
             "item_copper_arrow",
@@ -7833,7 +7828,8 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_feather"
+        "id": "item_feather",
+        "sprite": "i_feather"
       },
       "item_tallow_candle": {
         "name": "Tallow Candle",
@@ -7896,6 +7892,46 @@
         },
         "autoSyncId": true,
         "id": "item_rose_garland"
+      },
+      "item_salt": {
+        "name": "Salt",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 1,
+          "note": "Mining 25 (Material); from Salt Deposit. Cooking uses wait for the owner's yes; a use in magic is decided with Alchemy, Summoning and Enchanting. (content_mining_forestry.md)",
+          "level": 25,
+          "skill": "mining"
+        },
+        "autoSyncId": true,
+        "id": "item_salt"
+      },
+      "item_driftwood": {
+        "name": "Driftwood",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Forestry 25 (Material); from Driftwood Logjam; burns into Charcoal. Its picture is drawn. (content_mining_forestry.md)",
+          "level": 25,
+          "skill": "forestry"
+        },
+        "autoSyncId": true,
+        "id": "item_driftwood",
+        "sprite": "i_wood_drift"
+      },
+      "item_old_boot": {
+        "name": "Old Boot",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Forestry 25 (Material, fishing junk); from Driftwood Logjam; cut up for Leather. (content_mining_forestry.md)",
+          "level": 25,
+          "skill": "forestry"
+        },
+        "autoSyncId": true,
+        "id": "item_old_boot"
       }
     },
     "tokens": {
@@ -8130,59 +8166,27 @@
         "autoSyncId": true,
         "id": "token_bamboo_grove"
       },
-      "token_hollow_tree": {
-        "name": "Hollow Tree",
-        "plan": {
-          "status": "planned",
-          "tier": 2,
-          "note": "Forestry 10 (Token); gives Feather, Bird Nest; its job: Fletching's Feathers; what's different: Never falls; pays in bursts as birds come and go. (content_mining_forestry.md, Forestry) Its cycle is timed on the Feather (its job); a Bird Nest comes at a chance on top, about one in five, the ledger's number.",
-          "catalogueId": "hollow_tree",
-          "skill": "forestry",
-          "level": 10,
-          "gives": [
-            "item_feather",
-            "item_bird_nest"
-          ],
-          "split": [
-            {
-              "itemId": "item_feather",
-              "share": 1
-            },
-            {
-              "itemId": "item_bird_nest",
-              "share": 0.2
-            }
-          ]
-        },
-        "autoSyncId": true,
-        "id": "token_hollow_tree"
-      },
       "token_driftwood_logjam": {
         "name": "Driftwood Logjam",
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Forestry 25 (Token); its job: Wood at the water's edge; what's different: Stands on water; a few uses, drifts back later; gives: Mixed wood. (content_mining_forestry.md, Forestry) Mixed wood: Oak, Fir and Birch Wood in equal shares of its cycle (content agent 2026-11-26).",
+          "note": "Forestry 25 (Token); its job: fishing junk at the water's edge; what's different: stands on water; a few uses, drifts back later. Gives Driftwood, with an Old Boot about one time in four, the ledger's number. (content_mining_forestry.md, Forestry)",
           "catalogueId": "driftwood_logjam",
           "skill": "forestry",
           "level": 25,
           "gives": [
-            "item_oak_wood",
-            "item_fir_wood",
-            "item_birch_wood"
+            "item_driftwood",
+            "item_old_boot"
           ],
           "split": [
             {
-              "itemId": "item_oak_wood",
-              "share": 0.3333333333333333
+              "itemId": "item_driftwood",
+              "share": 0.75
             },
             {
-              "itemId": "item_fir_wood",
-              "share": 0.3333333333333333
-            },
-            {
-              "itemId": "item_birch_wood",
-              "share": 0.3333333333333333
+              "itemId": "item_old_boot",
+              "share": 0.25
             }
           ]
         },
@@ -8631,6 +8635,21 @@
         },
         "autoSyncId": true,
         "id": "token_shrine_of_echoes"
+      },
+      "token_salt_deposit": {
+        "name": "Salt Deposit",
+        "plan": {
+          "status": "planned",
+          "tier": 1,
+          "note": "Mining 25 (Token); gives Salt; asks a Copper Pickaxe or better. (content_mining_forestry.md)",
+          "skill": "mining",
+          "level": 25,
+          "gives": [
+            "item_salt"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_salt_deposit"
       }
     },
     "recipes": [

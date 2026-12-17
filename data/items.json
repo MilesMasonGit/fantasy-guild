@@ -948,14 +948,14 @@
     "sprite": "i_bones",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 14,
+    "value": 7,
     "valueSource": "token_fossil_bed",
     "autoSyncId": true,
     "id": "item_bones",
     "tags": [
       "Material"
     ],
-    "coinWorth": 14
+    "coinWorth": 7
   },
   "item_oak_seedling": {
     "name": "Oak Seedling",
@@ -978,7 +978,7 @@
     "name": "Stone",
     "description": "",
     "type": "material",
-    "sprite": "t_vein_stone",
+    "sprite": "i_stone",
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 1,
@@ -1532,7 +1532,7 @@
     "sprite": "i_potion_sun_red",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 27,
+    "value": 20,
     "valueSource": "recipe_elixir_of_valor",
     "autoSyncId": true,
     "effects": [
@@ -1546,7 +1546,7 @@
       "Potion",
       "Elixir"
     ],
-    "coinWorth": 27
+    "coinWorth": 20
   },
   "item_elixir_of_ironskin": {
     "name": "Elixir of Ironskin",
@@ -2122,13 +2122,14 @@
     "sprite": "i_scale_green",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": null,
-    "valueSource": null,
+    "value": 69,
+    "valueSource": "token_fossil_bed",
     "autoSyncId": true,
     "id": "item_lizard_scale",
     "tags": [
       "Material"
-    ]
+    ],
+    "coinWorth": 69
   },
   "item_leather": {
     "name": "Leather",
@@ -5580,14 +5581,14 @@
     "sprite": "i_scale_red",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 137,
+    "value": 69,
     "autoSyncId": true,
     "id": "item_red_scale",
     "tags": [
       "Material"
     ],
     "valueSource": "token_fossil_bed",
-    "coinWorth": 137
+    "coinWorth": 69
   },
   "item_dragonscale": {
     "name": "Dragonscale",
@@ -5596,14 +5597,14 @@
     "sprite": "i_scale_red",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 630,
+    "value": 352,
     "autoSyncId": true,
     "id": "item_dragonscale",
     "tags": [
       "Material"
     ],
     "valueSource": "recipe_dragonscale",
-    "coinWorth": 630
+    "coinWorth": 352
   },
   "item_dragonscale_hat": {
     "name": "Dragonscale Hat",
@@ -5612,7 +5613,7 @@
     "sprite": "i_hat_mage",
     "restoreAmount": 0,
     "equipSlot": "hat",
-    "value": 2173,
+    "value": 1290,
     "autoSyncId": true,
     "id": "item_dragonscale_hat",
     "tags": [
@@ -5628,7 +5629,7 @@
       "electric": 25
     },
     "valueSource": "recipe_dragonscale_hat",
-    "coinWorth": 2173
+    "coinWorth": 1290
   },
   "item_dragonscale_shield": {
     "name": "Dragonscale Shield",
@@ -5637,7 +5638,7 @@
     "sprite": "i_body_tunic",
     "restoreAmount": 0,
     "equipSlot": "hand",
-    "value": 2173,
+    "value": 1322,
     "autoSyncId": true,
     "id": "item_dragonscale_shield",
     "tags": [
@@ -5654,7 +5655,7 @@
     },
     "offHand": true,
     "valueSource": "recipe_dragonscale_shield",
-    "coinWorth": 2173
+    "coinWorth": 1322
   },
   "item_dragonscale_chest": {
     "name": "Dragonscale Chest",
@@ -5663,7 +5664,7 @@
     "sprite": "i_body_tunic",
     "restoreAmount": 0,
     "equipSlot": "chest",
-    "value": 3622,
+    "value": 2177,
     "autoSyncId": true,
     "id": "item_dragonscale_chest",
     "tags": [
@@ -5679,7 +5680,7 @@
       "electric": 30
     },
     "valueSource": "recipe_dragonscale_chest",
-    "coinWorth": 3622
+    "coinWorth": 2177
   },
   "item_uncut_topaz": {
     "name": "Uncut Topaz",
@@ -7414,10 +7415,11 @@
     "sprite": "i_scale_green",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": null,
+    "value": 69,
     "autoSyncId": true,
     "tags": [],
-    "valueSource": null
+    "valueSource": "token_fossil_bed",
+    "coinWorth": 69
   },
   "item_drake_roost_map": {
     "id": "item_drake_roost_map",
