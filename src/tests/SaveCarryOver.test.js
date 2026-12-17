@@ -10,6 +10,7 @@ import { GameState } from '../state/GameState.js';
 import { GAME_VERSION } from '../state/StateSchema.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { bankedSaves } from './fixtures/saveBank.js';
+import { fieldsToFarmland } from '../systems/core/fieldsToFarmland.js';
 
 /**
  * ⭐ The carry-over rig, end to end, as the game will run it once the owner turns the switch off at
@@ -116,10 +117,11 @@ describe('⭐ with the switch off, a two-step chain carries a made-up older save
         expect(GameState.state.meta).not.toHaveProperty('title');
         for (const hero of GameState.state.heroes) expect(hero.hp).toEqual(expect.objectContaining({ current: expect.any(Number), max: expect.any(Number) }));
 
-        // Saved again: this version's save, byte for byte the one it wrote itself; the older save is
-        // the slot's backup, as the save it replaced always is.
+        // Saved again: this version's save, byte for byte the one it wrote itself (its Field on
+        // Farmland once the content plants); the older save is the slot's backup, as the save it
+        // replaced always is.
         expect(SaveManager.save(false)).toBe(true);
-        expect(JSON.parse(stored())).toEqual(banked);
+        expect(JSON.parse(stored())).toEqual({ ...banked, state: fieldsToFarmland(banked.state) });
         expect(stored(SlotHelper.getBackupKey(SLOT))).toBe(olderText);
         vi.mocked(Date.now).mockRestore();
     });

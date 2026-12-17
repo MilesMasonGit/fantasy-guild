@@ -10,6 +10,7 @@ import { GAME_VERSION, INITIAL_STATE, createRegionRecord } from '../state/StateS
 import { carryForward, migrateState, opensVersion } from '../systems/core/SaveMigration.js';
 import { REFUSE_OTHER_VERSIONS } from '../systems/core/SaveSteps.js';
 import { followRenames } from '../systems/core/followRenames.js';
+import { fieldsToFarmland } from '../systems/core/fieldsToFarmland.js';
 import * as CatchUp from '../systems/core/CatchUp.js';
 import * as NotificationSystem from '../systems/core/NotificationSystem.js';
 import { resetMatTuning } from '../config/matTuning.js';
@@ -249,12 +250,12 @@ describe.skipIf(WRITE)('⭐ the save bank: every banked save still opens, loads,
             expect(first.opened, `${where} no longer loads:\n  ${first.errors.join('\n  ')}\n${whatToDo()}`).toBe(true);
 
             // Holds what it held: saved again at once, nothing it held is lost or changed, apart from
-            // what the steps carry, what the CMS has renamed since and the problem banners the load
-            // settles; and nothing it holds has
+            // what the steps carry, what the CMS has renamed since, an old Field the content now
+            // plants on Farmland and the problem banners the load settles; and nothing it holds has
             // become a field this game no longer declares.
             expect(SaveManager.save(false)).toBe(true);
             const resaved = localStorage.getItem(SaveManager.getSlotKey(SLOT));
-            const expected = settledBanners(followRenames(carryForward(structuredClone(banked.state), version)));
+            const expected = settledBanners(fieldsToFarmland(followRenames(carryForward(structuredClone(banked.state), version))));
             const lost = changesFrom(expected, JSON.parse(resaved).state);
             expect(lost, `${where} loads, but loading and saving it again lost or changed what it held:\n  ${lost.join('\n  ')}\n${whatToDo()}`).toEqual([]);
             const undeclared = undeclaredIn(expected);

@@ -28,6 +28,7 @@ import { FLOOR } from '../config/groundRecipe.js';
 import { openStartGround } from '../ui/dev/starterCampDev.js';
 import { devPlaceToken } from '../ui/dev/qaTools.js';
 import { makeGround } from '../systems/atlas/GroundMaker.js';
+import { fieldsToFarmland } from '../systems/core/fieldsToFarmland.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
@@ -294,8 +295,9 @@ describe('a game already started keeps the ground it has', () => {
         localStorage.setItem(SaveManager.getSlotKey(SLOT), JSON.stringify(SAVE));
         expect(await SaveManager.loadSlot(SLOT, { catchUp: false })).toBe(true);
         const loaded = GameState.state.atlas.regions.region_1;
-        // Only the one-time widening of a 12-step save touches it, as it did before the start ground.
-        const expected = widenToShippedMat(structuredClone(SAVE.state)).atlas.regions.region_1;
+        // Only the one-time widening of a 12-step save touches it, as it did before the start ground
+        // (and its Field, once the content plants on Farmland).
+        const expected = fieldsToFarmland(widenToShippedMat(structuredClone(SAVE.state))).atlas.regions.region_1;
         expect(loaded.kind).toBe('starter');
         expect(pick(loaded)).toEqual(pick(expected));
         expect(isStartGround(loaded.terrain, SHIPPED_MAT)).toBe(false);
