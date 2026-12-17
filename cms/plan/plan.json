@@ -805,10 +805,6 @@
         "status": "live",
         "tier": 3
       },
-      "item_masterwork_blade": {
-        "status": "live",
-        "tier": 3
-      },
       "item_potato": {
         "status": "live",
         "tier": 0
@@ -1414,6 +1410,14 @@
         "status": "live",
         "tier": 0
       },
+      "item_copper_kunai": {
+        "status": "live",
+        "tier": 0
+      },
+      "item_iron_kunai": {
+        "status": "live",
+        "tier": 2
+      },
       "item_blue_scale": {
         "catalogueId": "blue_scale",
         "usedBy": [
@@ -1453,6 +1457,42 @@
         "status": "live",
         "tier": 2,
         "note": "Faith's offering for the Shrine of Fortune (Faith 20), which waits for its blessing (T-705)."
+      },
+      "item_copper_battleaxe": {
+        "status": "live",
+        "tier": 0
+      },
+      "item_mythril_scimitar": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_mythril_shuriken": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_mythril_rapier": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_adamantine_warhammer": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_adamantine_claws": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_darkmetal_chakram": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_darkmetal_scythe": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_darkmetal_katana": {
+        "status": "live",
+        "tier": 3
       }
     },
     "tokens": {
@@ -2400,10 +2440,6 @@
         "status": "live",
         "tier": 3
       },
-      "recipe_masterwork_blade": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_iron_nails": {
         "status": "live",
         "tier": 3
@@ -2441,6 +2477,50 @@
         "tier": 3
       },
       "recipe_darkmetal_harpoon": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_copper_kunai": {
+        "status": "live",
+        "tier": 0
+      },
+      "recipe_copper_battleaxe": {
+        "status": "live",
+        "tier": 0
+      },
+      "recipe_iron_kunai": {
+        "status": "live",
+        "tier": 2
+      },
+      "recipe_mythril_scimitar": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_mythril_shuriken": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_mythril_rapier": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_adamantine_warhammer": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_adamantine_claws": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_darkmetal_chakram": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_darkmetal_scythe": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_darkmetal_katana": {
         "status": "live",
         "tier": 3
       },
@@ -6149,7 +6229,7 @@
         "plan": {
           "status": "planned",
           "tier": 2,
-          "note": "Smithing 8 (material); made with Copper Ingot; used by Copper Arrow; also used by: Fletching: arrows. (content_smithing.md, Copper (levels 1 to 19))",
+          "note": "Smithing 8 (material); made with Copper Ingot; used by Copper Arrow; also used by: Fletching: arrows; look: three loose arrowheads in a small pile, in orange copper. (content_smithing.md, Copper (levels 1 to 19))",
           "catalogueId": "copper_arrowheads",
           "skill": "smithing",
           "level": 8,
@@ -6169,7 +6249,7 @@
         "plan": {
           "status": "planned",
           "tier": 2,
-          "note": "Smithing 9 (gloves (new slot)); made with Copper Ingot. (content_smithing.md, Copper (levels 1 to 19))",
+          "note": "Smithing 9 (gloves (new slot)); made with Copper Ingot; look: your steel gauntlets, recoloured: orange copper. (content_smithing.md, Copper (levels 1 to 19))",
           "catalogueId": "copper_plate_gloves",
           "skill": "smithing",
           "level": 9,
@@ -6180,30 +6260,13 @@
         "autoSyncId": true,
         "id": "item_copper_plate_gloves"
       },
-      "item_copper_kunai": {
-        "name": "Copper Kunai",
-        "type": "weapon",
-        "plan": {
-          "status": "planned",
-          "tier": 2,
-          "note": "Smithing 10 (Stealth ammo: thrown and used up); made with Copper Ingot. (content_smithing.md, Copper (levels 1 to 19))",
-          "catalogueId": "copper_kunai",
-          "skill": "smithing",
-          "level": 10,
-          "madeWith": [
-            "item_copper_ingot"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_copper_kunai"
-      },
       "item_copper_plate_boots": {
         "name": "Copper Plate Boots",
         "type": "armor",
         "plan": {
           "status": "planned",
           "tier": 2,
-          "note": "Smithing 11 (boots (new slot)); made with Copper Ingot. (content_smithing.md, Copper (levels 1 to 19))",
+          "note": "Smithing 11 (boots (new slot)); made with Copper Ingot; look: your steel boots, recoloured: orange copper. (content_smithing.md, Copper (levels 1 to 19))",
           "catalogueId": "copper_plate_boots",
           "skill": "smithing",
           "level": 11,
@@ -6214,30 +6277,13 @@
         "autoSyncId": true,
         "id": "item_copper_plate_boots"
       },
-      "item_iron_kunai": {
-        "name": "Iron Kunai",
-        "type": "weapon",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Smithing 25 (Stealth ammo: thrown and used up); made with Iron Ingot. (content_smithing.md, Iron, with silver from 30 (levels 20 to 39))",
-          "catalogueId": "iron_kunai",
-          "skill": "smithing",
-          "level": 25,
-          "madeWith": [
-            "item_iron_ingot"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_iron_kunai"
-      },
       "item_iron_arrowheads": {
         "name": "Iron Arrowheads",
         "type": "material",
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 28 (material); made with Iron Ingot; used by Iron Arrow; also used by: Fletching: arrows. (content_smithing.md, Iron, with silver from 30 (levels 20 to 39))",
+          "note": "Smithing 28 (material); made with Iron Ingot; used by Iron Arrow; also used by: Fletching: arrows; look: the Copper Arrowheads, recoloured: pale grey. (content_smithing.md, Iron, with silver from 30 (levels 20 to 39))",
           "catalogueId": "iron_arrowheads",
           "skill": "smithing",
           "level": 28,
@@ -6257,7 +6303,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 29 (gloves (new slot)); made with Iron Ingot. (content_smithing.md, Iron, with silver from 30 (levels 20 to 39))",
+          "note": "Smithing 29 (gloves (new slot)); made with Iron Ingot; look: your steel gauntlets. (content_smithing.md, Iron, with silver from 30 (levels 20 to 39))",
           "catalogueId": "iron_plate_gloves",
           "skill": "smithing",
           "level": 29,
@@ -6266,7 +6312,8 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_iron_plate_gloves"
+        "id": "item_iron_plate_gloves",
+        "sprite": "i_glove_steel"
       },
       "item_iron_plate_boots": {
         "name": "Iron Plate Boots",
@@ -6274,7 +6321,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 31 (boots (new slot)); made with Iron Ingot. (content_smithing.md, Iron, with silver from 30 (levels 20 to 39))",
+          "note": "Smithing 31 (boots (new slot)); made with Iron Ingot; look: your steel boots. (content_smithing.md, Iron, with silver from 30 (levels 20 to 39))",
           "catalogueId": "iron_plate_boots",
           "skill": "smithing",
           "level": 31,
@@ -6283,7 +6330,8 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_iron_plate_boots"
+        "id": "item_iron_plate_boots",
+        "sprite": "i_boot_steel"
       },
       "item_silver_arrowheads": {
         "name": "Silver Arrowheads",
@@ -6291,7 +6339,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 34 (material); made with Silver Ingot; used by Silver Arrow; also used by: Fletching: arrows. (content_smithing.md, Iron, with silver from 30 (levels 20 to 39))",
+          "note": "Smithing 34 (material); made with Silver Ingot; used by Silver Arrow; also used by: Fletching: arrows; look: the Copper Arrowheads, recoloured: bright white, with a gold hilt so it never reads as iron. (content_smithing.md, Iron, with silver from 30 (levels 20 to 39))",
           "catalogueId": "silver_arrowheads",
           "skill": "smithing",
           "level": 34,
@@ -6311,7 +6359,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 48 (material); made with Mythril Ingot; used by Mythril Arrow; also used by: Fletching: arrows. (content_smithing.md, Mythril, with gold from 50 (levels 40 to 59))",
+          "note": "Smithing 48 (material); made with Mythril Ingot; used by Mythril Arrow; also used by: Fletching: arrows; look: the Copper Arrowheads, recoloured: your mythril purple. (content_smithing.md, Mythril, with gold from 50 (levels 40 to 59))",
           "catalogueId": "mythril_arrowheads",
           "skill": "smithing",
           "level": 48,
@@ -6331,7 +6379,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 49 (gloves (new slot)); made with Mythril Ingot. (content_smithing.md, Mythril, with gold from 50 (levels 40 to 59))",
+          "note": "Smithing 49 (gloves (new slot)); made with Mythril Ingot; look: your steel gauntlets, recoloured: your mythril purple. (content_smithing.md, Mythril, with gold from 50 (levels 40 to 59))",
           "catalogueId": "mythril_plate_gloves",
           "skill": "smithing",
           "level": 49,
@@ -6348,7 +6396,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 51 (boots (new slot)); made with Mythril Ingot. (content_smithing.md, Mythril, with gold from 50 (levels 40 to 59))",
+          "note": "Smithing 51 (boots (new slot)); made with Mythril Ingot; look: your steel boots, recoloured: your mythril purple. (content_smithing.md, Mythril, with gold from 50 (levels 40 to 59))",
           "catalogueId": "mythril_plate_boots",
           "skill": "smithing",
           "level": 51,
@@ -6365,7 +6413,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 68 (material); made with Adamantine Ingot; used by Adamantine Arrow; also used by: Fletching: arrows. (content_smithing.md, Adamantine (levels 60 to 79))",
+          "note": "Smithing 68 (material); made with Adamantine Ingot; used by Adamantine Arrow; also used by: Fletching: arrows; look: the Copper Arrowheads, recoloured: your adamantine green. (content_smithing.md, Adamantine (levels 60 to 79))",
           "catalogueId": "adamantine_arrowheads",
           "skill": "smithing",
           "level": 68,
@@ -6385,7 +6433,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 69 (gloves (new slot)); made with Adamantine Ingot. (content_smithing.md, Adamantine (levels 60 to 79))",
+          "note": "Smithing 69 (gloves (new slot)); made with Adamantine Ingot; look: your steel gauntlets, recoloured: your adamantine green. (content_smithing.md, Adamantine (levels 60 to 79))",
           "catalogueId": "adamantine_plate_gloves",
           "skill": "smithing",
           "level": 69,
@@ -6402,7 +6450,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 71 (boots (new slot)); made with Adamantine Ingot. (content_smithing.md, Adamantine (levels 60 to 79))",
+          "note": "Smithing 71 (boots (new slot)); made with Adamantine Ingot; look: your steel boots, recoloured: your adamantine green. (content_smithing.md, Adamantine (levels 60 to 79))",
           "catalogueId": "adamantine_plate_boots",
           "skill": "smithing",
           "level": 71,
@@ -6419,7 +6467,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 88 (material); made with Darkmetal Ingot; used by Darkmetal Arrow; also used by: Fletching: arrows. (content_smithing.md, Darkmetal (levels 80 to 99))",
+          "note": "Smithing 88 (material); made with Darkmetal Ingot; used by Darkmetal Arrow; also used by: Fletching: arrows; look: the Copper Arrowheads, recoloured: your darkmetal, black with red veins. (content_smithing.md, Darkmetal (levels 80 to 99))",
           "catalogueId": "darkmetal_arrowheads",
           "skill": "smithing",
           "level": 88,
@@ -6439,7 +6487,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 89 (gloves (new slot)); made with Darkmetal Ingot. (content_smithing.md, Darkmetal (levels 80 to 99))",
+          "note": "Smithing 89 (gloves (new slot)); made with Darkmetal Ingot; look: your steel gauntlets, recoloured: your darkmetal, black with red veins. (content_smithing.md, Darkmetal (levels 80 to 99))",
           "catalogueId": "darkmetal_plate_gloves",
           "skill": "smithing",
           "level": 89,
@@ -6456,7 +6504,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Smithing 91 (boots (new slot)); made with Darkmetal Ingot. (content_smithing.md, Darkmetal (levels 80 to 99))",
+          "note": "Smithing 91 (boots (new slot)); made with Darkmetal Ingot; look: your steel boots, recoloured: your darkmetal, black with red veins. (content_smithing.md, Darkmetal (levels 80 to 99))",
           "catalogueId": "darkmetal_plate_boots",
           "skill": "smithing",
           "level": 91,
@@ -6466,24 +6514,6 @@
         },
         "autoSyncId": true,
         "id": "item_darkmetal_plate_boots"
-      },
-      "item_master_hammer": {
-        "name": "Master Hammer",
-        "type": "tool",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Smithing 98 (tool); made with Darkmetal Ingot, Ebony Wood; also used by: Smithing final challenge (later). (content_smithing.md, Darkmetal (levels 80 to 99))",
-          "catalogueId": "master_hammer",
-          "skill": "smithing",
-          "level": 98,
-          "madeWith": [
-            "item_darkmetal_ingot",
-            "item_ebony_wood"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_master_hammer"
       },
       "item_sage": {
         "name": "Sage",

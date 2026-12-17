@@ -2173,7 +2173,7 @@
     "name": "Iron Helmet",
     "description": "",
     "type": "armor",
-    "sprite": "i_armor_plate_iron",
+    "sprite": "i_head_steel",
     "restoreAmount": 0,
     "equipSlot": "hat",
     "value": 74,
@@ -3271,36 +3271,6 @@
     ],
     "coinWorth": 81
   },
-  "item_masterwork_blade": {
-    "name": "Masterwork Blade",
-    "description": "",
-    "type": "weapon",
-    "sprite": "i_longsword_iron",
-    "restoreAmount": 0,
-    "equipSlot": "hand",
-    "value": 758,
-    "valueSource": "recipe_masterwork_blade",
-    "autoSyncId": true,
-    "id": "item_masterwork_blade",
-    "styles": [
-      "melee"
-    ],
-    "damage": 9,
-    "damageType": "slash",
-    "tier": 5,
-    "tags": [
-      "Weapon",
-      "Sword"
-    ],
-    "levelRequired": 80,
-    "effects": [
-      {
-        "effectId": "effect_sword",
-        "scale": 1
-      }
-    ],
-    "coinWorth": 758
-  },
   "item_potato": {
     "name": "Potato",
     "description": "",
@@ -4048,14 +4018,14 @@
     "sprite": "i_ingot_silver",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 39,
+    "value": 42,
     "autoSyncId": true,
     "id": "item_silver_ring_band",
     "tags": [
       "Material"
     ],
     "valueSource": "recipe_silver_ring_band",
-    "coinWorth": 39
+    "coinWorth": 42
   },
   "item_silver_chain": {
     "name": "Silver Chain",
@@ -4613,7 +4583,7 @@
     "sprite": "i_ring_silver_topaz",
     "restoreAmount": 0,
     "equipSlot": "trinket",
-    "value": 82,
+    "value": 85,
     "autoSyncId": true,
     "id": "item_silver_topaz_ring",
     "tags": [
@@ -4627,7 +4597,7 @@
       }
     ],
     "valueSource": "recipe_silver_topaz_ring",
-    "coinWorth": 82
+    "coinWorth": 85
   },
   "item_silver_ruby_ring": {
     "name": "Silver Ruby Ring",
@@ -4636,7 +4606,7 @@
     "sprite": "i_ring_silver_ruby",
     "restoreAmount": 0,
     "equipSlot": "trinket",
-    "value": 83,
+    "value": 86,
     "autoSyncId": true,
     "id": "item_silver_ruby_ring",
     "tags": [
@@ -4650,7 +4620,7 @@
       }
     ],
     "valueSource": "recipe_silver_ruby_ring",
-    "coinWorth": 83
+    "coinWorth": 86
   },
   "item_silver_sapphire_ring": {
     "name": "Silver Sapphire Ring",
@@ -4659,7 +4629,7 @@
     "sprite": "i_ring_silver_sapphire",
     "restoreAmount": 0,
     "equipSlot": "trinket",
-    "value": 84,
+    "value": 87,
     "autoSyncId": true,
     "id": "item_silver_sapphire_ring",
     "tags": [
@@ -4673,7 +4643,7 @@
       }
     ],
     "valueSource": "recipe_silver_sapphire_ring",
-    "coinWorth": 84
+    "coinWorth": 87
   },
   "item_silver_emerald_ring": {
     "name": "Silver Emerald Ring",
@@ -4682,7 +4652,7 @@
     "sprite": "i_ring_silver_emerald",
     "restoreAmount": 0,
     "equipSlot": "trinket",
-    "value": 88,
+    "value": 91,
     "autoSyncId": true,
     "id": "item_silver_emerald_ring",
     "tags": [
@@ -4696,7 +4666,7 @@
       }
     ],
     "valueSource": "recipe_silver_emerald_ring",
-    "coinWorth": 88
+    "coinWorth": 91
   },
   "item_silver_amethyst_ring": {
     "name": "Silver Amethyst Ring",
@@ -4705,7 +4675,7 @@
     "sprite": "i_ring_silver_amethyst",
     "restoreAmount": 0,
     "equipSlot": "trinket",
-    "value": 99,
+    "value": 102,
     "autoSyncId": true,
     "id": "item_silver_amethyst_ring",
     "tags": [
@@ -4719,7 +4689,7 @@
       }
     ],
     "valueSource": "recipe_silver_amethyst_ring",
-    "coinWorth": 99
+    "coinWorth": 102
   },
   "item_silver_diamond_ring": {
     "name": "Silver Diamond Ring",
@@ -4728,7 +4698,7 @@
     "sprite": "i_ring_silver_diamond",
     "restoreAmount": 0,
     "equipSlot": "trinket",
-    "value": 151,
+    "value": 154,
     "autoSyncId": true,
     "id": "item_silver_diamond_ring",
     "tags": [
@@ -4742,7 +4712,7 @@
       }
     ],
     "valueSource": "recipe_silver_diamond_ring",
-    "coinWorth": 151
+    "coinWorth": 154
   },
   "item_silver_topaz_amulet": {
     "name": "Silver Topaz Amulet",
@@ -5516,14 +5486,14 @@
     "sprite": "i_ingot_iron",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 33,
+    "value": 30,
     "valueSource": "recipe_iron_gears",
     "autoSyncId": true,
     "id": "item_iron_gears",
     "tags": [
       "Material"
     ],
-    "coinWorth": 33
+    "coinWorth": 30
   },
   "item_basalt": {
     "name": "Basalt",
@@ -6117,6 +6087,70 @@
     "autoSyncId": true,
     "valueSource": null
   },
+  "item_copper_kunai": {
+    "name": "Copper Kunai",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_longsword_copper",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": 1,
+    "valueSource": "recipe_copper_kunai",
+    "autoSyncId": true,
+    "id": "item_copper_kunai",
+    "styles": [
+      "stealth"
+    ],
+    "damage": 2,
+    "damageType": "stab",
+    "tier": 1,
+    "tags": [
+      "Weapon",
+      "Kunai",
+      "Thrown"
+    ],
+    "levelRequired": 1,
+    "effects": [
+      {
+        "effectId": "effect_kunai",
+        "scale": 1
+      }
+    ],
+    "thrown": true,
+    "coinWorth": 1
+  },
+  "item_iron_kunai": {
+    "name": "Iron Kunai",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_longsword_iron",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": 1,
+    "valueSource": "recipe_iron_kunai",
+    "autoSyncId": true,
+    "id": "item_iron_kunai",
+    "styles": [
+      "stealth"
+    ],
+    "damage": 3,
+    "damageType": "stab",
+    "tier": 2,
+    "tags": [
+      "Weapon",
+      "Kunai",
+      "Thrown"
+    ],
+    "levelRequired": 20,
+    "effects": [
+      {
+        "effectId": "effect_kunai",
+        "scale": 1
+      }
+    ],
+    "thrown": true,
+    "coinWorth": 1
+  },
   "item_blue_scale": {
     "id": "item_blue_scale",
     "name": "Blue Scale",
@@ -6208,5 +6242,284 @@
     "autoSyncId": true,
     "tags": [],
     "valueSource": null
+  },
+  "item_copper_battleaxe": {
+    "name": "Copper Battleaxe",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_battleaxe_copper",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": 37,
+    "valueSource": "recipe_copper_battleaxe",
+    "autoSyncId": true,
+    "id": "item_copper_battleaxe",
+    "styles": [
+      "melee"
+    ],
+    "damage": 3,
+    "speed": "slow",
+    "damageType": "slash",
+    "tier": 1,
+    "tags": [
+      "Weapon",
+      "Battleaxe"
+    ],
+    "levelRequired": 1,
+    "effects": [
+      {
+        "effectId": "effect_battleaxe",
+        "scale": 1
+      }
+    ],
+    "coinWorth": 37
+  },
+  "item_mythril_scimitar": {
+    "name": "Mythril Scimitar",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_longsword_iron",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": 153,
+    "valueSource": "recipe_mythril_scimitar",
+    "autoSyncId": true,
+    "id": "item_mythril_scimitar",
+    "styles": [
+      "melee"
+    ],
+    "damage": 3,
+    "speed": "fast",
+    "damageType": "slash",
+    "tier": 3,
+    "tags": [
+      "Weapon",
+      "Scimitar"
+    ],
+    "levelRequired": 40,
+    "effects": [
+      {
+        "effectId": "effect_scimitar",
+        "scale": 1
+      }
+    ],
+    "coinWorth": 153
+  },
+  "item_mythril_shuriken": {
+    "name": "Mythril Shuriken",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_longsword_iron",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": 2,
+    "valueSource": "recipe_mythril_shuriken",
+    "autoSyncId": true,
+    "id": "item_mythril_shuriken",
+    "styles": [
+      "stealth"
+    ],
+    "damage": 3,
+    "speed": "fast",
+    "damageType": "stab",
+    "tier": 3,
+    "tags": [
+      "Weapon",
+      "Shuriken",
+      "Thrown"
+    ],
+    "levelRequired": 40,
+    "effects": [
+      {
+        "effectId": "effect_kunai",
+        "scale": 1
+      }
+    ],
+    "thrown": true,
+    "coinWorth": 2
+  },
+  "item_mythril_rapier": {
+    "name": "Mythril Rapier",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_longsword_iron",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": 237,
+    "valueSource": "recipe_mythril_rapier",
+    "autoSyncId": true,
+    "id": "item_mythril_rapier",
+    "styles": [
+      "melee"
+    ],
+    "damage": 5,
+    "damageType": "stab",
+    "tier": 3,
+    "tags": [
+      "Weapon",
+      "Rapier"
+    ],
+    "levelRequired": 40,
+    "effects": [
+      {
+        "effectId": "effect_rapier",
+        "scale": 1
+      }
+    ],
+    "coinWorth": 237
+  },
+  "item_adamantine_warhammer": {
+    "name": "Adamantine Warhammer",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_battleaxe_iron",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": 549,
+    "valueSource": "recipe_adamantine_warhammer",
+    "autoSyncId": true,
+    "id": "item_adamantine_warhammer",
+    "styles": [
+      "melee"
+    ],
+    "damage": 9,
+    "speed": "slow",
+    "damageType": "crush",
+    "tier": 4,
+    "tags": [
+      "Weapon",
+      "Warhammer"
+    ],
+    "levelRequired": 60,
+    "effects": [
+      {
+        "effectId": "effect_warhammer",
+        "scale": 1
+      }
+    ],
+    "coinWorth": 549
+  },
+  "item_adamantine_claws": {
+    "name": "Adamantine Claws",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_glove_steel",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": null,
+    "valueSource": null,
+    "autoSyncId": true,
+    "id": "item_adamantine_claws",
+    "styles": [
+      "stealth"
+    ],
+    "damage": 4,
+    "speed": "fast",
+    "damageType": "slash",
+    "tier": 4,
+    "tags": [
+      "Weapon",
+      "Claws"
+    ],
+    "levelRequired": 60,
+    "effects": [
+      {
+        "effectId": "effect_claws",
+        "scale": 1
+      }
+    ]
+  },
+  "item_darkmetal_chakram": {
+    "name": "Darkmetal Chakram",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_longsword_iron",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": 11,
+    "valueSource": "recipe_darkmetal_chakram",
+    "autoSyncId": true,
+    "id": "item_darkmetal_chakram",
+    "styles": [
+      "stealth"
+    ],
+    "damage": 8,
+    "damageType": "slash",
+    "tier": 5,
+    "tags": [
+      "Weapon",
+      "Chakram",
+      "Thrown"
+    ],
+    "levelRequired": 80,
+    "effects": [
+      {
+        "effectId": "effect_chakram",
+        "scale": 1
+      }
+    ],
+    "thrown": true,
+    "coinWorth": 11
+  },
+  "item_darkmetal_scythe": {
+    "name": "Darkmetal Scythe",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_battleaxe_iron",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": 1450,
+    "valueSource": "recipe_darkmetal_scythe",
+    "autoSyncId": true,
+    "id": "item_darkmetal_scythe",
+    "styles": [
+      "melee"
+    ],
+    "damage": 11,
+    "speed": "slow",
+    "damageType": "slash",
+    "tier": 5,
+    "tags": [
+      "Weapon",
+      "Scythe"
+    ],
+    "levelRequired": 80,
+    "effects": [
+      {
+        "effectId": "effect_scythe",
+        "scale": 1
+      }
+    ],
+    "coinWorth": 1450
+  },
+  "item_darkmetal_katana": {
+    "name": "Darkmetal Katana",
+    "description": "",
+    "type": "weapon",
+    "sprite": "i_longsword_iron",
+    "restoreAmount": 0,
+    "equipSlot": "hand",
+    "value": 1192,
+    "valueSource": "recipe_darkmetal_katana",
+    "autoSyncId": true,
+    "id": "item_darkmetal_katana",
+    "styles": [
+      "melee"
+    ],
+    "damage": 8,
+    "damageType": "slash",
+    "tier": 5,
+    "tags": [
+      "Weapon",
+      "Katana"
+    ],
+    "levelRequired": 80,
+    "effects": [
+      {
+        "effectId": "effect_katana",
+        "scale": 1
+      }
+    ],
+    "coinWorth": 1192
   }
 }

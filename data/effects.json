@@ -5376,5 +5376,214 @@
     ],
     "autoSyncId": true,
     "id": "effect_vigor"
+  },
+  "effect_battleaxe": {
+    "name": "Battleaxe",
+    "statements": [
+      {
+        "id": "stm_battleaxe_1",
+        "keyword": "provides",
+        "payload": {
+          "type": "TYPE_DAMAGE",
+          "bucket": "flat",
+          "value": 10,
+          "category": "slash"
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "reach": "nearby",
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_battleaxe"
+  },
+  "effect_kunai": {
+    "name": "Kunai",
+    "statements": [
+      {
+        "id": "stm_kunai_1",
+        "keyword": "provides",
+        "payload": {
+          "type": "CRIT_CHANCE",
+          "bucket": "flat",
+          "value": 5
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "reach": "nearby",
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_kunai"
+  },
+  "effect_scimitar": {
+    "name": "Scimitar",
+    "statements": [
+      {
+        "id": "stm_scimitar_1",
+        "keyword": "provides",
+        "payload": {
+          "type": "SWING_TIME",
+          "bucket": "percentage",
+          "value": -0.1
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "reach": "nearby",
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_scimitar"
+  },
+  "effect_rapier": {
+    "name": "Rapier",
+    "statements": [
+      {
+        "id": "stm_rapier_1",
+        "keyword": "provides",
+        "payload": {
+          "type": "DODGE_CRIT",
+          "bucket": "flat",
+          "value": 100,
+          "category": "melee"
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "reach": "nearby",
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_rapier"
+  },
+  "effect_warhammer": {
+    "name": "Warhammer",
+    "statements": [
+      {
+        "id": "stm_warhammer_sunder",
+        "keyword": "applies",
+        "payload": {
+          "effectId": "effect_sunder",
+          "scale": 1,
+          "durationMs": 0,
+          "chance": 100
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "reach": null,
+        "target": {
+          "role": "opponent"
+        },
+        "when": {
+          "scope": "self",
+          "event": "FIGHT_HIT",
+          "every": 1
+        },
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_warhammer"
+  },
+  "effect_claws": {
+    "name": "Claws",
+    "statements": [
+      {
+        "id": "stm_claws_1",
+        "keyword": "provides",
+        "payload": {
+          "type": "TWIN_STRIKE",
+          "bucket": "flat",
+          "value": 15,
+          "category": "stealth"
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "reach": "nearby",
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_claws"
+  },
+  "effect_chakram": {
+    "name": "Chakram",
+    "statements": [
+      {
+        "id": "stm_chakram_1",
+        "keyword": "provides",
+        "payload": {
+          "type": "CRIT_CHANCE",
+          "bucket": "flat",
+          "value": 10
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "reach": "nearby",
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_chakram"
+  },
+  "effect_scythe": {
+    "name": "Scythe",
+    "statements": [
+      {
+        "id": "stm_scythe_1",
+        "keyword": "provides",
+        "payload": {
+          "type": "VAMPIRIC",
+          "bucket": "flat",
+          "value": 10,
+          "category": "melee"
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "reach": "nearby",
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_scythe"
+  },
+  "effect_katana": {
+    "name": "Katana",
+    "statements": [
+      {
+        "id": "stm_katana_1",
+        "keyword": "provides",
+        "payload": {
+          "type": "CRIT_CHANCE",
+          "bucket": "flat",
+          "value": 10
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "reach": "nearby",
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_katana"
   }
 }

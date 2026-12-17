@@ -1957,49 +1957,6 @@
     "id": "recipe_silver_sword"
   },
   {
-    "name": "Masterwork Blade",
-    "skill": "smithing",
-    "levelRequirement": 99,
-    "requiresContext": [],
-    "inputs": [
-      {
-        "itemId": "item_darkmetal_ingot",
-        "quantity": 1
-      },
-      {
-        "itemId": "item_adamantine_ingot",
-        "quantity": 1
-      },
-      {
-        "itemId": "item_ebony_wood",
-        "quantity": 1
-      }
-    ],
-    "outputs": [
-      {
-        "itemId": "item_masterwork_blade",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 24000,
-    "xp": 110,
-    "sim": {
-      "tempo": "medium",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true,
-      "outputsPinned": true
-    },
-    "id": "recipe_masterwork_blade"
-  },
-  {
     "name": "Iron Nails",
     "skill": "smithing",
     "levelRequirement": 21,
@@ -2072,7 +2029,7 @@
   {
     "name": "Silver Ring Band",
     "skill": "smithing",
-    "levelRequirement": 39,
+    "levelRequirement": 45,
     "requiresContext": [],
     "inputs": [
       {
@@ -2212,7 +2169,7 @@
   {
     "name": "Iron Gears",
     "skill": "smithing",
-    "levelRequirement": 45,
+    "levelRequirement": 39,
     "requiresContext": [],
     "inputs": [
       {
@@ -2360,6 +2317,423 @@
       "outputsPinned": true
     },
     "id": "recipe_darkmetal_harpoon"
+  },
+  {
+    "id": "recipe_copper_kunai",
+    "name": "Copper Kunai",
+    "skill": "smithing",
+    "levelRequirement": 10,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_copper_ingot",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_copper_kunai",
+        "chance": 100,
+        "minQty": 40,
+        "maxQty": 40,
+        "baseQty": {
+          "min": 40,
+          "max": 40
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 9000,
+    "xp": 4,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
+  },
+  {
+    "id": "recipe_copper_battleaxe",
+    "name": "Copper Battleaxe",
+    "skill": "smithing",
+    "levelRequirement": 14,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_copper_ingot",
+        "quantity": 3
+      },
+      {
+        "itemId": "item_oak_wood",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_copper_battleaxe",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 28000,
+    "xp": 15,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
+  },
+  {
+    "id": "recipe_iron_kunai",
+    "name": "Iron Kunai",
+    "skill": "smithing",
+    "levelRequirement": 25,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_iron_ingot",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_iron_kunai",
+        "chance": 100,
+        "minQty": 40,
+        "maxQty": 40,
+        "baseQty": {
+          "min": 40,
+          "max": 40
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 9300,
+    "xp": 7,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
+  },
+  {
+    "id": "recipe_mythril_scimitar",
+    "name": "Mythril Scimitar",
+    "skill": "smithing",
+    "levelRequirement": 55,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_mythril_ingot",
+        "quantity": 2
+      },
+      {
+        "itemId": "item_maple_wood",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_mythril_scimitar",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 26600,
+    "xp": 36,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
+  },
+  {
+    "id": "recipe_mythril_shuriken",
+    "name": "Mythril Shuriken",
+    "skill": "smithing",
+    "levelRequirement": 57,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_mythril_ingot",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_mythril_shuriken",
+        "chance": 100,
+        "minQty": 40,
+        "maxQty": 40,
+        "baseQty": {
+          "min": 40,
+          "max": 40
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 12200,
+    "xp": 18,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
+  },
+  {
+    "id": "recipe_mythril_rapier",
+    "name": "Mythril Rapier",
+    "skill": "smithing",
+    "levelRequirement": 58,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_mythril_ingot",
+        "quantity": 2
+      },
+      {
+        "itemId": "item_gold_ingot",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_mythril_rapier",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 27000,
+    "xp": 38,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
+  },
+  {
+    "id": "recipe_adamantine_warhammer",
+    "name": "Adamantine Warhammer",
+    "skill": "smithing",
+    "levelRequirement": 70,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_adamantine_ingot",
+        "quantity": 3
+      },
+      {
+        "itemId": "item_mahogany_wood",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_adamantine_warhammer",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 39000,
+    "xp": 100,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
+  },
+  {
+    "id": "recipe_adamantine_claws",
+    "name": "Adamantine Claws",
+    "skill": "smithing",
+    "levelRequirement": 74,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_adamantine_ingot",
+        "quantity": 2
+      },
+      {
+        "itemId": "item_studded_leather",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_adamantine_claws",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 30000,
+    "xp": 109,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
+  },
+  {
+    "id": "recipe_darkmetal_chakram",
+    "name": "Darkmetal Chakram",
+    "skill": "smithing",
+    "levelRequirement": 85,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_darkmetal_ingot",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_darkmetal_chakram",
+        "chance": 100,
+        "minQty": 40,
+        "maxQty": 40,
+        "baseQty": {
+          "min": 40,
+          "max": 40
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 14000,
+    "xp": 74,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
+  },
+  {
+    "id": "recipe_darkmetal_scythe",
+    "name": "Darkmetal Scythe",
+    "skill": "smithing",
+    "levelRequirement": 90,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_darkmetal_ingot",
+        "quantity": 3
+      },
+      {
+        "itemId": "item_ebony_wood",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_darkmetal_scythe",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 45000,
+    "xp": 306,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
+  },
+  {
+    "id": "recipe_darkmetal_katana",
+    "name": "Darkmetal Katana",
+    "skill": "smithing",
+    "levelRequirement": 99,
+    "requiresContext": [],
+    "inputs": [
+      {
+        "itemId": "item_darkmetal_ingot",
+        "quantity": 2
+      },
+      {
+        "itemId": "item_gold_ingot",
+        "quantity": 1
+      },
+      {
+        "itemId": "item_ebony_wood",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "item_darkmetal_katana",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 36000,
+    "xp": 340,
+    "sim": {
+      "tempo": "medium",
+      "purpose": "iph",
+      "xpPinned": true,
+      "timePinned": true,
+      "outputsPinned": true
+    }
   },
   {
     "name": "Dough",
