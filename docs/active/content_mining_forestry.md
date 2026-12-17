@@ -63,7 +63,7 @@ For other reviews: the Adept staffs (Enchanting 24 to 28) need Birch Wood, which
 - **Driftwood** has its picture already (`i_wood_drift`).
 - **No Tangled Net**: "Should be a different kind of junk, I don't want it to seem useful as a net." Proposed instead: a Cracked Pot, ground down for Clay.
 - **Quarries name their stone**: "needs to specify the kind of Quarry. Either Stone Quarry, or Marble Quarry etc. These will be the equivalent of Stone Outcrops, that the player can build." Proposed: Stone Quarry (today's), Marble Quarry (Construction 46) and Basalt Quarry (Construction 86).
-- **Not in the pack, no answer yet**: the Silver Arrow, Cheese, Boiled Egg and Adept Wand recipes, the three cut blocks' pictures, the spare Adamantine Ore Vein, Bones and Red Scale.
+- **The rest, agreed 2026-12-16** (pack `2026-12-16-fishing-review`): the Silver Arrow, Boiled Egg and Adept Wand recipes, the three cut blocks' pictures, the spare Adamantine Ore Vein's cut, the Stone, Marble and Basalt Quarries and the Cracked Pot. Cheese takes Salt once Salt is live. Bones and Red Scale come from enemies first, which waits for the Combat review.
 - A Bird Nest can give Feathers only once Feathers are live, since a live item can't give a planned one.
 - For the balancer: the Fossil Bed's new Lizard and Blue Scales copy the Red Scale's 30 %.
 

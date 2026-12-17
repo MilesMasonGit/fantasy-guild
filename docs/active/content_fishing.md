@@ -17,11 +17,14 @@ Left for other reviews: the fishing buildings all share one market stall, and th
 **The owner's pass over Fishing, 2026-12-16** (all 22 entries):
 
 - **Looks right**: Raw Shrimp, Bait, Trout, Salmon, Tropical Fish, Lobster, Swordfish, Shark.
-- **Agreed, needs art**: Anchovy, Tuna, Stingray, Anglerfish, Oyster, Pearl, Seaweed, the Fishing Spot, Oyster Bed, Coral Reef, Shark-Infested Waters, Shipwreck, Fish Shoal. That agrees the recipes they go into, the junk at Fishing Spots and the Shipwreck's goods.
-- **The Sturgeon is cut**, so Swordfish in Sofrito stays as it was. The Sturgeon was the Spinner Lure's fish in the Forest, Mountain and Bog; proposed: the Anchovy takes its place there.
-- **"We need the cooked versions of these fish as well."** Proposed: Cooked Anchovy (25), Cooked Tuna (45), Cooked Stingray (54) and Cooked Anglerfish (89), each at its catch level and sharing it with another dish. ⚠️ Ends "the new fish are caught for Bait only" below. The Oyster has its Oyster Stew.
+- **Agreed, needs art**: Anchovy, Tuna, Stingray, Anglerfish, Oyster, Pearl, Seaweed, the Fishing Spot, Oyster Bed, Coral Reef, Shark-Infested Waters, Shipwreck. That agrees the recipes they go into, the junk at Fishing Spots and the Shipwreck's goods.
+- **The Sturgeon is cut**, so Swordfish in Sofrito stays as it was. The Sturgeon was the Spinner Lure's fish in the Forest, Mountain and Bog; the Anchovy takes its place there.
+- **"We need the cooked versions of these fish as well."** Cooked Anchovy (25), Cooked Tuna (45), Cooked Stingray (54) and Cooked Anglerfish (89), each at its catch level and sharing it with another dish. ⚠️ Ends "the new fish are caught for Bait only" below. The Oyster has its Oyster Stew.
 - **Raw and cooked names** (owner, same day): every uncooked fish is named Raw (Raw Trout, Raw Salmon, Raw Lobster), as Raw Shrimp is, beside its Cooked dish. Ids stay. **The Oyster has no pair**: "it's an ingredient, or can be eaten raw", so it is also a food; what it heals is the balancer's.
-- Still to answer: the gear and the cooked fish.
+- **The Fish Shoal is cut too**: ""Fishing Spot" is the only standard place for getting fish." The special waters (Oyster Bed, Coral Reef, Shipwreck, Shark-Infested Waters) stay. ⚠️ Amends ruling 21 and every Fish Shoal line below.
+- **The gear, the cooked fish and the 13 left from before** were looked through with nothing to change (owner, in chat), so they stand as proposed.
+- **The pack**: `2026-12-16-fishing-review`, in the CMS inbox for the owner. Left out, since a live recipe or Token can't use something only planned: Feather in the Fly Lure, Salt in Cheese, and the rare finds at the Fishing Spot. They go in when the Feather, Salt and the junk go live.
+- **For the balancer**: what the Oyster heals (5 for now), how often the Anchovy bites in its three new maps (50, as elsewhere), the four cooked fish, and the Forest, Mountain and Bog losing their level 60 fish.
 
 ## The owner's rulings (2026-11-04)
 
@@ -144,7 +147,7 @@ lure**; a **Mythril Harpoon**; the **new fish are caught for Bait only** until t
 | Lure | Crafting | Fish | Made with |
 |---|---|---|---|
 | Fly Lure | 11 | Trout (5) or Salmon (40) | Wool, Copper Nails |
-| Spinner Lure | 30 | Anchovy (25) or Sturgeon (60) | Iron Nails 2, Fir Plank |
+| Spinner Lure | 30 | Anchovy (25) | Iron Nails 2, Fir Plank |
 | Glow Lure | 38 | Tuna (45) or Anglerfish (89) | Beeswax Comb 2, Iron Nails |
 
 Three a craft, 5 % to break each catch. (The owner's example was a Feather Lure; there are no
@@ -155,9 +158,9 @@ feathers yet, so the first is a Fly Lure tied from Wool.)
 | Map | Rod (Fly, Spinner, Glow) | Trap | Harpoon |
 |---|---|---|---|
 | Meadow | Trout, Anchovy, Tuna | Raw Shrimp (free) | none |
-| Forest | Trout, Sturgeon, Tuna | Raw Shrimp (free) | none |
-| Mountain | Salmon, Sturgeon, Tuna | Raw Shrimp (free) | none |
-| Bog | Trout, Sturgeon, Anglerfish | Raw Shrimp (free) | Stingray |
+| Forest | Trout, Anchovy, Tuna | Raw Shrimp (free) | none |
+| Mountain | Salmon, Anchovy, Tuna | Raw Shrimp (free) | none |
+| Bog | Trout, Anchovy, Anglerfish | Raw Shrimp (free) | Stingray |
 | Coast | Salmon, Anchovy, Anglerfish | Lobster | Stingray, Swordfish |
 
 **Fish** (level, seconds a catch, Bait a catch): Raw Shrimp 1, 6 s, none · Trout 5, 8 s, 1 · Anchovy
