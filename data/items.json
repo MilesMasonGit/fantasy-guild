@@ -109,7 +109,7 @@
     }
   },
   "item_shrimp": {
-    "name": "Cooked Shrimp",
+    "name": "Shrimp",
     "description": "",
     "type": "food",
     "sprite": "i_shrimp",
@@ -403,22 +403,6 @@
       "Citrus"
     ]
   },
-  "item_lime": {
-    "name": "Lime",
-    "description": "",
-    "type": "material",
-    "sprite": "i_lime",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_lime",
-    "tags": [
-      "Fruit",
-      "Citrus"
-    ]
-  },
   "item_watermelon": {
     "name": "Watermelon",
     "description": "",
@@ -452,22 +436,6 @@
       "Citrus"
     ]
   },
-  "item_peach": {
-    "name": "Peach",
-    "description": "",
-    "type": "food",
-    "sprite": "i_peach",
-    "restoreAmount": 5,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_peach",
-    "tags": [
-      "Food",
-      "Fruit"
-    ]
-  },
   "item_pineapple": {
     "name": "Pineapple",
     "description": "",
@@ -482,23 +450,6 @@
     "tags": [
       "Food",
       "Fruit"
-    ]
-  },
-  "item_raspberry": {
-    "name": "Raspberry",
-    "description": "",
-    "type": "food",
-    "sprite": "i_raspberry",
-    "restoreAmount": 5,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_raspberry",
-    "tags": [
-      "Food",
-      "Fruit",
-      "Berry"
     ]
   },
   "item_strawberry": {
@@ -855,28 +806,6 @@
     "effects": [
       {
         "effectId": "effect_lemonade_drink",
-        "scale": 1
-      }
-    ],
-    "tags": [
-      "Drink",
-      "Juice"
-    ]
-  },
-  "item_limeade": {
-    "name": "Limeade",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_limeade",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_limeade",
-    "effects": [
-      {
-        "effectId": "effect_limeade_drink",
         "scale": 1
       }
     ],
@@ -1532,7 +1461,7 @@
     "sprite": "i_potion_oct_red",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 21,
+    "value": 20,
     "valueSource": "recipe_elixir_of_valor",
     "autoSyncId": true,
     "effects": [
@@ -1546,7 +1475,7 @@
       "Potion",
       "Elixir"
     ],
-    "coinWorth": 21
+    "coinWorth": 20
   },
   "item_elixir_of_ironskin": {
     "name": "Elixir of Ironskin",
@@ -1653,30 +1582,6 @@
           "maxQty": 1
         },
         {
-          "itemId": "item_celery_seed",
-          "chance": 25,
-          "minQty": 1,
-          "maxQty": 1
-        },
-        {
-          "itemId": "item_leek_seed",
-          "chance": 25,
-          "minQty": 1,
-          "maxQty": 1
-        },
-        {
-          "itemId": "item_turnip_seed",
-          "chance": 10,
-          "minQty": 1,
-          "maxQty": 1
-        },
-        {
-          "itemId": "item_cabbage_seed",
-          "chance": 10,
-          "minQty": 1,
-          "maxQty": 1
-        },
-        {
           "itemId": "item_garlic_seed",
           "chance": 10,
           "minQty": 1,
@@ -1684,12 +1589,6 @@
         },
         {
           "itemId": "item_tomato_seed",
-          "chance": 10,
-          "minQty": 1,
-          "maxQty": 1
-        },
-        {
-          "itemId": "item_corn_seed",
           "chance": 10,
           "minQty": 1,
           "maxQty": 1
@@ -1779,7 +1678,7 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 4,
+    "value": 6,
     "valueSource": "use:item_bird_nest",
     "autoSyncId": true,
     "id": "item_lavender_seed",
@@ -1787,7 +1686,7 @@
       "Seed",
       "Herb"
     ],
-    "coinWorth": 4
+    "coinWorth": 6
   },
   "item_trout": {
     "name": "Raw Trout",
@@ -1834,7 +1733,7 @@
     }
   },
   "item_tropical_fish": {
-    "name": "Raw Tropical Fish",
+    "name": "Tropical Fish",
     "description": "",
     "type": "material",
     "sprite": "i_tropical_fish_raw",
@@ -1980,57 +1879,6 @@
       "Cooked"
     ]
   },
-  "item_crab_meat": {
-    "name": "Crab Meat",
-    "description": "",
-    "type": "material",
-    "sprite": "i_shrimp_raw",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_crab_meat",
-    "tags": [
-      "Meat",
-      "Seafood",
-      "Raw"
-    ]
-  },
-  "item_cooked_crab": {
-    "name": "Cooked Crab",
-    "description": "",
-    "type": "food",
-    "sprite": "i_shrimp",
-    "restoreAmount": 6,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_cooked_crab",
-    "tags": [
-      "Food",
-      "Seafood",
-      "Cooked"
-    ]
-  },
-  "item_honey_bread": {
-    "name": "Honey Bread",
-    "description": "",
-    "type": "food",
-    "sprite": "i_bread",
-    "restoreAmount": 12,
-    "equipSlot": "food",
-    "value": 20,
-    "valueSource": "recipe_honey_bread",
-    "autoSyncId": true,
-    "id": "item_honey_bread",
-    "tags": [
-      "Food",
-      "Baked"
-    ],
-    "coinWorth": 20
-  },
   "item_copper_helmet": {
     "name": "Copper Helmet",
     "description": "",
@@ -2131,7 +1979,7 @@
     ]
   },
   "item_cooked_trout": {
-    "name": "Cooked Trout",
+    "name": "Trout",
     "description": "",
     "type": "food",
     "sprite": "i_trout_raw",
@@ -2146,29 +1994,6 @@
       "Fish",
       "Cooked"
     ]
-  },
-  "item_grape_juice": {
-    "name": "Grape Juice",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_potion_wine_grape",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": 2,
-    "valueSource": "recipe_grape_juice",
-    "autoSyncId": true,
-    "effects": [
-      {
-        "effectId": "effect_grape_juice_drink",
-        "scale": 1
-      }
-    ],
-    "id": "item_grape_juice",
-    "tags": [
-      "Drink",
-      "Juice"
-    ],
-    "coinWorth": 2
   },
   "item_iron_woodaxe": {
     "name": "Iron Woodaxe",
@@ -2396,26 +2221,9 @@
     },
     "coinWorth": 131
   },
-  "item_cooked_tropical_fish": {
-    "id": "item_cooked_tropical_fish",
-    "name": "Cooked Tropical Fish",
-    "description": "",
-    "type": "food",
-    "sprite": "i_tropical_fish_raw",
-    "restoreAmount": 4,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "tags": [
-      "Food",
-      "Fish",
-      "Cooked"
-    ]
-  },
   "item_cooked_swordfish": {
     "id": "item_cooked_swordfish",
-    "name": "Swordfish Steak",
+    "name": "Swordfish",
     "description": "",
     "type": "food",
     "sprite": "i_swordfish",
@@ -2432,7 +2240,7 @@
   },
   "item_cooked_lobster": {
     "id": "item_cooked_lobster",
-    "name": "Cooked Lobster",
+    "name": "Lobster",
     "description": "",
     "type": "food",
     "sprite": "i_lobster",
@@ -2444,23 +2252,6 @@
     "tags": [
       "Food",
       "Seafood",
-      "Cooked"
-    ]
-  },
-  "item_lavender_salmon": {
-    "id": "item_lavender_salmon",
-    "name": "Lavender Salmon",
-    "description": "",
-    "type": "food",
-    "sprite": "i_salmon_raw",
-    "restoreAmount": 16,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "tags": [
-      "Food",
-      "Fish",
       "Cooked"
     ]
   },
@@ -2506,19 +2297,6 @@
   "item_cow_banner": {
     "id": "item_cow_banner",
     "name": "Cow Pasture Map",
-    "description": "",
-    "type": "material",
-    "sprite": "t_map_spooky",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": null,
-    "autoSyncId": true,
-    "tags": [],
-    "valueSource": null
-  },
-  "item_crab_banner": {
-    "id": "item_crab_banner",
-    "name": "Crab Rocks Map",
     "description": "",
     "type": "material",
     "sprite": "t_map_spooky",
@@ -3578,14 +3356,14 @@
     "sprite": "i_seed_carrot",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 4,
+    "value": 6,
     "autoSyncId": true,
     "id": "item_carrot_seed",
     "tags": [
       "Seed"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 4
+    "coinWorth": 6
   },
   "item_onion": {
     "name": "Onion",
@@ -3610,142 +3388,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 4,
+    "value": 6,
     "autoSyncId": true,
     "id": "item_onion_seed",
     "tags": [
       "Seed"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 4
-  },
-  "item_celery": {
-    "name": "Celery",
-    "description": "",
-    "type": "material",
-    "sprite": "i_celery",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 2,
-    "valueSource": "recipe_celery",
-    "autoSyncId": true,
-    "id": "item_celery",
-    "tags": [
-      "Vegetable"
-    ],
-    "coinWorth": 2
-  },
-  "item_celery_seed": {
-    "name": "Celery Seed",
-    "description": "",
-    "type": "material",
-    "sprite": "i_seed_pile",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 4,
-    "autoSyncId": true,
-    "id": "item_celery_seed",
-    "tags": [
-      "Seed"
-    ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 4
-  },
-  "item_leek": {
-    "name": "Leek",
-    "description": "",
-    "type": "material",
-    "sprite": "i_leek",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 3,
-    "valueSource": "recipe_leek",
-    "autoSyncId": true,
-    "id": "item_leek",
-    "tags": [
-      "Vegetable"
-    ],
-    "coinWorth": 3
-  },
-  "item_leek_seed": {
-    "name": "Leek Seed",
-    "description": "",
-    "type": "material",
-    "sprite": "i_seed_pile",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 4,
-    "autoSyncId": true,
-    "id": "item_leek_seed",
-    "tags": [
-      "Seed"
-    ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 4
-  },
-  "item_turnip": {
-    "name": "Turnip",
-    "description": "",
-    "type": "material",
-    "sprite": "i_turnip",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 5,
-    "valueSource": "recipe_turnip",
-    "autoSyncId": true,
-    "id": "item_turnip",
-    "tags": [
-      "Vegetable"
-    ],
-    "coinWorth": 5
-  },
-  "item_turnip_seed": {
-    "name": "Turnip Seed",
-    "description": "",
-    "type": "material",
-    "sprite": "i_seed_pile",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 11,
-    "autoSyncId": true,
-    "id": "item_turnip_seed",
-    "tags": [
-      "Seed"
-    ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
-  },
-  "item_cabbage": {
-    "name": "Cabbage",
-    "description": "",
-    "type": "material",
-    "sprite": "i_cabbage",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 6,
-    "valueSource": "recipe_cabbage",
-    "autoSyncId": true,
-    "id": "item_cabbage",
-    "tags": [
-      "Vegetable"
-    ],
     "coinWorth": 6
-  },
-  "item_cabbage_seed": {
-    "name": "Cabbage Seed",
-    "description": "",
-    "type": "material",
-    "sprite": "i_seed_pile",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 11,
-    "autoSyncId": true,
-    "id": "item_cabbage_seed",
-    "tags": [
-      "Seed"
-    ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
   },
   "item_garlic": {
     "name": "Garlic",
@@ -3754,14 +3404,14 @@
     "sprite": "i_garlic",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 8,
+    "value": 7,
     "valueSource": "recipe_garlic",
     "autoSyncId": true,
     "id": "item_garlic",
     "tags": [
       "Vegetable"
     ],
-    "coinWorth": 8
+    "coinWorth": 7
   },
   "item_garlic_seed": {
     "name": "Garlic Seed",
@@ -3770,14 +3420,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": 16,
     "autoSyncId": true,
     "id": "item_garlic_seed",
     "tags": [
       "Seed"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "coinWorth": 16
   },
   "item_tomato": {
     "name": "Tomato",
@@ -3786,14 +3436,14 @@
     "sprite": "i_tomato",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 9,
+    "value": 8,
     "valueSource": "recipe_tomato",
     "autoSyncId": true,
     "id": "item_tomato",
     "tags": [
       "Vegetable"
     ],
-    "coinWorth": 9
+    "coinWorth": 8
   },
   "item_tomato_seed": {
     "name": "Tomato Seed",
@@ -3802,46 +3452,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": 16,
     "autoSyncId": true,
     "id": "item_tomato_seed",
     "tags": [
       "Seed"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
-  },
-  "item_corn": {
-    "name": "Corn",
-    "description": "",
-    "type": "material",
-    "sprite": "i_corn",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 17,
-    "valueSource": "recipe_corn",
-    "autoSyncId": true,
-    "id": "item_corn",
-    "tags": [
-      "Vegetable"
-    ],
-    "coinWorth": 17
-  },
-  "item_corn_seed": {
-    "name": "Corn Seed",
-    "description": "",
-    "type": "material",
-    "sprite": "i_seed_pile",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 11,
-    "autoSyncId": true,
-    "id": "item_corn_seed",
-    "tags": [
-      "Seed"
-    ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "coinWorth": 16
   },
   "item_emberroot": {
     "name": "Emberroot",
@@ -3850,14 +3468,14 @@
     "sprite": "i_turnip",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 28,
+    "value": 27,
     "valueSource": "recipe_emberroot",
     "autoSyncId": true,
     "id": "item_emberroot",
     "tags": [
       "Vegetable"
     ],
-    "coinWorth": 28
+    "coinWorth": 27
   },
   "item_emberroot_seed": {
     "name": "Emberroot Seed",
@@ -3866,14 +3484,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": 16,
     "autoSyncId": true,
     "id": "item_emberroot_seed",
     "tags": [
       "Seed"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "coinWorth": 16
   },
   "item_voidcap": {
     "name": "Voidcap",
@@ -3882,14 +3500,14 @@
     "sprite": "i_turnip",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 46,
+    "value": 45,
     "valueSource": "recipe_voidcap",
     "autoSyncId": true,
     "id": "item_voidcap",
     "tags": [
       "Vegetable"
     ],
-    "coinWorth": 46
+    "coinWorth": 45
   },
   "item_voidcap_seed": {
     "name": "Voidcap Spores",
@@ -3898,14 +3516,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": 16,
     "autoSyncId": true,
     "id": "item_voidcap_seed",
     "tags": [
       "Seed"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "coinWorth": 16
   },
   "item_milk": {
     "name": "Milk",
@@ -3956,23 +3574,6 @@
     ],
     "coinWorth": 18
   },
-  "item_carrot_soup": {
-    "name": "Carrot Soup",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 10,
-    "equipSlot": "food",
-    "value": 8,
-    "valueSource": "recipe_carrot_soup",
-    "autoSyncId": true,
-    "id": "item_carrot_soup",
-    "tags": [
-      "Food",
-      "Cooked"
-    ],
-    "coinWorth": 8
-  },
   "item_redberry_tea": {
     "name": "Redberry Tea",
     "description": "",
@@ -3993,23 +3594,6 @@
         "scale": 1
       }
     ]
-  },
-  "item_plain_stew": {
-    "name": "Plain Stew",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 12,
-    "equipSlot": "food",
-    "value": 10,
-    "valueSource": "recipe_plain_stew",
-    "autoSyncId": true,
-    "id": "item_plain_stew",
-    "tags": [
-      "Food",
-      "Cooked"
-    ],
-    "coinWorth": 10
   },
   "item_blackberry_pie": {
     "name": "Blackberry Pie",
@@ -4044,39 +3628,6 @@
     ],
     "coinWorth": 22
   },
-  "item_mirepoix": {
-    "name": "Mirepoix",
-    "description": "",
-    "type": "material",
-    "sprite": "i_mirepoix",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 9,
-    "valueSource": "recipe_mirepoix",
-    "autoSyncId": true,
-    "id": "item_mirepoix",
-    "tags": [
-      "Cooking"
-    ],
-    "coinWorth": 9
-  },
-  "item_onion_soup": {
-    "name": "Onion Soup",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 16,
-    "equipSlot": "food",
-    "value": 11,
-    "valueSource": "recipe_onion_soup",
-    "autoSyncId": true,
-    "id": "item_onion_soup",
-    "tags": [
-      "Food",
-      "Cooked"
-    ],
-    "coinWorth": 11
-  },
   "item_butter": {
     "name": "Butter",
     "description": "",
@@ -4090,43 +3641,6 @@
     "id": "item_butter",
     "tags": [
       "Cooking"
-    ]
-  },
-  "item_buttered_potato": {
-    "name": "Buttered Potato",
-    "description": "",
-    "type": "food",
-    "sprite": "i_dough",
-    "restoreAmount": 18,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_buttered_potato",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_hot_milk": {
-    "name": "Hot Milk",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_apple_juice",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_hot_milk",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_hot_milk_drink",
-        "scale": 1
-      }
     ]
   },
   "item_cherry_cordial": {
@@ -4165,38 +3679,6 @@
       "Cooking"
     ]
   },
-  "item_trout_and_leek": {
-    "name": "Trout and Leek",
-    "description": "",
-    "type": "food",
-    "sprite": "i_trout_raw",
-    "restoreAmount": 21,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_trout_and_leek",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_cheese_bread": {
-    "name": "Cheese Bread",
-    "description": "",
-    "type": "food",
-    "sprite": "i_bread",
-    "restoreAmount": 22,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_cheese_bread",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
   "item_cherry_pie": {
     "name": "Cherry Pie",
     "description": "",
@@ -4213,158 +3695,8 @@
       "Cooked"
     ]
   },
-  "item_beef_and_carrot_stew": {
-    "name": "Beef and Carrot Stew",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 24,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_beef_and_carrot_stew",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_strawberry_milk": {
-    "name": "Strawberry Milk",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_apple_juice",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_strawberry_milk",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_strawberry_milk_drink",
-        "scale": 1
-      }
-    ]
-  },
-  "item_potato_leek_stew": {
-    "name": "Potato Leek Stew",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 25,
-    "equipSlot": "food",
-    "value": 29,
-    "valueSource": "recipe_potato_leek_stew",
-    "autoSyncId": true,
-    "id": "item_potato_leek_stew",
-    "tags": [
-      "Food",
-      "Cooked"
-    ],
-    "coinWorth": 29
-  },
-  "item_stout": {
-    "name": "Stout",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_beer",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": 4,
-    "valueSource": "recipe_stout",
-    "autoSyncId": true,
-    "id": "item_stout",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_stout_drink",
-        "scale": 1
-      }
-    ],
-    "coinWorth": 4
-  },
-  "item_strawberry_tart": {
-    "name": "Strawberry Tart",
-    "description": "",
-    "type": "food",
-    "sprite": "i_pie_cherry",
-    "restoreAmount": 26,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_strawberry_tart",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_blueberry_tonic": {
-    "name": "Blueberry Tonic",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_apple_juice",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_blueberry_tonic",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_blueberry_tonic_drink",
-        "scale": 1
-      }
-    ]
-  },
-  "item_steak_and_onions": {
-    "name": "Steak and Onions",
-    "description": "",
-    "type": "food",
-    "sprite": "i_steak",
-    "restoreAmount": 27,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_steak_and_onions",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_builder_s_brew": {
-    "name": "Builder's Brew",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_beer",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_builder_s_brew",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_builder_s_brew_drink",
-        "scale": 1
-      }
-    ]
-  },
   "item_cooked_salmon": {
-    "name": "Cooked Salmon",
+    "name": "Salmon",
     "description": "",
     "type": "food",
     "sprite": "i_salmon_raw",
@@ -4378,146 +3710,6 @@
       "Food",
       "Cooked"
     ]
-  },
-  "item_garden_stew": {
-    "name": "Garden Stew",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 31,
-    "equipSlot": "food",
-    "value": 43,
-    "valueSource": "recipe_garden_stew",
-    "autoSyncId": true,
-    "id": "item_garden_stew",
-    "tags": [
-      "Food",
-      "Cooked"
-    ],
-    "coinWorth": 43
-  },
-  "item_peach_nectar": {
-    "name": "Peach Nectar",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_apple_juice",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_peach_nectar",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_peach_nectar_drink",
-        "scale": 1
-      }
-    ]
-  },
-  "item_peach_pie": {
-    "name": "Peach Pie",
-    "description": "",
-    "type": "food",
-    "sprite": "i_pie_cherry",
-    "restoreAmount": 33,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_peach_pie",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_raspberry_cordial": {
-    "name": "Raspberry Cordial",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_apple_juice",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_raspberry_cordial",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_raspberry_cordial_drink",
-        "scale": 1
-      }
-    ]
-  },
-  "item_raspberry_tart": {
-    "name": "Raspberry Tart",
-    "description": "",
-    "type": "food",
-    "sprite": "i_pie_cherry",
-    "restoreAmount": 34,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_raspberry_tart",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_lemon_fish": {
-    "name": "Lemon Fish",
-    "description": "",
-    "type": "food",
-    "sprite": "i_dough",
-    "restoreAmount": 36,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_lemon_fish",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_sofrito": {
-    "name": "Sofrito",
-    "description": "",
-    "type": "material",
-    "sprite": "i_sofrito",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 58,
-    "valueSource": "recipe_sofrito",
-    "autoSyncId": true,
-    "id": "item_sofrito",
-    "tags": [
-      "Cooking"
-    ],
-    "coinWorth": 58
-  },
-  "item_tomato_soup": {
-    "name": "Tomato Soup",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 37,
-    "equipSlot": "food",
-    "value": 65,
-    "valueSource": "recipe_tomato_soup",
-    "autoSyncId": true,
-    "id": "item_tomato_soup",
-    "tags": [
-      "Food",
-      "Cooked"
-    ],
-    "coinWorth": 65
   },
   "item_orange_juice": {
     "name": "Orange Juice",
@@ -4540,22 +3732,6 @@
       }
     ]
   },
-  "item_garlic_steak": {
-    "name": "Garlic Steak",
-    "description": "",
-    "type": "food",
-    "sprite": "i_steak",
-    "restoreAmount": 40,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_garlic_steak",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
   "item_lavender_tea": {
     "name": "Lavender Tea",
     "description": "",
@@ -4563,7 +3739,7 @@
     "sprite": "i_apple_juice",
     "restoreAmount": 0,
     "equipSlot": "drink",
-    "value": 11,
+    "value": 2,
     "valueSource": "recipe_lavender_tea",
     "autoSyncId": true,
     "id": "item_lavender_tea",
@@ -4576,46 +3752,13 @@
         "scale": 1
       }
     ],
-    "coinWorth": 11
-  },
-  "item_hearty_beef_stew": {
-    "name": "Hearty Beef Stew",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 42,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_hearty_beef_stew",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_hearty_potato_stew": {
-    "name": "Hearty Potato Stew",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 42,
-    "equipSlot": "food",
-    "value": 113,
-    "valueSource": "recipe_hearty_potato_stew",
-    "autoSyncId": true,
-    "id": "item_hearty_potato_stew",
-    "tags": [
-      "Food",
-      "Cooked"
-    ],
-    "coinWorth": 113
+    "coinWorth": 2
   },
   "item_wine": {
     "name": "Wine",
     "description": "",
     "type": "drink",
-    "sprite": "i_beer",
+    "sprite": "i_potion_wine_grape",
     "restoreAmount": 0,
     "equipSlot": "drink",
     "value": 12,
@@ -4632,76 +3775,6 @@
       }
     ],
     "coinWorth": 12
-  },
-  "item_corn_chowder": {
-    "name": "Corn Chowder",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 44,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_corn_chowder",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_pineapple_punch": {
-    "name": "Pineapple Punch",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_apple_juice",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_pineapple_punch",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_pineapple_punch_drink",
-        "scale": 1
-      }
-    ]
-  },
-  "item_buttered_lobster": {
-    "name": "Buttered Lobster",
-    "description": "",
-    "type": "food",
-    "sprite": "i_lobster_raw",
-    "restoreAmount": 45,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_buttered_lobster",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_golden_stew": {
-    "name": "Golden Stew",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 46,
-    "equipSlot": "food",
-    "value": 150,
-    "valueSource": "recipe_golden_stew",
-    "autoSyncId": true,
-    "id": "item_golden_stew",
-    "tags": [
-      "Food",
-      "Cooked"
-    ],
-    "coinWorth": 150
   },
   "item_banana_smoothie": {
     "name": "Banana Smoothie",
@@ -4741,7 +3814,7 @@
     ]
   },
   "item_royal_beef_stew": {
-    "name": "Royal Beef Stew",
+    "name": "Roast Beef",
     "description": "",
     "type": "food",
     "sprite": "i_stew_iron",
@@ -4772,38 +3845,6 @@
       "Cooked"
     ]
   },
-  "item_royal_potato_stew": {
-    "name": "Royal Potato Stew",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 49,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_royal_potato_stew",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_lobster_bisque": {
-    "name": "Lobster Bisque",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 49,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_lobster_bisque",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
   "item_coconut_milk": {
     "name": "Coconut Milk",
     "description": "",
@@ -4824,23 +3865,6 @@
         "scale": 1
       }
     ]
-  },
-  "item_emberroot_soup": {
-    "name": "Emberroot Soup",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 51,
-    "equipSlot": "food",
-    "value": 205,
-    "valueSource": "recipe_emberroot_soup",
-    "autoSyncId": true,
-    "id": "item_emberroot_soup",
-    "tags": [
-      "Food",
-      "Cooked"
-    ],
-    "coinWorth": 205
   },
   "item_watermelon_cooler": {
     "name": "Watermelon Cooler",
@@ -4884,282 +3908,6 @@
       }
     ],
     "coinWorth": 21
-  },
-  "item_coconut_swordfish": {
-    "name": "Coconut Swordfish",
-    "description": "",
-    "type": "food",
-    "sprite": "i_swordfish",
-    "restoreAmount": 52,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_coconut_swordfish",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_coconut_pie": {
-    "name": "Coconut Pie",
-    "description": "",
-    "type": "food",
-    "sprite": "i_pie_cherry",
-    "restoreAmount": 53,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_coconut_pie",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_ember_steak": {
-    "name": "Ember Steak",
-    "description": "",
-    "type": "food",
-    "sprite": "i_steak",
-    "restoreAmount": 54,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_ember_steak",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_ember_ale": {
-    "name": "Ember Ale",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_beer",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": 47,
-    "valueSource": "recipe_ember_ale",
-    "autoSyncId": true,
-    "id": "item_ember_ale",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_ember_ale_drink",
-        "scale": 1
-      }
-    ],
-    "coinWorth": 47
-  },
-  "item_swordfish_in_sofrito": {
-    "name": "Swordfish in Sofrito",
-    "description": "",
-    "type": "food",
-    "sprite": "i_swordfish",
-    "restoreAmount": 55,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_swordfish_in_sofrito",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_spiced_wine": {
-    "name": "Spiced Wine",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_beer",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": 34,
-    "valueSource": "recipe_spiced_wine",
-    "autoSyncId": true,
-    "id": "item_spiced_wine",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_spiced_wine_drink",
-        "scale": 1
-      }
-    ],
-    "coinWorth": 34
-  },
-  "item_ember_stew": {
-    "name": "Ember Stew",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 57,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_ember_stew",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_voidcap_soup": {
-    "name": "Voidcap Soup",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 57,
-    "equipSlot": "food",
-    "value": 377,
-    "valueSource": "recipe_voidcap_soup",
-    "autoSyncId": true,
-    "id": "item_voidcap_soup",
-    "tags": [
-      "Food",
-      "Cooked"
-    ],
-    "coinWorth": 377
-  },
-  "item_voidcap_tea": {
-    "name": "Voidcap Tea",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_apple_juice",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": 78,
-    "valueSource": "recipe_voidcap_tea",
-    "autoSyncId": true,
-    "id": "item_voidcap_tea",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_voidcap_tea_drink",
-        "scale": 1
-      }
-    ],
-    "coinWorth": 78
-  },
-  "item_voidcap_pie": {
-    "name": "Voidcap Pie",
-    "description": "",
-    "type": "food",
-    "sprite": "i_pie_cherry",
-    "restoreAmount": 59,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_voidcap_pie",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_dark_mead": {
-    "name": "Dark Mead",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_beer",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": 48,
-    "valueSource": "recipe_dark_mead",
-    "autoSyncId": true,
-    "id": "item_dark_mead",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_dark_mead_drink",
-        "scale": 1
-      }
-    ],
-    "coinWorth": 48
-  },
-  "item_harvest_platter": {
-    "name": "Harvest Platter",
-    "description": "",
-    "type": "food",
-    "sprite": "i_bread",
-    "restoreAmount": 61,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_harvest_platter",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_void_stew": {
-    "name": "Void Stew",
-    "description": "",
-    "type": "food",
-    "sprite": "i_stew_iron",
-    "restoreAmount": 61,
-    "equipSlot": "food",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_void_stew",
-    "tags": [
-      "Food",
-      "Cooked"
-    ]
-  },
-  "item_sunset_punch": {
-    "name": "Sunset Punch",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_apple_juice",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_sunset_punch",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_sunset_punch_drink",
-        "scale": 1
-      }
-    ]
-  },
-  "item_elder_draught": {
-    "name": "Elder Draught",
-    "description": "",
-    "type": "drink",
-    "sprite": "i_beer",
-    "restoreAmount": 0,
-    "equipSlot": "drink",
-    "value": 63,
-    "valueSource": "recipe_elder_draught",
-    "autoSyncId": true,
-    "id": "item_elder_draught",
-    "tags": [
-      "Drink"
-    ],
-    "effects": [
-      {
-        "effectId": "effect_elder_draught_drink",
-        "scale": 1
-      }
-    ],
-    "coinWorth": 63
   },
   "item_hide": {
     "name": "Hide",
@@ -6417,14 +5165,14 @@
     "sprite": "i_lavender",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 2,
+    "value": 1,
     "valueSource": "recipe_mint",
     "autoSyncId": true,
     "id": "item_mint",
     "tags": [
       "Herb"
     ],
-    "coinWorth": 2
+    "coinWorth": 1
   },
   "item_mint_seed": {
     "name": "Mint Seed",
@@ -6433,7 +5181,7 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 4,
+    "value": 6,
     "autoSyncId": true,
     "id": "item_mint_seed",
     "tags": [
@@ -6441,7 +5189,7 @@
       "Herb"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 4
+    "coinWorth": 6
   },
   "item_rose": {
     "name": "Rose",
@@ -6450,14 +5198,14 @@
     "sprite": "i_rose",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 3,
+    "value": 2,
     "valueSource": "recipe_rose",
     "autoSyncId": true,
     "id": "item_rose",
     "tags": [
       "Herb"
     ],
-    "coinWorth": 3
+    "coinWorth": 2
   },
   "item_rose_seed": {
     "name": "Rose Seed",
@@ -6466,7 +5214,7 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": 16,
     "autoSyncId": true,
     "id": "item_rose_seed",
     "tags": [
@@ -6474,7 +5222,7 @@
       "Herb"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "coinWorth": 16
   },
   "item_mandrake": {
     "name": "Mandrake",
@@ -6499,7 +5247,7 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": 16,
     "autoSyncId": true,
     "id": "item_mandrake_seed",
     "tags": [
@@ -6507,7 +5255,7 @@
       "Herb"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "coinWorth": 16
   },
   "item_moonpetal": {
     "name": "Moonpetal",
@@ -6516,14 +5264,14 @@
     "sprite": "i_lavender",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 15,
+    "value": 14,
     "valueSource": "recipe_moonpetal",
     "autoSyncId": true,
     "id": "item_moonpetal",
     "tags": [
       "Herb"
     ],
-    "coinWorth": 15
+    "coinWorth": 14
   },
   "item_moonpetal_seed": {
     "name": "Moonpetal Seed",
@@ -6532,7 +5280,7 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": 16,
     "autoSyncId": true,
     "id": "item_moonpetal_seed",
     "tags": [
@@ -6540,7 +5288,7 @@
       "Herb"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "coinWorth": 16
   },
   "item_starflower": {
     "name": "Starflower",
@@ -6565,7 +5313,7 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": 16,
     "autoSyncId": true,
     "id": "item_starflower_seed",
     "tags": [
@@ -6573,7 +5321,7 @@
       "Herb"
     ],
     "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "coinWorth": 16
   },
   "item_mushroom": {
     "name": "Mushroom",
@@ -6620,7 +5368,7 @@
     "sprite": "i_potion_myst_purple",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 6,
+    "value": 5,
     "valueSource": "recipe_scholars_tonic",
     "autoSyncId": true,
     "id": "item_scholars_tonic",
@@ -6633,7 +5381,7 @@
         "scale": 1
       }
     ],
-    "coinWorth": 6
+    "coinWorth": 5
   },
   "item_bountiful_draught": {
     "name": "Bountiful Draught",
@@ -6730,7 +5478,7 @@
     "sprite": "i_potion_lr_rainbow",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 59,
+    "value": 56,
     "valueSource": "recipe_masters_draught",
     "autoSyncId": true,
     "id": "item_masters_draught",
@@ -6743,7 +5491,7 @@
         "scale": 1
       }
     ],
-    "coinWorth": 59
+    "coinWorth": 56
   },
   "item_marble": {
     "name": "Marble",
@@ -7038,7 +5786,7 @@
     }
   },
   "item_stingray": {
-    "name": "Raw Stingray",
+    "name": "Stingray",
     "description": "",
     "type": "material",
     "sprite": "i_swordfish",
@@ -7082,7 +5830,7 @@
     }
   },
   "item_anglerfish": {
-    "name": "Raw Anglerfish",
+    "name": "Anglerfish",
     "description": "",
     "type": "material",
     "sprite": "i_trout_raw",
@@ -7104,7 +5852,7 @@
     }
   },
   "item_cooked_shark": {
-    "name": "Cooked Shark",
+    "name": "Shark",
     "description": "",
     "type": "food",
     "sprite": "i_shark",

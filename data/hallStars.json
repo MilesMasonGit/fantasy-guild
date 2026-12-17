@@ -1255,24 +1255,6 @@
               "upkeep": null
             },
             {
-              "id": "stm_star_farming_refill_1_44",
-              "keyword": "provides",
-              "payload": {
-                "type": "GROW_TIME",
-                "bucket": "percentage",
-                "value": -0.0333
-              },
-              "chargeDelta": 0,
-              "to": {
-                "mode": "id",
-                "value": "token_peach_tree"
-              },
-              "reach": "board",
-              "target": null,
-              "when": null,
-              "upkeep": null
-            },
-            {
               "id": "stm_star_farming_refill_1_45",
               "keyword": "provides",
               "payload": {
@@ -1430,24 +1412,6 @@
               "upkeep": null
             },
             {
-              "id": "stm_star_farming_refill_2_53",
-              "keyword": "provides",
-              "payload": {
-                "type": "GROW_TIME",
-                "bucket": "percentage",
-                "value": -0.0667
-              },
-              "chargeDelta": 0,
-              "to": {
-                "mode": "id",
-                "value": "token_peach_tree"
-              },
-              "reach": "board",
-              "target": null,
-              "when": null,
-              "upkeep": null
-            },
-            {
               "id": "stm_star_farming_refill_2_54",
               "keyword": "provides",
               "payload": {
@@ -1598,24 +1562,6 @@
               "to": {
                 "mode": "id",
                 "value": "token_cherry_tree"
-              },
-              "reach": "board",
-              "target": null,
-              "when": null,
-              "upkeep": null
-            },
-            {
-              "id": "stm_star_farming_refill_3_62",
-              "keyword": "provides",
-              "payload": {
-                "type": "GROW_TIME",
-                "bucket": "percentage",
-                "value": -0.1
-              },
-              "chargeDelta": 0,
-              "to": {
-                "mode": "id",
-                "value": "token_peach_tree"
               },
               "reach": "board",
               "target": null,

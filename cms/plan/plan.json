@@ -170,9 +170,9 @@
         "tier": 3
       },
       "item_blueberry_pie": {
-        "status": "parked",
+        "status": "live",
         "tier": 3,
-        "note": "Parked (brief 330 W6): No recipe makes it yet."
+        "note": "Back in the game (Cooking review)."
       },
       "item_dough": {
         "status": "live",
@@ -231,10 +231,6 @@
         "status": "live",
         "tier": 3
       },
-      "item_lime": {
-        "status": "live",
-        "tier": 3
-      },
       "item_watermelon": {
         "status": "live",
         "tier": 3
@@ -243,15 +239,7 @@
         "status": "live",
         "tier": 3
       },
-      "item_peach": {
-        "status": "live",
-        "tier": 3
-      },
       "item_pineapple": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_raspberry": {
         "status": "live",
         "tier": 3
       },
@@ -337,10 +325,6 @@
         "note": "Starter Camp (owner 2026-10-30): apples and bee products are made in the camp (the Hall’s Apple Seeds, the Apple Orchard, the Beehive)."
       },
       "item_lemonade": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_limeade": {
         "status": "live",
         "tier": 3
       },
@@ -547,19 +531,6 @@
         "status": "live",
         "tier": 1
       },
-      "item_crab_meat": {
-        "status": "live",
-        "tier": 1
-      },
-      "item_cooked_crab": {
-        "status": "live",
-        "tier": 2
-      },
-      "item_honey_bread": {
-        "status": "live",
-        "tier": 2,
-        "note": "Starter Camp (owner 2026-10-30): apples and bee products are made in the camp (the Hall’s Apple Seeds, the Apple Orchard, the Beehive)."
-      },
       "item_copper_helmet": {
         "status": "live",
         "tier": 0,
@@ -586,11 +557,6 @@
       "item_cooked_trout": {
         "status": "live",
         "tier": 2,
-        "note": "Tier inferred (ledger first fill, to confirm): made from a plane-2 ingredient (trout, grapes, lavender)."
-      },
-      "item_grape_juice": {
-        "status": "live",
-        "tier": 3,
         "note": "Tier inferred (ledger first fill, to confirm): made from a plane-2 ingredient (trout, grapes, lavender)."
       },
       "item_iron_woodaxe": {
@@ -625,11 +591,6 @@
         "status": "live",
         "tier": 2
       },
-      "item_cooked_tropical_fish": {
-        "status": "live",
-        "tier": 3,
-        "note": "Starter Camp (ledger fix pack): cooked from tropical fish."
-      },
       "item_cooked_swordfish": {
         "status": "live",
         "tier": 3,
@@ -639,11 +600,6 @@
         "status": "live",
         "tier": 3,
         "note": "Plane 1 (owner 2026-11-02): planned for Plane 1 instead of lowering its gate, so the Starter Camp stays short."
-      },
-      "item_lavender_salmon": {
-        "status": "live",
-        "tier": 3,
-        "note": "Plane 2 (ledger fix pack): cooked from salmon."
       },
       "item_coal_prospecting_map": {
         "status": "live",
@@ -661,11 +617,6 @@
         "note": "Seed map: a rare drop that builds its camp."
       },
       "item_cow_banner": {
-        "status": "live",
-        "tier": 2,
-        "note": "Seed map: a rare drop that builds its camp."
-      },
-      "item_crab_banner": {
         "status": "live",
         "tier": 2,
         "note": "Seed map: a rare drop that builds its camp."
@@ -882,38 +833,6 @@
         "status": "live",
         "tier": 2
       },
-      "item_celery": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_celery_seed": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_leek": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_leek_seed": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_turnip": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_turnip_seed": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_cabbage": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_cabbage_seed": {
-        "status": "live",
-        "tier": 3
-      },
       "item_garlic": {
         "status": "live",
         "tier": 3
@@ -927,14 +846,6 @@
         "tier": 3
       },
       "item_tomato_seed": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_corn": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_corn_seed": {
         "status": "live",
         "tier": 3
       },
@@ -966,15 +877,7 @@
         "status": "live",
         "tier": 2
       },
-      "item_carrot_soup": {
-        "status": "live",
-        "tier": 2
-      },
       "item_redberry_tea": {
-        "status": "live",
-        "tier": 2
-      },
-      "item_plain_stew": {
         "status": "live",
         "tier": 2
       },
@@ -986,23 +889,7 @@
         "status": "live",
         "tier": 2
       },
-      "item_mirepoix": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_onion_soup": {
-        "status": "live",
-        "tier": 3
-      },
       "item_butter": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_buttered_potato": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_hot_milk": {
         "status": "live",
         "tier": 3
       },
@@ -1014,47 +901,7 @@
         "status": "live",
         "tier": 3
       },
-      "item_trout_and_leek": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_cheese_bread": {
-        "status": "live",
-        "tier": 3
-      },
       "item_cherry_pie": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_beef_and_carrot_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_strawberry_milk": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_potato_leek_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_stout": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_strawberry_tart": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_blueberry_tonic": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_steak_and_onions": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_builder_s_brew": {
         "status": "live",
         "tier": 3
       },
@@ -1062,43 +909,7 @@
         "status": "live",
         "tier": 3
       },
-      "item_garden_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_peach_nectar": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_peach_pie": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_raspberry_cordial": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_raspberry_tart": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_lemon_fish": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_sofrito": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_tomato_soup": {
-        "status": "live",
-        "tier": 3
-      },
       "item_orange_juice": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_garlic_steak": {
         "status": "live",
         "tier": 3
       },
@@ -1106,31 +917,7 @@
         "status": "live",
         "tier": 3
       },
-      "item_hearty_beef_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_hearty_potato_stew": {
-        "status": "live",
-        "tier": 3
-      },
       "item_wine": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_corn_chowder": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_pineapple_punch": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_buttered_lobster": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_golden_stew": {
         "status": "live",
         "tier": 3
       },
@@ -1150,19 +937,7 @@
         "status": "live",
         "tier": 3
       },
-      "item_royal_potato_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_lobster_bisque": {
-        "status": "live",
-        "tier": 3
-      },
       "item_coconut_milk": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_emberroot_soup": {
         "status": "live",
         "tier": 3
       },
@@ -1171,66 +946,6 @@
         "tier": 3
       },
       "item_mead": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_coconut_swordfish": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_coconut_pie": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_ember_steak": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_ember_ale": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_swordfish_in_sofrito": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_spiced_wine": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_ember_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_voidcap_soup": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_voidcap_tea": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_voidcap_pie": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_dark_mead": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_harvest_platter": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_void_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_sunset_punch": {
-        "status": "live",
-        "tier": 3
-      },
-      "item_elder_draught": {
         "status": "live",
         "tier": 3
       },
@@ -1828,10 +1543,6 @@
         "status": "live",
         "tier": 2
       },
-      "token_raspberry_bush": {
-        "status": "live",
-        "tier": 3
-      },
       "token_blueberry_bush": {
         "status": "live",
         "tier": 3
@@ -1861,15 +1572,7 @@
         "status": "live",
         "tier": 3
       },
-      "token_lime_tree": {
-        "status": "live",
-        "tier": 3
-      },
       "token_orange_tree": {
-        "status": "live",
-        "tier": 3
-      },
-      "token_peach_tree": {
         "status": "live",
         "tier": 3
       },
@@ -2061,10 +1764,6 @@
         "status": "live",
         "tier": 1
       },
-      "token_crab": {
-        "status": "live",
-        "tier": 1
-      },
       "token_bee": {
         "status": "live",
         "tier": 1
@@ -2090,10 +1789,6 @@
         "tier": 1
       },
       "token_wolf_den": {
-        "status": "live",
-        "tier": 1
-      },
-      "token_crab_rocks": {
         "status": "live",
         "tier": 1
       },
@@ -2767,10 +2462,6 @@
         "status": "live",
         "tier": 3
       },
-      "recipe_mtp8qjj8": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_mtp8qjj9": {
         "status": "live",
         "tier": 2,
@@ -2784,29 +2475,10 @@
         "status": "live",
         "tier": 1
       },
-      "recipe_cooked_crab": {
-        "status": "live",
-        "tier": 2
-      },
-      "recipe_honey_bread": {
-        "status": "live",
-        "tier": 2,
-        "note": "Starter Camp (owner 2026-10-30): apples and bee products are made in the camp (the Hall’s Apple Seeds, the Apple Orchard, the Beehive)."
-      },
       "recipe_cooked_trout": {
         "status": "live",
         "tier": 2,
         "note": "Tier inferred (ledger first fill, to confirm): follows what it makes (item_cooked_trout, Plane 2)."
-      },
-      "recipe_grape_juice": {
-        "status": "live",
-        "tier": 3,
-        "note": "Tier inferred (ledger first fill, to confirm): follows what it makes (item_grape_juice, Plane 2)."
-      },
-      "recipe_cooked_tropical_fish": {
-        "status": "live",
-        "tier": 3,
-        "note": "Starter Camp (ledger fix pack): follows what it makes."
       },
       "recipe_cooked_swordfish": {
         "status": "live",
@@ -2818,11 +2490,6 @@
         "tier": 3,
         "note": "Plane 1 (owner 2026-11-02): planned for Plane 1 instead of lowering its gate, so the Starter Camp stays short."
       },
-      "recipe_lavender_salmon": {
-        "status": "live",
-        "tier": 3,
-        "note": "Plane 2 (ledger fix pack): follows what it makes."
-      },
       "recipe_baked_potato": {
         "status": "live",
         "tier": 1
@@ -2831,15 +2498,7 @@
         "status": "live",
         "tier": 2
       },
-      "recipe_carrot_soup": {
-        "status": "live",
-        "tier": 2
-      },
       "recipe_redberry_tea": {
-        "status": "live",
-        "tier": 2
-      },
-      "recipe_plain_stew": {
         "status": "live",
         "tier": 2
       },
@@ -2851,27 +2510,11 @@
         "status": "live",
         "tier": 2
       },
-      "recipe_mirepoix": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_onion_soup": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_butter": {
         "status": "live",
         "tier": 3
       },
-      "recipe_buttered_potato": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_blueberry_pie": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_hot_milk": {
         "status": "live",
         "tier": 3
       },
@@ -2883,47 +2526,7 @@
         "status": "live",
         "tier": 3
       },
-      "recipe_trout_and_leek": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_cheese_bread": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_cherry_pie": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_beef_and_carrot_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_strawberry_milk": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_potato_leek_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_stout": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_strawberry_tart": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_blueberry_tonic": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_steak_and_onions": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_builder_s_brew": {
         "status": "live",
         "tier": 3
       },
@@ -2931,43 +2534,7 @@
         "status": "live",
         "tier": 3
       },
-      "recipe_garden_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_peach_nectar": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_peach_pie": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_raspberry_cordial": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_raspberry_tart": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_lemon_fish": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_sofrito": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_tomato_soup": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_orange_juice": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_garlic_steak": {
         "status": "live",
         "tier": 3
       },
@@ -2975,31 +2542,7 @@
         "status": "live",
         "tier": 3
       },
-      "recipe_hearty_beef_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_hearty_potato_stew": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_wine": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_corn_chowder": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_pineapple_punch": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_buttered_lobster": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_golden_stew": {
         "status": "live",
         "tier": 3
       },
@@ -3019,19 +2562,7 @@
         "status": "live",
         "tier": 3
       },
-      "recipe_royal_potato_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_lobster_bisque": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_coconut_milk": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_emberroot_soup": {
         "status": "live",
         "tier": 3
       },
@@ -3040,66 +2571,6 @@
         "tier": 3
       },
       "recipe_mead": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_coconut_swordfish": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_coconut_pie": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_ember_steak": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_ember_ale": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_swordfish_in_sofrito": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_spiced_wine": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_ember_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_voidcap_soup": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_voidcap_tea": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_voidcap_pie": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_dark_mead": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_harvest_platter": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_void_stew": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_sunset_punch": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_elder_draught": {
         "status": "live",
         "tier": 3
       },
@@ -3386,31 +2857,11 @@
         "status": "live",
         "tier": 2
       },
-      "recipe_celery": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_leek": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_turnip": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_cabbage": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_garlic": {
         "status": "live",
         "tier": 3
       },
       "recipe_tomato": {
-        "status": "live",
-        "tier": 3
-      },
-      "recipe_corn": {
         "status": "live",
         "tier": 3
       },
@@ -3573,11 +3024,6 @@
         "note": "Builds a creature camp from its banner (brief 330 W6)."
       },
       "recipe_build_cow_pasture": {
-        "status": "live",
-        "tier": 2,
-        "note": "Builds a creature camp from its banner (brief 330 W6)."
-      },
-      "recipe_build_crab_rocks": {
         "status": "live",
         "tier": 2,
         "note": "Builds a creature camp from its banner (brief 330 W6)."
@@ -3990,6 +3436,24 @@
   },
   "planned": {
     "items": {
+      "item_limeade": {
+        "name": "Chamomile Tea",
+        "type": "drink",
+        "sprite": "i_limeade",
+        "plan": {
+          "status": "planned",
+          "tier": 1,
+          "note": "Cooking 11 (drink); made with Chamomile, Water; effect: 5 % more Faith XP; look: the teacup, pale gold, with a daisy floating. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 11,
+          "madeWith": [
+            "item_chamomile",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_limeade"
+      },
       "item_leather_boots": {
         "name": "Leather Boots",
         "type": "armor",
@@ -4028,6 +3492,43 @@
         },
         "autoSyncId": true,
         "id": "item_healing_potion"
+      },
+      "item_carrot_soup": {
+        "name": "Carrot Cake",
+        "type": "food",
+        "sprite": "i_stew_iron",
+        "plan": {
+          "status": "planned",
+          "tier": 1,
+          "note": "Cooking 9 (food); made with Carrot, Dough, Egg; look: a slice of brown cake with white icing and a tiny carrot. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 9,
+          "madeWith": [
+            "item_carrot",
+            "item_dough",
+            "item_egg"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_carrot_soup"
+      },
+      "item_spiced_wine": {
+        "name": "Root Beer",
+        "type": "drink",
+        "sprite": "i_potion_wine_rb",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 34 (drink); made with Sarsaparilla Root, Water; effect: 5 % more Smithing XP; look: your brown bottle. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 34,
+          "madeWith": [
+            "item_sarsaparilla_root",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_spiced_wine"
       },
       "item_seaweed": {
         "name": "Seaweed",
@@ -6990,7 +6491,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 20 (Herb); used by Gardener's Draught, Swift Hands, Fireward, Frostward; feel: Warding. (content_alchemy.md, Herbs)",
+          "note": "Alchemy 20 (Herb); used by Sage Tea, Gardener's Draught, Swift Hands, Fireward, Frostward; feel: Warding. (content_alchemy.md, Herbs)",
           "catalogueId": "sage",
           "skill": "alchemy",
           "level": 20,
@@ -6998,7 +6499,8 @@
             "item_green_thumb",
             "item_swift_hands",
             "item_fireward",
-            "item_frostward"
+            "item_frostward",
+            "item_sage_tea"
           ]
         },
         "autoSyncId": true,
@@ -7170,14 +6672,14 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 40 (elixir); made with Mandrake, Pearl, Grape Juice; effect: More crit. (content_alchemy.md, Potions)",
+          "note": "Alchemy 40 (elixir); made with Mandrake, Pearl, Grapes; effect: More crit. (content_alchemy.md, Potions)",
           "catalogueId": "elixir_of_keen_eye",
           "skill": "alchemy",
           "level": 40,
           "madeWith": [
             "item_mandrake",
             "item_pearl",
-            "item_grape_juice"
+            "item_grapes"
           ]
         },
         "autoSyncId": true,
@@ -7190,14 +6692,14 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 50 (poison); made with Nightshade, Mandrake, Grape Juice; effect: more critical hits; weird item: enemy drop. (content_alchemy.md, Potions)",
+          "note": "Alchemy 50 (poison); made with Nightshade, Mandrake, Grapes; effect: more critical hits; weird item: enemy drop. (content_alchemy.md, Potions)",
           "catalogueId": "poison",
           "skill": "alchemy",
           "level": 50,
           "madeWith": [
             "item_nightshade",
             "item_mandrake",
-            "item_grape_juice"
+            "item_grapes"
           ]
         },
         "autoSyncId": true,
@@ -7503,38 +7005,19 @@
         "autoSyncId": true,
         "id": "item_dragonscale_boots"
       },
-      "item_oyster_stew": {
-        "name": "Oyster Stew",
-        "type": "food",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Cooking 25 (food); made with Oyster, Water. (content_food_and_drink.md, Iron (levels 20 to 29))",
-          "catalogueId": "oyster_stew",
-          "skill": "cooking",
-          "level": 25,
-          "madeWith": [
-            "item_oyster",
-            "item_water"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_oyster_stew"
-      },
       "item_raw_chicken": {
         "name": "Raw Chicken",
         "type": "material",
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking, no level of its own (Ingredient); from Chickens, coop; used by Roast Chicken, Chicken Soup, Honey Chicken, Orange Chicken. (content_food_and_drink.md, Silver (levels 30 to 39))",
+          "note": "Cooking, no level of its own (Ingredient); from Chickens, coop; used by Roast Chicken, Chicken Soup, Honey Chicken. (content_food_and_drink.md, Silver (levels 30 to 39))",
           "catalogueId": "raw_chicken",
           "skill": "cooking",
           "usedBy": [
             "item_roast_chicken",
             "item_chicken_soup",
-            "item_honey_chicken",
-            "item_orange_chicken"
+            "item_honey_chicken"
           ]
         },
         "autoSyncId": true,
@@ -7546,12 +7029,13 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking, no level of its own (Ingredient); from Chickens, coop; used by Boiled Egg, Omelette. (content_food_and_drink.md, Silver (levels 30 to 39))",
+          "note": "Cooking, no level of its own (Ingredient); from Chickens, coop; used by Omelette, Carrot Cake, Pancakes. (content_food_and_drink.md, Silver (levels 30 to 39))",
           "catalogueId": "egg",
           "skill": "cooking",
           "usedBy": [
-            "item_boiled_egg",
-            "item_omelette"
+            "item_omelette",
+            "item_carrot_soup",
+            "item_pancakes"
           ]
         },
         "autoSyncId": true,
@@ -7563,37 +7047,17 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking 39 (food); made with Raw Chicken; used by Royal Banquet. (content_food_and_drink.md, Silver (levels 30 to 39))",
+          "note": "Cooking 39 (food); made with Raw Chicken. (content_food_and_drink.md)",
           "catalogueId": "roast_chicken",
           "skill": "cooking",
           "level": 39,
           "madeWith": [
             "item_raw_chicken"
-          ],
-          "usedBy": [
-            "item_royal_banquet"
           ]
         },
         "autoSyncId": true,
-        "id": "item_roast_chicken"
-      },
-      "item_boiled_egg": {
-        "name": "Boiled Egg",
-        "type": "food",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Cooking 41 (food); made with Egg, Salt. (content_food_and_drink.md, Mythril (levels 40 to 49))",
-          "catalogueId": "boiled_egg",
-          "skill": "cooking",
-          "level": 41,
-          "madeWith": [
-            "item_egg",
-            "item_salt"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_boiled_egg"
+        "id": "item_roast_chicken",
+        "sprite": "i_chicken"
       },
       "item_omelette": {
         "name": "Omelette",
@@ -7601,10 +7065,10 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking 45 (food); made with Egg, Cheese, Onion. (content_food_and_drink.md, Mythril (levels 40 to 49))",
+          "note": "Cooking 46 (food); made with Egg, Cheese, Onion; look: a folded yellow omelette with a bit of onion. (content_food_and_drink.md)",
           "catalogueId": "omelette",
           "skill": "cooking",
-          "level": 45,
+          "level": 46,
           "madeWith": [
             "item_egg",
             "item_cheese",
@@ -7620,13 +7084,14 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking 48 (food); made with Raw Chicken, Mirepoix. (content_food_and_drink.md, Mythril (levels 40 to 49))",
+          "note": "Cooking 48 (food); made with Raw Chicken, Carrot, Onion; look: the iron bowl, with a chicken leg above it. (content_food_and_drink.md)",
           "catalogueId": "chicken_soup",
           "skill": "cooking",
           "level": 48,
           "madeWith": [
             "item_raw_chicken",
-            "item_mirepoix"
+            "item_carrot",
+            "item_onion"
           ]
         },
         "autoSyncId": true,
@@ -7638,109 +7103,20 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking 55 (food); made with Raw Chicken, Honey. (content_food_and_drink.md, Gold (levels 50 to 59))",
+          "note": "Cooking 55 (food); made with Raw Chicken, Honey. (content_food_and_drink.md)",
           "catalogueId": "honey_chicken",
           "skill": "cooking",
           "level": 55,
           "madeWith": [
             "item_raw_chicken",
             "item_honey"
+          ],
+          "usedBy": [
+            "item_guildmasters_feast"
           ]
         },
         "autoSyncId": true,
         "id": "item_honey_chicken"
-      },
-      "item_orange_chicken": {
-        "name": "Orange Chicken",
-        "type": "food",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Cooking 60 (food); made with Raw Chicken, Orange. (content_food_and_drink.md, Adamantine (levels 60 to 79))",
-          "catalogueId": "orange_chicken",
-          "skill": "cooking",
-          "level": 60,
-          "madeWith": [
-            "item_raw_chicken",
-            "item_orange"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_orange_chicken"
-      },
-      "item_ember_shark": {
-        "name": "Ember Shark",
-        "type": "food",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Cooking 89 (food); made with Shark, Emberroot. (content_food_and_drink.md, Darkmetal (levels 80 to 99))",
-          "catalogueId": "ember_shark",
-          "skill": "cooking",
-          "level": 89,
-          "madeWith": [
-            "item_shark",
-            "item_emberroot"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_ember_shark"
-      },
-      "item_shark_soup": {
-        "name": "Shark Soup",
-        "type": "food",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Cooking 92 (food); made with Shark, Sofrito. (content_food_and_drink.md, Darkmetal (levels 80 to 99))",
-          "catalogueId": "shark_soup",
-          "skill": "cooking",
-          "level": 92,
-          "madeWith": [
-            "item_shark",
-            "item_sofrito"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_shark_soup"
-      },
-      "item_seafood_platter": {
-        "name": "Seafood Platter",
-        "type": "food",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Cooking 96 (food); made with Raw Lobster, Raw Anglerfish, Raw Shark. (content_food_and_drink.md, Darkmetal (levels 80 to 99))",
-          "catalogueId": "seafood_platter",
-          "skill": "cooking",
-          "level": 96,
-          "madeWith": [
-            "item_lobster",
-            "item_anglerfish",
-            "item_shark"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_seafood_platter"
-      },
-      "item_royal_banquet": {
-        "name": "Royal Banquet",
-        "type": "food",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Cooking 98 (food); made with Royal Beef Stew, Roast Chicken, Wine. (content_food_and_drink.md, Darkmetal (levels 80 to 99))",
-          "catalogueId": "royal_banquet",
-          "skill": "cooking",
-          "level": 98,
-          "madeWith": [
-            "item_royal_beef_stew",
-            "item_roast_chicken",
-            "item_wine"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_royal_banquet"
       },
       "item_guildmasters_feast": {
         "name": "Guildmaster's Feast",
@@ -7748,14 +7124,13 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking 99 (food); made with Shark, Royal Beef Stew, Voidcap, Wine. (content_food_and_drink.md, Darkmetal (levels 80 to 99))",
+          "note": "Cooking 99 (food); made with Beef Wellington, Honey Chicken, Wine; look: a golden tray piled high, with the guild's banner. (content_food_and_drink.md)",
           "catalogueId": "guildmaster_s_feast",
           "skill": "cooking",
           "level": 99,
           "madeWith": [
-            "item_shark",
-            "item_royal_beef_stew",
-            "item_voidcap",
+            "item_beef_wellington",
+            "item_honey_chicken",
             "item_wine"
           ]
         },
@@ -7906,11 +7281,11 @@
         "id": "item_old_boot"
       },
       "item_cooked_anchovy": {
-        "name": "Cooked Anchovy",
+        "name": "Anchovy",
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking 25 (food); made with Raw Anchovy. Opens at the level the fish is caught. (content_fishing.md)",
+          "note": "Cooking 25 (food); made with Raw Anchovy. (content_food_and_drink.md)",
           "skill": "cooking",
           "level": 25,
           "madeWith": [
@@ -7922,11 +7297,11 @@
         "type": "food"
       },
       "item_cooked_tuna": {
-        "name": "Cooked Tuna",
+        "name": "Tuna",
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking 45 (food); made with Raw Tuna. Opens at the level the fish is caught. (content_fishing.md)",
+          "note": "Cooking 45 (food); made with Raw Tuna. (content_food_and_drink.md)",
           "skill": "cooking",
           "level": 45,
           "madeWith": [
@@ -7935,38 +7310,6 @@
         },
         "autoSyncId": true,
         "id": "item_cooked_tuna",
-        "type": "food"
-      },
-      "item_cooked_stingray": {
-        "name": "Cooked Stingray",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Cooking 54 (food); made with Raw Stingray. Opens at the level the fish is caught. (content_fishing.md)",
-          "skill": "cooking",
-          "level": 54,
-          "madeWith": [
-            "item_stingray"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_cooked_stingray",
-        "type": "food"
-      },
-      "item_cooked_anglerfish": {
-        "name": "Cooked Anglerfish",
-        "plan": {
-          "status": "planned",
-          "tier": 3,
-          "note": "Cooking 89 (food); made with Raw Anglerfish. Opens at the level the fish is caught. (content_fishing.md)",
-          "skill": "cooking",
-          "level": 89,
-          "madeWith": [
-            "item_anglerfish"
-          ]
-        },
-        "autoSyncId": true,
-        "id": "item_cooked_anglerfish",
         "type": "food"
       },
       "item_cracked_pot": {
@@ -7988,11 +7331,12 @@
         "plan": {
           "status": "planned",
           "tier": 1,
-          "note": "Farming 8 (Herb), from its own garden; used by Elixir of Steady Aim; look: a small bunch of white daisies with yellow centres. (content_alchemy.md)",
+          "note": "Farming 8 (Herb), from its own garden; used by Chamomile Tea, Elixir of Steady Aim; look: a small bunch of white daisies with yellow centres. (content_alchemy.md)",
           "skill": "farming",
           "level": 8,
           "usedBy": [
-            "item_elixir_of_steady_aim"
+            "item_elixir_of_steady_aim",
+            "item_limeade"
           ]
         },
         "autoSyncId": true,
@@ -8088,12 +7432,12 @@
         "plan": {
           "status": "planned",
           "tier": 1,
-          "note": "Alchemy 6 (elixir); made with Lavender, Honey, Water; effect: food heals the hero more. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "note": "Alchemy 6 (elixir); made with Lavender, Redberry, Water; effect: food heals the hero more. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
           "skill": "alchemy",
           "level": 6,
           "madeWith": [
             "item_lavender",
-            "item_honey",
+            "item_redberry",
             "item_water"
           ]
         },
@@ -8260,13 +7604,13 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 47 (work potion); made with Nightshade, Charcoal, Grape Juice; effect: Crime: caught less often. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "note": "Alchemy 47 (work potion); made with Nightshade, Charcoal, Grapes; effect: Crime: caught less often. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
           "skill": "alchemy",
           "level": 47,
           "madeWith": [
             "item_nightshade",
             "item_charcoal",
-            "item_grape_juice"
+            "item_grapes"
           ]
         },
         "autoSyncId": true,
@@ -8279,13 +7623,13 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 48 (elixir); made with Wolfsbane, Raw Beef, Stout; effect: the hero deals and takes twice the damage. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "note": "Alchemy 48 (elixir); made with Wolfsbane, Raw Beef, Beer; effect: the hero deals and takes twice the damage. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
           "skill": "alchemy",
           "level": 48,
           "madeWith": [
             "item_wolfsbane",
             "item_raw_beef",
-            "item_stout"
+            "item_beer"
           ]
         },
         "autoSyncId": true,
@@ -8394,13 +7738,13 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 93 (elixir); made with Dragon's Tongue, Red Scale, Dark Mead; effect: every hit deals Fire damage. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "note": "Alchemy 93 (elixir); made with Dragon's Tongue, Red Scale, Emberroot; effect: every hit deals Fire damage. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
           "skill": "alchemy",
           "level": 93,
           "madeWith": [
             "item_dragons_tongue",
             "item_red_scale",
-            "item_dark_mead"
+            "item_emberroot"
           ]
         },
         "autoSyncId": true,
@@ -8413,18 +7757,246 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 96 (work potion); made with Dragon's Tongue, Voidcap, Gold Ingot, Dark Mead; effect: gathering: a chance of the next better material. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "note": "Alchemy 96 (work potion); made with Dragon's Tongue, Voidcap, Gold Ingot, Mead; effect: gathering: a chance of the next better material. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
           "skill": "alchemy",
           "level": 96,
           "madeWith": [
             "item_dragons_tongue",
             "item_voidcap",
             "item_gold_ingot",
-            "item_dark_mead"
+            "item_mead"
           ]
         },
         "autoSyncId": true,
         "id": "item_transmuters_draught"
+      },
+      "item_mint_tea": {
+        "name": "Mint Tea",
+        "type": "drink",
+        "plan": {
+          "status": "planned",
+          "tier": 2,
+          "note": "Cooking 12 (drink); made with Mint, Water; effect: 5 % more Fishing XP; look: the teacup, bright green, with a mint leaf. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 12,
+          "madeWith": [
+            "item_mint",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_mint_tea"
+      },
+      "item_sage_tea": {
+        "name": "Sage Tea",
+        "type": "drink",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 21 (drink); made with Sage, Water; effect: 5 % more Alchemy XP; look: the teacup, grey-green, with a sage leaf. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 21,
+          "madeWith": [
+            "item_sage",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_sage_tea"
+      },
+      "item_coffee": {
+        "name": "Coffee",
+        "type": "drink",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 28 (drink); made with Coffee Beans, Water; effect: 5 % more Science XP; look: a round white cup of black coffee, steaming. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 28,
+          "madeWith": [
+            "item_coffee_beans",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_coffee"
+      },
+      "item_coffee_beans": {
+        "name": "Coffee Beans",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 28, from its own plant; used by Coffee; look: three dark roasted beans. (content_food_and_drink.md)",
+          "skill": "farming",
+          "level": 28,
+          "usedBy": [
+            "item_coffee"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_coffee_beans"
+      },
+      "item_sarsaparilla_root": {
+        "name": "Sarsaparilla Root",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 34, from its own plant; used by Root Beer; look: a bundle of thin, reddish-brown roots. (content_food_and_drink.md)",
+          "skill": "farming",
+          "level": 34,
+          "usedBy": [
+            "item_spiced_wine"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_sarsaparilla_root"
+      },
+      "item_pancakes": {
+        "name": "Pancakes",
+        "type": "food",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 35 (food); made with Flour, Egg, Milk; look: a stack of pancakes with butter and syrup. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 35,
+          "madeWith": [
+            "item_flour",
+            "item_egg",
+            "item_milk"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_pancakes"
+      },
+      "item_strawberry_milkshake": {
+        "name": "Strawberry Milkshake",
+        "type": "drink",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 37 (drink); made with Strawberry, Milk; effect: 5 % more Tailor XP; look: a tall fluted glass of pink milkshake, with cream and a strawberry on top. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 37,
+          "madeWith": [
+            "item_strawberry",
+            "item_milk"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_strawberry_milkshake"
+      },
+      "item_garlic_bread": {
+        "name": "Garlic Bread",
+        "type": "food",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 51 (food); made with Bread, Garlic, Butter; look: your bread, sliced open, with butter and green flecks. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 51,
+          "madeWith": [
+            "item_bread",
+            "item_garlic",
+            "item_butter"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_garlic_bread"
+      },
+      "item_pizza": {
+        "name": "Pizza",
+        "type": "food",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 52 (food); made with Dough, Tomato, Cheese; look: a slice of pizza with dripping cheese. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 52,
+          "madeWith": [
+            "item_dough",
+            "item_tomato",
+            "item_cheese"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_pizza"
+      },
+      "item_strawberry_cake": {
+        "name": "Strawberry Cake",
+        "type": "food",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 58 (food); made with Strawberry, Dough, Butter; look: a slice of cream cake with strawberries. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 58,
+          "madeWith": [
+            "item_strawberry",
+            "item_dough",
+            "item_butter"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_strawberry_cake"
+      },
+      "item_hamburger": {
+        "name": "Cheeseburger",
+        "type": "food",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 61 (food); made with Bread, Raw Beef, Cheese; look: a tall burger with cheese hanging out. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 61,
+          "madeWith": [
+            "item_bread",
+            "item_raw_beef",
+            "item_cheese"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_hamburger"
+      },
+      "item_pina_colada": {
+        "name": "Piña Colada",
+        "type": "drink",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 81 (drink); made with Pineapple, Coconut; effect: 5 % more Stealth XP; look: a curved glass, creamy yellow, with a pineapple wedge. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 81,
+          "madeWith": [
+            "item_pineapple",
+            "item_coconut"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_pina_colada"
+      },
+      "item_beef_wellington": {
+        "name": "Beef Wellington",
+        "type": "food",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 88 (food); made with Raw Beef, Mushroom, Dough; look: a golden pastry loaf, cut open to show pink beef. (content_food_and_drink.md)",
+          "skill": "cooking",
+          "level": 88,
+          "madeWith": [
+            "item_raw_beef",
+            "item_mushroom",
+            "item_dough"
+          ],
+          "usedBy": [
+            "item_guildmasters_feast"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_beef_wellington"
       }
     },
     "tokens": {

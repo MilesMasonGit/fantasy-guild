@@ -166,21 +166,9 @@
           {
             "id": "token_lemon_tree",
             "weight": 1
-          },
-          {
-            "id": "token_peach_tree",
-            "weight": 1
-          },
-          {
-            "id": "token_raspberry_bush",
-            "weight": 1
           }
         ],
         "3": [
-          {
-            "id": "token_lime_tree",
-            "weight": 1
-          },
           {
             "id": "token_orange_tree",
             "weight": 1
@@ -401,9 +389,7 @@
         "mining": 0.5,
         "combat": 0.5
       },
-      "camps": [
-        "token_crab_rocks"
-      ],
+      "camps": [],
       "bossCamps": [
         "token_tide_pool"
       ]
@@ -412,7 +398,6 @@
   "camps": {
     "1": [
       "token_wolf_den",
-      "token_crab_rocks",
       "token_wild_hive",
       "token_cow_pasture",
       "token_sheep_pasture",

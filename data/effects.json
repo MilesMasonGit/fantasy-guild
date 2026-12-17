@@ -1382,63 +1382,6 @@
     "autoSyncId": true,
     "id": "effect_lemonade_drink"
   },
-  "effect_sharp_eye": {
-    "name": "Sharp Eye",
-    "statements": [
-      {
-        "id": "stm_s8_sharp_eye",
-        "keyword": "provides",
-        "payload": {
-          "type": "YIELD",
-          "bucket": "percentage",
-          "value": 0.2,
-          "category": "mining"
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": null,
-        "when": null,
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_sharp_eye"
-  },
-  "effect_limeade_drink": {
-    "name": "Limeade Drink",
-    "statements": [
-      {
-        "id": "stm_s8_limeade_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_sharp_eye",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_limeade_drink"
-  },
   "effect_merry": {
     "name": "Merry",
     "statements": [
@@ -1520,63 +1463,6 @@
     ],
     "autoSyncId": true,
     "id": "effect_fire_elemental_ambush"
-  },
-  "effect_anglers_calm": {
-    "name": "Angler's Calm",
-    "statements": [
-      {
-        "id": "stm_k2_anglers_calm",
-        "keyword": "provides",
-        "payload": {
-          "type": "YIELD",
-          "bucket": "percentage",
-          "value": 0.2,
-          "category": "fishing"
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": null,
-        "when": null,
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_anglers_calm"
-  },
-  "effect_grape_juice_drink": {
-    "name": "Grape Juice Drink",
-    "statements": [
-      {
-        "id": "stm_k2_grape_juice_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_anglers_calm",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_grape_juice_drink"
   },
   "effect_tannery_station": {
     "name": "Tannery Station",
@@ -2350,38 +2236,6 @@
     "autoSyncId": true,
     "id": "effect_cooking_draught"
   },
-  "effect_hot_milk_drink": {
-    "name": "Hot Milk Drink",
-    "statements": [
-      {
-        "id": "stm_hot_milk_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_cooking_draught",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_hot_milk_drink"
-  },
   "effect_melee_draught": {
     "name": "Melee Draught",
     "statements": [
@@ -2466,38 +2320,6 @@
     "autoSyncId": true,
     "id": "effect_crafting_draught"
   },
-  "effect_strawberry_milk_drink": {
-    "name": "Strawberry Milk Drink",
-    "statements": [
-      {
-        "id": "stm_strawberry_milk_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_crafting_draught",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_strawberry_milk_drink"
-  },
   "effect_smithing_draught": {
     "name": "Smithing Draught",
     "statements": [
@@ -2523,38 +2345,6 @@
     ],
     "autoSyncId": true,
     "id": "effect_smithing_draught"
-  },
-  "effect_stout_drink": {
-    "name": "Stout Drink",
-    "statements": [
-      {
-        "id": "stm_stout_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_smithing_draught",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_stout_drink"
   },
   "effect_ranged_draught": {
     "name": "Ranged Draught",
@@ -2582,38 +2372,6 @@
     "autoSyncId": true,
     "id": "effect_ranged_draught"
   },
-  "effect_blueberry_tonic_drink": {
-    "name": "Blueberry Tonic Drink",
-    "statements": [
-      {
-        "id": "stm_blueberry_tonic_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_ranged_draught",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_blueberry_tonic_drink"
-  },
   "effect_construction_draught": {
     "name": "Construction Draught",
     "statements": [
@@ -2639,38 +2397,6 @@
     ],
     "autoSyncId": true,
     "id": "effect_construction_draught"
-  },
-  "effect_builder_s_brew_drink": {
-    "name": "Builder's Brew Drink",
-    "statements": [
-      {
-        "id": "stm_builder_s_brew_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_construction_draught",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_builder_s_brew_drink"
   },
   "effect_magic_draught": {
     "name": "Magic Draught",
@@ -2698,38 +2424,6 @@
     "autoSyncId": true,
     "id": "effect_magic_draught"
   },
-  "effect_peach_nectar_drink": {
-    "name": "Peach Nectar Drink",
-    "statements": [
-      {
-        "id": "stm_peach_nectar_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_magic_draught",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_peach_nectar_drink"
-  },
   "effect_stealth_draught": {
     "name": "Stealth Draught",
     "statements": [
@@ -2755,38 +2449,6 @@
     ],
     "autoSyncId": true,
     "id": "effect_stealth_draught"
-  },
-  "effect_raspberry_cordial_drink": {
-    "name": "Raspberry Cordial Drink",
-    "statements": [
-      {
-        "id": "stm_raspberry_cordial_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_stealth_draught",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_raspberry_cordial_drink"
   },
   "effect_science_draught": {
     "name": "Science Draught",
@@ -2988,38 +2650,6 @@
     "autoSyncId": true,
     "id": "effect_crime_draught"
   },
-  "effect_pineapple_punch_drink": {
-    "name": "Pineapple Punch Drink",
-    "statements": [
-      {
-        "id": "stm_pineapple_punch_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_crime_draught",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_pineapple_punch_drink"
-  },
   "effect_taming_draught": {
     "name": "Farming Draught",
     "statements": [
@@ -3199,198 +2829,6 @@
     ],
     "autoSyncId": true,
     "id": "effect_mead_drink"
-  },
-  "effect_ember_ale_drink": {
-    "name": "Ember Ale Drink",
-    "statements": [
-      {
-        "id": "stm_ember_ale_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_merry",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_ember_ale_drink"
-  },
-  "effect_spiced_wine_drink": {
-    "name": "Spiced Wine Drink",
-    "statements": [
-      {
-        "id": "stm_spiced_wine_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_merry",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_spiced_wine_drink"
-  },
-  "effect_voidcap_tea_drink": {
-    "name": "Voidcap Tea Drink",
-    "statements": [
-      {
-        "id": "stm_voidcap_tea_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_merry",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_voidcap_tea_drink"
-  },
-  "effect_dark_mead_drink": {
-    "name": "Dark Mead Drink",
-    "statements": [
-      {
-        "id": "stm_dark_mead_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_merry",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_dark_mead_drink"
-  },
-  "effect_sunset_punch_drink": {
-    "name": "Sunset Punch Drink",
-    "statements": [
-      {
-        "id": "stm_sunset_punch_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_merry",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_sunset_punch_drink"
-  },
-  "effect_elder_draught_drink": {
-    "name": "Elder Draught Drink",
-    "statements": [
-      {
-        "id": "stm_elder_draught_drink",
-        "keyword": "applies",
-        "payload": {
-          "effectId": "effect_merry",
-          "scale": 1,
-          "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": {
-          "role": "actor"
-        },
-        "when": {
-          "event": "WORK_START",
-          "scope": "self"
-        },
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_elder_draught_drink"
   },
   "effect_quick_hands": {
     "name": "Quick Hands",
