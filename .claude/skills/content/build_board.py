@@ -15,7 +15,7 @@ catalogue doesn't list read as "have" when their sprite file exists and "new" wh
 On top go the content agent's proposals, docs/active/content_drafts.json: new entries, changes and
 cuts the owner hasn't ruled on, and the ids of the group in review now. They exist only on the board.
 """
-import collections, glob, json, os, re, shutil, subprocess, sys
+import collections, glob, json, os, re, shutil, struct, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -25,6 +25,11 @@ MATS = r'^(copper|iron|silver|mythril|gold|adamantine|darkmetal|oak|fir|birch|ma
 SKILL_REGISTRY = ('src', 'config', 'registries', 'skillRegistry.js')
 # The group for entries whose skill the game no longer has: one group, last, so the owner can cut them.
 CUT_SKILL = 'cut'
+
+
+def png_size(path):
+    with open(path, 'rb') as f:
+        return struct.unpack('>II', f.read(24)[16:24])
 
 
 def live_skills(main_dir):
@@ -319,7 +324,10 @@ def main():
     files = {}
     for p in sorted(glob.glob(os.path.join(main_dir, 'public', 'assets', '**', '*.png'), recursive=True), key=len):
         if re.search(r'/(items|tokens|enemies)/', p.replace('\\', '/')):
-            files.setdefault(os.path.splitext(os.path.basename(p))[0], p)
+            sid = os.path.splitext(os.path.basename(p))[0]
+            # Two files of one name: the owner's redrawn 64 px Token picture beats the old 32 px one.
+            if sid not in files or (sid.startswith('t_') and png_size(files[sid]) == (32, 32) and png_size(p) == (64, 64)):
+                files[sid] = p
     if os.path.isdir(os.path.join(out, 'sprites')):
         shutil.rmtree(os.path.join(out, 'sprites'))
     os.makedirs(os.path.join(out, 'sprites'))
@@ -357,11 +365,12 @@ def main():
                 return r['skill'], r['level']
             if t.get('tokenType') == 'enemy' or (t.get('config') or {}).get('skill'):
                 return sk_of(eid)
-            if r:
-                return r['skill'], r['level']
+            # A Forest, a Quarry or an enemy camp is judged with what it brings, not with the Construction that builds it.
             spawned = best([dict(zip(('skill', 'level'), sk_of(s))) for s in gives.get(eid, []) if s in tokens])
             if spawned:
                 return spawned['skill'], spawned['level']
+            if r:
+                return r['skill'], r['level']
             camp = (t.get('camp') or {}).get('skill')
             return (camp or (stations.get(eid) or ('', None))[0] or ''), None
         r = best(made.get(eid, []))

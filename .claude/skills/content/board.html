@@ -121,9 +121,10 @@ section.shelf { padding-top: 22px }
 .mk { font: inherit; font-size: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 4px; padding: 2px 8px; cursor: pointer; margin-left: auto }
 .mk[aria-pressed="true"].drawn { background: var(--drawn); border-color: var(--drawn); color: var(--surface) }
 .mk:disabled, .vb:disabled { opacity: .5; cursor: default }
-.verdict { grid-column: 1 / -1; display: flex; gap: 4px; margin-top: 4px }
+.verdict { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px }
 .vb { flex: 1 1 auto; font: inherit; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 4px; padding: 3px 6px; cursor: pointer; white-space: nowrap }
 .vb.ok[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--surface) }
+.vb.art[aria-pressed="true"] { background: var(--drawn); border-color: var(--drawn); color: var(--surface) }
 .vb.change[aria-pressed="true"] { background: var(--change); border-color: var(--change); color: var(--surface) }
 .vb.cut[aria-pressed="true"] { background: var(--cut); border-color: var(--cut); color: var(--surface) }
 .cnote { grid-column: 1 / -1; font-size: 12px; color: var(--ink); background: var(--sunk); border-radius: 4px; padding: 3px 6px; overflow-wrap: anywhere }
@@ -204,7 +205,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
   <header class="top">
     <div>
       <h1>Guild Art Board</h1>
-      <p class="sub">The content review: every item, Token, building and event in the game and in the plan, built from the CMS on <span class="lv">main</span>. For each one, judge its name, its art and its place in the chains: <b>Looks right</b> locks it, <b>Change it</b> says what to change, <b>Cut</b> takes it out. Everything saves as you go; the content agent reads your answers. Entries marked <b>Proposed</b> are its ideas: nothing changes in the game until you agree.</p>
+      <p class="sub">The content review: every item, Token, building and event in the game and in the plan, built from the CMS on <span class="lv">main</span>. For each one, judge its name, its art and its place in the chains: <b>Looks right</b> locks it, <b>Needs art</b> says it is right but waits for its picture, <b>Change it</b> says what to change, <b>Cut</b> takes it out. Everything saves as you go; the content agent reads your answers. Entries marked <b>Proposed</b> are its ideas: nothing changes in the game until you agree.</p>
     </div>
     <div class="save" id="save">Connecting…</div>
   </header>
@@ -228,7 +229,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
       <select id="fSkill" aria-label="Skill"><option value="">All skills</option></select>
       <select id="fRung" aria-label="Rung"><option value="">All rungs</option></select>
       <select id="fKind" aria-label="Kind"><option value="">All kinds</option><option value="item">Items</option><option value="token">Tokens</option><option value="building">Buildings</option><option value="event">Events</option></select>
-      <select id="fVerdict" aria-label="Verdict"><option value="">All verdicts</option><option value="none">Not reviewed</option><option value="ok">Looks right</option><option value="change">Change it</option><option value="cut">Cut</option><option value="waiting">Change or Cut waiting</option><option value="note">Has a note</option></select>
+      <select id="fVerdict" aria-label="Verdict"><option value="">All verdicts</option><option value="none">Not reviewed</option><option value="ok">Looks right</option><option value="art">Needs art</option><option value="change">Change it</option><option value="cut">Cut</option><option value="waiting">Change or Cut waiting</option><option value="note">Has a note</option></select>
       <select id="fDraft" aria-label="Proposals"><option value="">With or without proposals</option><option value="any">All proposals</option><option value="new">Proposed new</option><option value="change">Proposed changes</option><option value="cut">Proposed cuts</option></select>
       <label class="tog"><input type="checkbox" id="fArt"> Needs art</label>
       <label class="tog" id="hideDrawnWrap" hidden><input type="checkbox" id="hideDrawn"> Hide drawn</label>
@@ -243,11 +244,11 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
 <aside class="drawer" id="drawer" hidden aria-label="Entry details"></aside>
 
 <script>
-const VERDICTS = { ok: "Looks right", change: "Change it", cut: "Cut" };
+const VERDICTS = { ok: "Looks right", art: "Needs art", change: "Change it", cut: "Cut" };
 const ART = { N: "New", A: "Adapt", H: "Have" };
 const KINDS = { item: "Items", token: "Tokens", building: "Buildings", event: "Events" };
 const PROPOSED = { new: "Proposed: new", change: "Proposed: change", cut: "Proposed: cut" };
-const PROP_HELP = { new: "Looks right adds it to the plan. Cut drops the idea.", change: "Looks right accepts the change. To keep it as it was, choose Change it and say so.", cut: "Cut agrees to remove it. Keep it leaves it as it is." };
+const PROP_HELP = { new: "Looks right or Needs art adds it to the plan. Cut drops the idea.", change: "Looks right or Needs art accepts the change. To keep it as it was, choose Change it and say so.", cut: "Cut agrees to remove it. Keep it leaves it as it is." };
 const KIND_ONE = { item: "Item", token: "Token", building: "Building", event: "Event" };
 const CHUNK = 72;
 const state = {
@@ -266,22 +267,26 @@ const lvTxt = e => e.level != null ? `Lv ${e.level}` : "";
 // ---- marks (drawn, and the old board's lock) and verdicts --------------------------------
 function markOf(e) { return state.marks[e.id] || (e.catId && state.marks[e.catId]) || {} }
 function verdictDoc(e) { return state.verdicts[e.id] }
+/** What a saved verdict means. Before there was a Needs art button the owner wrote "Needs art" on a Change it: that reads as Needs art. */
+const ART_NOTE = /^(will )?needs? (new )?art\.?$/i, ART_BUTTON_FROM = "2026-12-17T03:02:54.000Z";
+const kindOf = v => v.verdict === "change" && v.at < ART_BUTTON_FROM && ART_NOTE.test((v.note || "").trim()) ? "art" : v.verdict || "";
+const settled = k => k === "ok" || k === "art";
 /** The verdict an entry shows: its own, a lock from the old board as Looks right, and a Change or Cut the content agent has taken up reads as not reviewed (look again). */
 function verdictOf(e) {
   const v = verdictDoc(e);
   // A Looks right given before a proposal was made says nothing about the proposal.
-  if (v && e.draft && v.verdict === "ok" && v.at && e.draft.at && v.at < e.draft.at) return "";
-  if (v) return v.handled && v.verdict !== "ok" ? "" : (v.verdict || "");
+  if (v && e.draft && settled(kindOf(v)) && v.at && e.draft.at && v.at < e.draft.at) return "";
+  if (v) return v.handled && !settled(kindOf(v)) ? "" : kindOf(v);
   return markOf(e).locked ? "ok" : "";
 }
-const isWaiting = e => { const v = verdictDoc(e); return !!v && (v.verdict === "change" || v.verdict === "cut") && !v.handled };
+const isWaiting = e => { const v = verdictDoc(e); return !!v && ["change", "cut"].includes(kindOf(v)) && !v.handled };
 /** A note can stand alone: written with no verdict, it is saved with verdict "" and the entry stays not reviewed. */
 const hasNote = e => !!(verdictDoc(e)?.note || "").trim();
 const noteOnly = e => hasNote(e) && !verdictOf(e) && !verdictDoc(e).handled;
 const handledTxt = h => typeof h === "string" && !isNaN(Date.parse(h)) ? " " + new Date(h).toLocaleDateString() : "";
 const skillLine = e => e.wasSkill ? `was ${e.wasSkill}` : e.skill ? skillLabel(e.skill) : "";
 /** A proposed new entry is nothing to draw until the owner agrees to it. */
-const needsArt = e => e.needsArt && !(e.draft?.op === "new" && verdictOf(e) !== "ok");
+const needsArt = e => verdictOf(e) === "art" || (e.needsArt && !(e.draft?.op === "new" && verdictOf(e) !== "ok"));
 
 // ---- filtering, grouping, ordering -------------------------------------------------------
 function passes(e, skipQuick) {
@@ -311,7 +316,7 @@ const GROUPS = {
   skill: { key: e => e.skill, list: () => state.skills.map(s => s.id), label: k => skillLabel(k) },
   rung: { key: e => e.rung, list: () => state.rungs, label: k => k, swatch: true },
   kind: { key: e => e.cat, list: () => Object.keys(KINDS), label: k => KINDS[k] },
-  verdict: { key: e => verdictOf(e) || "none", list: () => ["none", "change", "cut", "ok"], label: k => k === "none" ? "Not reviewed" : VERDICTS[k] }
+  verdict: { key: e => verdictOf(e) || "none", list: () => ["none", "change", "cut", "art", "ok"], label: k => k === "none" ? "Not reviewed" : VERDICTS[k] }
 };
 const byLevel = (a, b) => (a.level ?? 999) - (b.level ?? 999);
 const bySkill = (a, b) => a._skillIx - b._skillIx;
@@ -777,7 +782,7 @@ function paintDrawerState() {
   if (b) { b.setAttribute("aria-pressed", !!m.drawn); b.textContent = m.drawn ? "Drawn" : "Drawn?"; b.disabled = !state.db }
   const s = $("saved");
   if (s && !s.dataset.busy) {
-    s.textContent = vd?.at ? `${VERDICTS[vd.verdict] || (vd.note ? "Note, no verdict" : "No verdict")} · saved ${new Date(vd.at).toLocaleString()}${vd.handled ? ` · taken up by the content agent${handledTxt(vd.handled)}: look again` : ""}`
+    s.textContent = vd?.at ? `${VERDICTS[kindOf(vd)] || (vd.note ? "Note, no verdict" : "No verdict")} · saved ${new Date(vd.at).toLocaleString()}${vd.handled ? ` · taken up by the content agent${handledTxt(vd.handled)}: look again` : ""}`
       : !vd && m.locked ? "Locked on the old board: reads as Looks right" : "";
   }
 }

@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1048**
+**Next free number: T-1049**
 
 ---
 
@@ -421,6 +421,7 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1045 | P4 | open | *For: director.* **More animation while minimised**: an open fight window keeps animating (swing flashes, bar eases; not measured), and the landing hop on a refilled Token can start while minimised (low). Pause both with the rest of the drawing. | director 2026-12-15 |
 | T-1046 | P3 | open | *For: director.* **The save check and renames miss smaller id fields**: the save check leaves about a dozen unread (a station's `selectedRecipeId` / `secondRecipeId`, `field.cropId`, `builtOn`, `paid.items`, `waitingOutput`, `studyKind`, a hero's `drinkCycles` / `elixirFights` / `poisonAttacks`, `effects`, `guildUpgrades`, `mastery`, `pinnedStubs`, `banners`), and `followRenames` does not follow a station's `waitingOutput`. Pairs with T-1033, T-1039, T-1043. | director 2026-12-15 |
 | T-1047 | P4 | open | *For: director.* **Stale comments**: `skillRegistry.js` says older skill levels are dropped on load (nothing drops them); `followRenames`' header still lists chests. | director 2026-12-15 |
+| T-1048 | P3 | open | *For: director.* **The tree stumps get their 64 px pictures**: the owner drew new stumps (`public/assets/tokens/forest/stump64/`, uncommitted in the main folder) for Oak, Fir, Birch, Maple, Mahogany and Ebony, with the same names as the 32 px ones in `tokens/forest/`. Replace the old files with them, so no two pictures share a name, and check a stump's size on the mat beside its tree. Cedar has no 64 px stump yet. | owner, content review 2026-12-16 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |

@@ -14,7 +14,7 @@ notes waiting, notes given with no verdict, the owner's open comments ('comments
 (older marks by catalogue id); content_cms_ids.json turns one into the other.
 Open levels and unfinished chains are expected.
 """
-import collections, json, os, subprocess, sys
+import collections, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import catalogue as cat
@@ -116,6 +116,11 @@ def main():
                       if not r.get('verdict') and (r.get('note') or '').strip() and not r.get('handled'))
         open_c = [f"[{c.get('about') or 'general'}] {c.get('at', '')[:10]}: {c['text']}"
                   for c in sorted(comments, key=lambda c: c.get('at', '')) if not c.get('handled')]
+        art_note = re.compile(r'^(will )?needs? (new )?art\.?$', re.I)
+        for r in rows.values():
+            # Needs art: the entry is right and waits only for its picture (board.html, kindOf).
+            if r.get('verdict') == 'art' or (r.get('verdict') == 'change' and r.get('at', '') < '2026-12-17T03:02:54.000Z' and art_note.match((r.get('note') or '').strip())):
+                r['verdict'] = 'ok'
         agreed = {'new': 'ok', 'change': 'ok', 'cut': 'cut'}
         says = lambda d, r: ('no answer yet' if not verdict(r) or (verdict(r) != 'ok' and r.get('handled')) else
                              'agreed' if verdict(r) == agreed[d['op']] else

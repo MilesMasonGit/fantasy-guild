@@ -47,6 +47,16 @@ Status: approved 2026-11-04, **Mining and Forestry amended 2026-11-24 by the own
 
 For other reviews: the Adept staffs (Enchanting 24 to 28) need Birch Wood, which opens at Forestry 30; the five logging buildings share one picture (Construction).
 
+**The owner's pass over Forestry, 2026-12-16** (the seven Forests and the Quarry still to come: the board had filed them under Construction):
+
+- **Looks right**: all seven woods and seedlings, every tree but Cedar, Bird Nest (breaks into Feathers), Feather.
+- **Agreed, waiting for art**: Bamboo, Bamboo Grove, Mushroom, Giant Mushroom; from Mining, Salt, Salt Deposit, Geode, Fossil Bed and the three comets.
+- **The Hollow Tree is cut**: "Not needed. We'll have a Chicken enemy for early feathers." The Chicken is planned at level 2, so it has to land before the first arrows do.
+- **The Fallen Maple is cut** (the event and its Token). It was Forestry's only live event.
+- **The Driftwood Logjam** "should just produce Driftwood and other junk fishing items." Proposed: Driftwood (into Charcoal), Old Boot (into Leather), Tangled Net (into String). Whether ordinary fishing pulls junk too is for the Fishing review.
+- **Stumps**: the owner's 64 px stumps replace the 32 px ones (T-1048); Cedar has no 64 px stump yet.
+- **Cedar Forest** needs a 64 px picture; today's is one tree at 128 px. The Cedar Tree already shows its 64 px file.
+
 ## What this changes
 
 - **Metals and woods move to the 20-level tiers**: today's veins and trees ask for 15, 30, 45, 60, 75 and 90 (world tables and CMS, T-294).
