@@ -55,7 +55,6 @@
   "beer": {"cms": "item_beer", "how": "live"},
   "beeswax_candle": {"cms": "item_beeswax_candle", "how": "live"},
   "beeswax_comb": {"cms": "item_beeswax_comb", "how": "live"},
-  "berry_thicket": {"cms": "token_berry_thicket", "how": "live"},
   "birch_seedling": {"cms": "item_birch_seedling", "how": "live"},
   "birch_tree": {"cms": "token_birch_tree", "how": "live"},
   "birch_wood": {"cms": "item_birch_wood", "how": "live"},
@@ -680,7 +679,6 @@
   "weak_poison": {"cms": "item_weak_poison", "how": "staged", "pack": "2026-11-26-planned-crafting-alchemy"},
   "wheat": {"cms": "item_wheat", "how": "live"},
   "wheat_field": {"cms": "recipe_wheat", "how": "live, a Field recipe (crops are recipes in the CMS)"},
-  "wild_wheat_patch": {"cms": "token_wild_wheat_patch", "how": "live"},
   "wind_mote": {"cms": "item_wind_mote", "how": "staged", "pack": "2026-11-26-planned-enchanting"},
   "windmill": {"cms": "token_windmill", "how": "live"},
   "wine": {"cms": "item_wine", "how": "live"},
@@ -696,6 +694,5 @@
   "wool_soft_boots": {"cms": "item_wool_soft_boots", "how": "staged", "pack": "2026-11-26-planned-tailor"},
   "wool_tunic": {"cms": "item_wool_tunic", "how": "staged", "pack": "2026-11-26-planned-tailor"},
   "workshop": {"cms": "token_workbench", "how": "live"},
-  "worm": {"cms": "item_worm", "how": "live"},
   "wraith": {"cms": "token_wraith", "how": "planned"}
 }}

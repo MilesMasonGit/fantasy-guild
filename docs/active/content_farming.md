@@ -20,6 +20,9 @@ Status: approved 2026-11-04, **amended 2026-11-24 by the owner's review** ([brie
 - **Redberry keeps its name**, bush included. The Herb Garden splits into one garden per herb.
 - **Cut**: Worm, Wild Wheat Patch, Ripe Wheat, Wheat Sprout, the Berry Thicket event. With the Worm goes the recipe Bait from Worm, the Frog's drop and the Worm every crop can give.
 - **The Beeswax Comb was cut, then kept** (owner, in chat) with its own picture: a piece of golden honeycomb.
+- **Second look, same day: the Farmland list is agreed**, with one change: bananas, coconuts and pineapples grow in **Groves**, worked like bushes. The Banana Tree, Banana Orchard and Coconut Orchard go.
+- **Fewer fruit and vegetables, more herbs** (owner): "Likely we will be cutting some fruits and vegetables later on, and creating more Herbs. We'll need a variety of Herbs for potions and other magic skills." The content agent's first suggestion, not ruled: cut **Celery, Turnip, Cabbage** (one dish each: Mirepoix takes Leek, Garden Stew takes Garlic and Tomato, so no dish is lost) and **Blueberry, Peach, Raspberry, Lime** (seven pies and drinks go with them; the Watermelon Cooler takes Lemon). That frees levels 16, 22, 42, 43, 44, 47 and 54, where herbs are thinnest (none from 41 to 59).
+- **Pack** `2026-12-16-farming-review` (33 entries) waits in the CMS: the cuts, the three Groves and Voidcap Spores. Pickpocketing a Frog gives Lavender in the Worm's place.
 - **No verdict**: Sage and Nightshade (Alchemy's review takes them). The other fruit, trees and bushes look right.
 
 ## The owner's rulings (2026-11-04)

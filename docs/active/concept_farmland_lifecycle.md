@@ -15,7 +15,7 @@ Status: briefed (approved 2026-12-16; [brief 1260](briefs/1260_farmland_lifecycl
 | Kind | Once grown | Afterwards |
 |---|---|---|
 | **Field** ("Wheat Field") | A Farming hero harvests it in a few quick goes, a lot at a time | Turns back into Farmland by itself |
-| **Patch, Grove or Bush** ("Redberry Bush") | One Token that can be worked again and again, refreshing as the wild one does | Stays |
+| **Patch, Grove or Bush** ("Redberry Bush", "Banana Grove") | One Token that can be worked again and again, refreshing as the wild one does | Stays |
 | **Orchard or Forest** ("Apple Orchard") | Spawns its trees and keeps them refreshed | Stays |
 
 4. **An emptied Field waits for the player.** It is plain Farmland again and grows nothing until a recipe is picked.
@@ -27,8 +27,9 @@ Status: briefed (approved 2026-12-16; [brief 1260](briefs/1260_farmland_lifecycl
 
 - **Fields**: Potato, Flax, Wheat, Carrot, Onion, Celery, Leek, Turnip, Cabbage, Garlic, Tomato, Corn, Emberroot, Voidcap.
 - **Herb gardens** (as Fields): Lavender, Mint, Sage, Rose, Nightshade, Mandrake, Moonpetal, Starflower.
-- **Patches, Groves and Bushes**: Redberry, Blackberry, Grapevine, Blueberry, Strawberry, Raspberry, Pineapple, Watermelon; and Forestry's Bamboo Grove.
-- **Orchards**: Apple, Cherry, Lemon, Peach, Lime, Orange, Banana, Coconut.
+- **Patches, Groves and Bushes**: Redberry, Blackberry, Grapevine, Blueberry, Strawberry, Raspberry, Watermelon; the **Banana, Coconut and Pineapple Groves** (owner, 2026-12-16: they are worked like bushes, with no Orchard); and Forestry's Bamboo Grove.
+- **Orchards**: Apple, Cherry, Lemon, Peach, Lime, Orange.
+- ⚠️ **This list will shrink**: the owner expects to cut some fruit and vegetables and add herbs (2026-12-16). Nothing in the build may depend on how many there are.
 - **Forests**: the seven woods, as now.
 
 ## Details (content agent's calls, approved with the rest 2026-12-16)
@@ -51,8 +52,8 @@ So it already has: the growing clock, the harvest, the spawners, the wild bushes
 
 - **Farmland** and **Growing Farmland**: the game shows the ploughed rows (`t_farmland`) and the planted box (`t_garden`) today. The owner redraws them as a pair.
 - **Ripe Fields and gardens**: 22. Wheat and Lavender are drawn; every other crop wears one of those two today.
-- **Orchards**: 8. Apple needs a redraw (owner's verdict), seven are new.
-- **Patches and Bushes**: all drawn except the Bamboo Grove.
+- **Orchards**: 6. Apple needs a redraw (owner's verdict), five are new.
+- **Patches, Bushes and Groves**: all drawn except the Coconut and Bamboo Groves.
 - **Seeds**: drawn but unused for Redberry, Blackberry, Blueberry, Strawberry, Raspberry, Watermelon, Cherry, Lemon, Lime, Orange and Banana, with a pit (Peach) and a Pineapple shoot. They become items. Coconut is planted from a Coconut.
 
 ## For the balancer
