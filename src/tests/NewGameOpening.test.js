@@ -11,7 +11,8 @@ import { TEXT } from '../systems/atlas/regionNames.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { getTokenType, getAllTokenTypes, registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { setStarterCampForTests, resetStarterCampForTests } from '../config/registries/starterCampRegistry.js';
-import { recipesForToken } from '../config/registries/recipePoolRegistry.js';
+import { recipesForToken, listRecipes } from '../config/registries/recipePoolRegistry.js';
+import { isPlantingRecipe } from '../config/registries/tokenConstants.js';
 import { getItem, getAllItems, registerItems } from '../config/registries/itemRegistry.js';
 import { starterToolIds, toolOf, toolMeets } from '../config/registries/toolKinds.js';
 import { matW, matH } from '../config/matGeometry.js';
@@ -336,6 +337,7 @@ describe('the §6 circularity check: every chain is reachable from the Starter C
  * them becomes reachable or stops being asked for, so the list cannot outlive its reason.
  */
 const NOT_YET_PLACED = Object.freeze({
+    ...plantedAhead(),
     // The furnace offers every metal; only copper, iron, silver and mythril have veins on a plane-1 or plane-2 map.
     item_gold_ore: 'a later plane: only the Gold Ore Vein makes it, and no map places one',
     item_gold_ingot: 'a later plane: smelted from Gold Ore (furnace, level 45)',
@@ -432,6 +434,28 @@ function makersOf(itemId) {
         }
     }
     return makers;
+}
+
+/**
+ * Fruit Farmland offers from the start, though only ring 3 grows its seeds: the planting shows what
+ * is to come. Listed only while a planting grows it or asks for it, so the list holds for content
+ * that plants nothing yet and for content that does.
+ */
+function plantedAhead() {
+    const AHEAD = {
+        token_banana_tree: 'ring 3: Farmland plants it from Banana Seeds, which only ring 3\'s Banana Trees drop',
+        token_coconut_tree: 'ring 3: Farmland plants it from Coconuts, which only ring 3\'s Coconut Trees drop',
+        token_orange_orchard: 'ring 3: Farmland plants it from Orange Seeds, which only ring 3\'s Orange Trees drop',
+        token_pineapple_bush: 'ring 3: Farmland plants it from Pineapple Shoots, which only ring 3\'s Pineapple Bushes drop',
+        token_watermelon_patch: 'ring 3: Farmland plants it from Watermelon Seeds, which only ring 3\'s Watermelon Patches drop',
+        item_banana_seed: 'ring 3: only ring 3\'s Banana Trees drop it (Farmland plants a Banana Tree from it)',
+        item_orange_seed: 'ring 3: only ring 3\'s Orange Trees drop it (Farmland plants an Orange Orchard from it)',
+        item_pineapple_shoot: 'ring 3: only ring 3\'s Pineapple Bushes drop it (Farmland plants a Pineapple Bush from it)',
+        item_watermelon_seed: 'ring 3: only ring 3\'s Watermelon Patches drop it (Farmland plants a Watermelon Patch from it)'
+    };
+    const planted = new Set(listRecipes().filter(isPlantingRecipe)
+        .flatMap(r => [...(r.inputs || []).map(i => i?.itemId), ...(r.outputs || []).map(o => o?.tokenId)]));
+    return Object.fromEntries(Object.entries(AHEAD).filter(([id]) => planted.has(id)));
 }
 
 describe('K4: from the Starter Camp, every plane-1 and plane-2 thing is reachable', () => {
