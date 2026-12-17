@@ -8390,14 +8390,15 @@
       },
       {
         "itemId": "item_onion_seed",
-        "chance": 40,
+        "chance": 60,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true
+        "variable": true,
+        "baseChance": 40
       }
     ],
     "durationMs": 6100,
@@ -13553,7 +13554,7 @@
     "id": "recipe_bountiful_draught"
   },
   {
-    "name": "Greater Ironskin",
+    "name": "Elixir of Brambles",
     "skill": "alchemy",
     "levelRequirement": 60,
     "requiresContext": [],
@@ -13596,7 +13597,7 @@
     "id": "recipe_greater_ironskin"
   },
   {
-    "name": "Greater Valor",
+    "name": "Elixir of Vigor",
     "skill": "alchemy",
     "levelRequirement": 65,
     "requiresContext": [],
@@ -13653,6 +13654,10 @@
         "quantity": 1
       },
       {
+        "itemId": "item_blue_scale",
+        "quantity": 1
+      },
+      {
         "itemId": "item_mead",
         "quantity": 1
       }
@@ -13700,7 +13705,7 @@
         "quantity": 1
       },
       {
-        "itemId": "item_elder_draught",
+        "itemId": "item_spiced_wine",
         "quantity": 1
       }
     ],

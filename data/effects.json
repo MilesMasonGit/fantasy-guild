@@ -3945,14 +3945,14 @@
     "id": "effect_bountiful_draught_potion"
   },
   "effect_greater_ironskin": {
-    "name": "Greater Ironskin",
+    "name": "Elixir of Brambles",
     "statements": [
       {
         "id": "stm_greater_ironskin_0",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_ironskin",
-          "scale": 2,
+          "effectId": "effect_brambles",
+          "scale": 1,
           "durationMs": 0,
           "forFight": true,
           "chance": 100
@@ -3977,14 +3977,14 @@
     "id": "effect_greater_ironskin"
   },
   "effect_greater_valor": {
-    "name": "Greater Valor",
+    "name": "Elixir of Vigor",
     "statements": [
       {
         "id": "stm_greater_valor_0",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_valor",
-          "scale": 2,
+          "effectId": "effect_vigor",
+          "scale": 1,
           "durationMs": 0,
           "forFight": true,
           "chance": 100
@@ -5896,5 +5896,47 @@
       }
     ],
     "autoSyncId": true
+  },
+  "effect_brambles": {
+    "name": "Brambles",
+    "statements": [
+      {
+        "id": "stm_brambles_0",
+        "keyword": "provides",
+        "payload": {
+          "type": "THORNS",
+          "bucket": "flat",
+          "value": 3
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_brambles"
+  },
+  "effect_vigor": {
+    "name": "Vigor",
+    "statements": [
+      {
+        "id": "stm_vigor_0",
+        "keyword": "provides",
+        "payload": {
+          "type": "KILL_HEAL",
+          "bucket": "flat",
+          "value": 3
+        },
+        "chargeDelta": 0,
+        "to": null,
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_vigor"
   }
 }

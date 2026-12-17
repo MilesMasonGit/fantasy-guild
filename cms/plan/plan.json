@@ -4035,7 +4035,7 @@
         "plan": {
           "status": "planned",
           "tier": 2,
-          "note": "A rare find at Fishing Spots from Fishing 15; for Alchemy's Angler's Luck and Green Thumb. Planned until the waters pack after G2.",
+          "note": "A rare find at Fishing Spots from Fishing 15; for Alchemy's Angler's Luck and Gardener's Draught. Planned until the waters pack after G2.",
           "catalogueId": "seaweed",
           "skill": "fishing",
           "level": 15
@@ -4049,7 +4049,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "A rare Oyster Bed catch from Fishing 25; for Alchemy's Elixir of Keen Eye and Grand Scholar's Tonic. Planned until the waters pack after G2.",
+          "note": "A rare Oyster Bed catch from Fishing 25; for Alchemy's Elixir of Keen Eye and Thrifty Draught. Planned until the waters pack after G2.",
           "catalogueId": "pearl",
           "skill": "fishing",
           "level": 25
@@ -6990,7 +6990,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 20 (Herb); used by Green Thumb, Swift Hands, Fireward, Frostward; feel: Warding. (content_alchemy.md, Herbs)",
+          "note": "Alchemy 20 (Herb); used by Gardener's Draught, Swift Hands, Fireward, Frostward; feel: Warding. (content_alchemy.md, Herbs)",
           "catalogueId": "sage",
           "skill": "alchemy",
           "level": 20,
@@ -7010,7 +7010,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 35 (Herb); used by Weak Poison, Poison, Deadly Poison; feel: Poison. (content_alchemy.md, Herbs)",
+          "note": "Alchemy 35 (Herb); used by Creeping Poison, Numbing Poison, Corrosive Poison; feel: Poison. (content_alchemy.md, Herbs)",
           "catalogueId": "nightshade",
           "skill": "alchemy",
           "level": 35,
@@ -7040,10 +7040,11 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_anglers_luck"
+        "id": "item_anglers_luck",
+        "sprite": "i_potion_shrimp_dia"
       },
       "item_green_thumb": {
-        "name": "Green Thumb",
+        "name": "Gardener's Draught",
         "type": "potion",
         "plan": {
           "status": "planned",
@@ -7059,7 +7060,8 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_green_thumb"
+        "id": "item_green_thumb",
+        "sprite": "i_potion_leaf_green"
       },
       "item_swift_hands": {
         "name": "Swift Hands",
@@ -7079,7 +7081,8 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_swift_hands"
+        "id": "item_swift_hands",
+        "sprite": "i_potion_swirl_dia_red"
       },
       "item_fireward": {
         "name": "Fireward",
@@ -7098,7 +7101,8 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_fireward"
+        "id": "item_fireward",
+        "sprite": "i_potion_loct_orange"
       },
       "item_frostward": {
         "name": "Frostward",
@@ -7117,7 +7121,8 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_frostward"
+        "id": "item_frostward",
+        "sprite": "i_potion_loct_cyan"
       },
       "item_stormward": {
         "name": "Stormward",
@@ -7136,15 +7141,16 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_stormward"
+        "id": "item_stormward",
+        "sprite": "i_potion_loct_yellow"
       },
       "item_weak_poison": {
-        "name": "Weak Poison",
+        "name": "Creeping Poison",
         "type": "potion",
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 35 (poison); made with Nightshade, Mushroom, Water; effect: Poison damage. (content_alchemy.md, Potions)",
+          "note": "Alchemy 35 (poison); made with Nightshade, Mushroom, Water; effect: Venom, damage that keeps ticking. (content_alchemy.md, Potions)",
           "catalogueId": "weak_poison",
           "skill": "alchemy",
           "level": 35,
@@ -7155,7 +7161,8 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_weak_poison"
+        "id": "item_weak_poison",
+        "sprite": "i_potion_skull_green"
       },
       "item_elixir_of_keen_eye": {
         "name": "Elixir of Keen Eye",
@@ -7174,15 +7181,16 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_elixir_of_keen_eye"
+        "id": "item_elixir_of_keen_eye",
+        "sprite": "i_potion_lr_cyan"
       },
       "item_poison": {
-        "name": "Poison",
+        "name": "Numbing Poison",
         "type": "potion",
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 50 (poison); made with Nightshade, Mandrake, Grape Juice; effect: Stronger Poison; weird item: enemy drop. (content_alchemy.md, Potions)",
+          "note": "Alchemy 50 (poison); made with Nightshade, Mandrake, Grape Juice; effect: more critical hits; weird item: enemy drop. (content_alchemy.md, Potions)",
           "catalogueId": "poison",
           "skill": "alchemy",
           "level": 50,
@@ -7193,15 +7201,16 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_poison"
+        "id": "item_poison",
+        "sprite": "i_potion_skull_purple"
       },
       "item_deadly_poison": {
-        "name": "Deadly Poison",
+        "name": "Corrosive Poison",
         "type": "potion",
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 70 (poison); made with Nightshade, Raw Stingray, Wine; effect: The strongest Poison; weird item: enemy drop. (content_alchemy.md, Potions)",
+          "note": "Alchemy 70 (poison); made with Nightshade, Raw Stingray, Wine; effect: Sunder, takes away the enemy's resistances; weird item: enemy drop. (content_alchemy.md, Potions)",
           "catalogueId": "deadly_poison",
           "skill": "alchemy",
           "level": 70,
@@ -7212,15 +7221,16 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_deadly_poison"
+        "id": "item_deadly_poison",
+        "sprite": "i_potion_skull_yellow"
       },
       "item_grand_scholars_tonic": {
-        "name": "Grand Scholar's Tonic",
+        "name": "Thrifty Draught",
         "type": "potion",
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 75 (work: any); made with Moonpetal, Rose, Pearl, Wine; effect: Much more XP. (content_alchemy.md, Potions)",
+          "note": "Alchemy 75 (work: any); made with Moonpetal, Rose, Pearl, Wine; effect: a chance that work uses no materials. (content_alchemy.md, Potions)",
           "catalogueId": "grand_scholar_s_tonic",
           "skill": "alchemy",
           "level": 75,
@@ -7232,7 +7242,8 @@
           ]
         },
         "autoSyncId": true,
-        "id": "item_grand_scholars_tonic"
+        "id": "item_grand_scholars_tonic",
+        "sprite": "i_potion_moon_yellow"
       },
       "item_parchment": {
         "name": "Parchment",
@@ -7970,6 +7981,450 @@
         "autoSyncId": true,
         "id": "item_cracked_pot",
         "type": "material"
+      },
+      "item_chamomile": {
+        "name": "Chamomile",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 1,
+          "note": "Farming 8 (Herb), from its own garden; used by Elixir of Steady Aim; look: a small bunch of white daisies with yellow centres. (content_alchemy.md)",
+          "skill": "farming",
+          "level": 8,
+          "usedBy": [
+            "item_elixir_of_steady_aim"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_chamomile"
+      },
+      "item_foxglove": {
+        "name": "Foxglove",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 25 (Herb), from its own garden; used by Elixir of Haste, Venomward; look: one tall stem of hanging pink bells. (content_alchemy.md)",
+          "skill": "farming",
+          "level": 25,
+          "usedBy": [
+            "item_elixir_of_haste",
+            "item_venomward"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_foxglove"
+      },
+      "item_wolfsbane": {
+        "name": "Wolfsbane",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 46 (Herb), from its own garden; used by Elixir of Fury; look: a stem of hooded, deep blue flowers. (content_alchemy.md)",
+          "skill": "farming",
+          "level": 46,
+          "usedBy": [
+            "item_elixir_of_fury"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_wolfsbane"
+      },
+      "item_frostfern": {
+        "name": "Frostfern",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 55 (Herb), from its own garden; used by Elixir of Second Chance; look: a curled fern in icy pale blue. (content_alchemy.md)",
+          "skill": "farming",
+          "level": 55,
+          "usedBy": [
+            "item_elixir_of_second_chance"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_frostfern"
+      },
+      "item_ghost_orchid": {
+        "name": "Ghost Orchid",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 70 (Herb), from its own garden; used by Elixir of Twin Strikes; look: a white, see-through orchid on a bare stem. (content_alchemy.md)",
+          "skill": "farming",
+          "level": 70,
+          "usedBy": [
+            "item_elixir_of_twin_strikes"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_ghost_orchid"
+      },
+      "item_dragons_tongue": {
+        "name": "Dragon's Tongue",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 85 (Herb), from its own garden; used by Golden Draught, Elixir of Dragonfire, Transmuter's Draught; look: long, forked red leaves. (content_alchemy.md)",
+          "skill": "farming",
+          "level": 85,
+          "usedBy": [
+            "item_golden_draught",
+            "item_elixir_of_dragonfire",
+            "item_transmuters_draught"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_dragons_tongue"
+      },
+      "item_elixir_of_mending": {
+        "name": "Elixir of Mending",
+        "type": "potion",
+        "sprite": "i_potion_tube_red",
+        "plan": {
+          "status": "planned",
+          "tier": 1,
+          "note": "Alchemy 6 (elixir); made with Lavender, Honey, Water; effect: food heals the hero more. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 6,
+          "madeWith": [
+            "item_lavender",
+            "item_honey",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_elixir_of_mending"
+      },
+      "item_elixir_of_steady_aim": {
+        "name": "Elixir of Steady Aim",
+        "type": "potion",
+        "sprite": "i_potion_tube_orange",
+        "plan": {
+          "status": "planned",
+          "tier": 1,
+          "note": "Alchemy 10 (elixir); made with Chamomile, Feather, Water; effect: the hero misses less. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 10,
+          "madeWith": [
+            "item_chamomile",
+            "item_feather",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_elixir_of_steady_aim"
+      },
+      "item_elixir_of_nimbleness": {
+        "name": "Elixir of Nimbleness",
+        "type": "potion",
+        "sprite": "i_potion_tube_green",
+        "plan": {
+          "status": "planned",
+          "tier": 2,
+          "note": "Alchemy 17 (elixir); made with Mint, Lizard Scale, Water; effect: enemies miss the hero more. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 17,
+          "madeWith": [
+            "item_mint",
+            "item_lizard_scale",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_elixir_of_nimbleness"
+      },
+      "item_smelters_draught": {
+        "name": "Smelter's Draught",
+        "type": "potion",
+        "sprite": "i_potion_tube_yellow",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 22 (work potion); made with Sage, Coal, Water; effect: Smithing: a chance to make two. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 22,
+          "madeWith": [
+            "item_sage",
+            "item_coal",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_smelters_draught"
+      },
+      "item_elixir_of_haste": {
+        "name": "Elixir of Haste",
+        "type": "potion",
+        "sprite": "i_potion_oct_orange",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 25 (elixir); made with Foxglove, Game Meat, Apple Juice; effect: the hero attacks faster. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 25,
+          "madeWith": [
+            "item_foxglove",
+            "item_game_meat",
+            "item_apple_juice"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_elixir_of_haste"
+      },
+      "item_travellers_draught": {
+        "name": "Traveller's Draught",
+        "type": "potion",
+        "sprite": "i_potion_oct_cyan",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 27 (work potion); made with Lavender, Old Boot, Water; effect: the hero walks much faster. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 27,
+          "madeWith": [
+            "item_lavender",
+            "item_old_boot",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_travellers_draught"
+      },
+      "item_artisans_draught": {
+        "name": "Artisan's Draught",
+        "type": "potion",
+        "sprite": "i_potion_oct_pink",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 32 (work potion); made with Sage, Driftwood, Apple Juice; effect: Crafting: a chance to make two. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 32,
+          "madeWith": [
+            "item_sage",
+            "item_driftwood",
+            "item_apple_juice"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_artisans_draught"
+      },
+      "item_venomward": {
+        "name": "Venomward",
+        "type": "potion",
+        "sprite": "i_potion_loct_purple",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 33 (elixir); made with Foxglove, Nature Mote, Water; effect: resists Poison. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 33,
+          "madeWith": [
+            "item_foxglove",
+            "item_nature_mote",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_venomward"
+      },
+      "item_duskward": {
+        "name": "Duskward",
+        "type": "potion",
+        "sprite": "i_potion_loct_red",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 43 (elixir); made with Rose, Light Mote, Dark Mote, Water; effect: resists Light and Dark. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 43,
+          "madeWith": [
+            "item_rose",
+            "item_light_mote",
+            "item_dark_mote",
+            "item_water"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_duskward"
+      },
+      "item_shadow_draught": {
+        "name": "Shadow Draught",
+        "type": "potion",
+        "sprite": "i_potion_lr_black",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 47 (work potion); made with Nightshade, Charcoal, Grape Juice; effect: Crime: caught less often. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 47,
+          "madeWith": [
+            "item_nightshade",
+            "item_charcoal",
+            "item_grape_juice"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_shadow_draught"
+      },
+      "item_elixir_of_fury": {
+        "name": "Elixir of Fury",
+        "type": "potion",
+        "sprite": "i_potion_rlc_orange",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 48 (elixir); made with Wolfsbane, Raw Beef, Stout; effect: the hero deals and takes twice the damage. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 48,
+          "madeWith": [
+            "item_wolfsbane",
+            "item_raw_beef",
+            "item_stout"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_elixir_of_fury"
+      },
+      "item_refiners_draught": {
+        "name": "Refiner's Draught",
+        "type": "potion",
+        "sprite": "i_potion_myst_dred",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 52 (work potion); made with Sage, Fire Mote, Coal, Lemonade; effect: Mining: ore comes up already smelted. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 52,
+          "madeWith": [
+            "item_sage",
+            "item_fire_mote",
+            "item_coal",
+            "item_lemonade"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_refiners_draught"
+      },
+      "item_elixir_of_second_chance": {
+        "name": "Elixir of Second Chance",
+        "type": "potion",
+        "sprite": "i_potion_rlc_cyan",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 57 (elixir); made with Frostfern, Pearl, Orange Juice; effect: once a fight, a chance to survive a killing blow. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 57,
+          "madeWith": [
+            "item_frostfern",
+            "item_pearl",
+            "item_orange_juice"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_elixir_of_second_chance"
+      },
+      "item_treasure_hunters_draught": {
+        "name": "Treasure Hunter's Draught",
+        "type": "potion",
+        "sprite": "i_potion_myst_gold",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 67 (work potion); made with Moonpetal, Cut Topaz, Wine; effect: any work: a chance of a Treasure Chest. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 67,
+          "madeWith": [
+            "item_moonpetal",
+            "item_cut_topaz",
+            "item_wine"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_treasure_hunters_draught"
+      },
+      "item_elixir_of_twin_strikes": {
+        "name": "Elixir of Twin Strikes",
+        "type": "potion",
+        "sprite": "i_potion_swirl",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 72 (elixir); made with Ghost Orchid, Light Mote, Wine; effect: a chance that an attack strikes twice. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 72,
+          "madeWith": [
+            "item_ghost_orchid",
+            "item_light_mote",
+            "item_wine"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_elixir_of_twin_strikes"
+      },
+      "item_golden_draught": {
+        "name": "Golden Draught",
+        "type": "potion",
+        "sprite": "i_potion_gem_gold",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 86 (work potion); made with Dragon's Tongue, Gold Ore, Mead; effect: any work: what is made or gathered turns into coins. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 86,
+          "madeWith": [
+            "item_dragons_tongue",
+            "item_gold_ore",
+            "item_mead"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_golden_draught"
+      },
+      "item_elixir_of_dragonfire": {
+        "name": "Elixir of Dragonfire",
+        "type": "potion",
+        "sprite": "i_potion_dragon_red",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 93 (elixir); made with Dragon's Tongue, Red Scale, Dark Mead; effect: every hit deals Fire damage. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 93,
+          "madeWith": [
+            "item_dragons_tongue",
+            "item_red_scale",
+            "item_dark_mead"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_elixir_of_dragonfire"
+      },
+      "item_transmuters_draught": {
+        "name": "Transmuter's Draught",
+        "type": "potion",
+        "sprite": "i_potion_myst_myth",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Alchemy 96 (work potion); made with Dragon's Tongue, Voidcap, Gold Ingot, Dark Mead; effect: gathering: a chance of the next better material. Its effect and recipe are first ideas, to be reviewed in a later pass. (content_alchemy.md)",
+          "skill": "alchemy",
+          "level": 96,
+          "madeWith": [
+            "item_dragons_tongue",
+            "item_voidcap",
+            "item_gold_ingot",
+            "item_dark_mead"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_transmuters_draught"
       }
     },
     "tokens": {
