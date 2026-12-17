@@ -9,6 +9,17 @@
 - **Fantasy gets stranger late.** Early content is familiar: copper, wheat, shrimp. Late content goes fantastical: Voidcap, Moonpetal, Dragonscale. The world widens as you climb.
 - **Guidelines, not laws.** Variety per Token and per skill is deliberate. A pattern helps; one exception doesn't become a rule, and a rule doesn't flatten something interesting.
 
+## The full content review (owner, 2026-12-16)
+
+Every item and Token of every skill, levels 1 to 99, is decided over the next few weeks, so the owner can draw without it changing later.
+
+- **The plan is a draft to rework.** The skill lists approved in November are open again: any entry may be kept, renamed, replaced or cut, in the game or not. There is no target size; the review decides it.
+- **Decided means** the name, look, effect, ingredients, source, uses and unlock level are final. Amounts, times and XP stay the balancer's.
+- **What makes an entry wrong**: bland or generic, out of place in the world, no real purpose, or hard to draw or tell apart. Flag these before the owner sees a list.
+- **The seven metals and seven woods stay.** Give each tier character through special items and looks, and cut copies that add nothing.
+- **The better idea usually beats existing art.** Say when a change would waste a finished drawing, look for another use for it first, and let the owner decide.
+- **One skill at a time, a group at a time**: proposals go on the Guild Art Board, the owner gives verdicts, the open points are settled in chat, and each finished skill gets one change pack. Mining is first.
+
 ## Rules for items
 
 - **No clutter.** "We have very limited space in our recipe list, so I don't want you to clutter it with items that have no practical purpose." Every item has a concrete job in play. An item with no user is flagged, and goes unless one is found. Something waiting on an unfinished system isn't clutter: "Kunai and Silver are not fully integrated yet, but I will want them to be" (2026-11-05).

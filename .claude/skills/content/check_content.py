@@ -103,7 +103,11 @@ def main():
         if os.path.exists(plan_path):
             for coll in json.load(open(plan_path, encoding='utf-8')).get('planned', {}).values():
                 cms_ids |= set(coll) if isinstance(coll, dict) else {r.get('id') for r in coll}
-        name = lambda k: by_id[to_cat[k]]['name'] if to_cat.get(k) in by_id else by_id[k]['name'] if k in by_id else k
+        # The proposals on the board (content_drafts.json): a new one's id isn't in the CMS yet.
+        drafts_path = os.path.join('docs', 'active', 'content_drafts.json')
+        drafts = {d['id']: d for d in json.load(open(drafts_path, encoding='utf-8'))['drafts']} if os.path.exists(drafts_path) else {}
+        cms_ids |= {k for k, d in drafts.items() if d['op'] == 'new'}
+        name = lambda k: drafts[k]['name'] if drafts.get(k, {}).get('name') else by_id[to_cat[k]]['name'] if to_cat.get(k) in by_id else by_id[k]['name'] if k in by_id else k
         verdict = lambda r: r.get('verdict') if 'verdict' in r else ('ok' if r.get('locked') else '')
         waiting = lambda r, v: r.get('verdict') == v and not r.get('handled')
         locked = sorted(name(k) for k, r in rows.items() if verdict(r) == 'ok')
@@ -112,8 +116,14 @@ def main():
                       if not r.get('verdict') and (r.get('note') or '').strip() and not r.get('handled'))
         open_c = [f"[{c.get('about') or 'general'}] {c.get('at', '')[:10]}: {c['text']}"
                   for c in sorted(comments, key=lambda c: c.get('at', '')) if not c.get('handled')]
+        agreed = {'new': 'ok', 'change': 'ok', 'cut': 'cut'}
+        says = lambda d, r: ('no answer yet' if not verdict(r) or (verdict(r) != 'ok' and r.get('handled')) else
+                             'agreed' if verdict(r) == agreed[d['op']] else
+                             {'ok': 'keep it', 'cut': 'cut it', 'change': 'change it'}[verdict(r)]
+                             ) + (f" ({r['note']})" if r.get('note') and not r.get('handled') else '')
+        answers = [f"{d['op']}: {name(k)} ({k}): {says(d, rows.get(k, {}))}" for k, d in drafts.items()]
         lost = sorted(k for k in rows if k not in cms_ids and k not in by_id) if cms_ids else []
-        for title, items in (('Locked entries (ask the owner before changing these)', locked),
+        for title, items in (('Proposals on the board and what the owner said', answers), ('Locked entries (ask the owner before changing these)', locked),
                              ('Change it notes waiting', notes('change')), ('Cut notes waiting', notes('cut')),
                              ('Notes with no verdict waiting', bare), ('Comments open (oldest first)', open_c),
                              ('Marks or verdicts whose entry is gone (renamed id?)', lost)):

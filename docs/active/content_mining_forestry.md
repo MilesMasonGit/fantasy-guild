@@ -2,6 +2,8 @@ Status: approved 2026-11-04, **Mining and Forestry amended 2026-11-24 by the own
 
 # Content roadmap: Mining and Forestry Tokens
 
+*Mining is open again in the full content review (owner, 2026-12-16; [the rules](../reference/CONTENT_PHILOSOPHY.md)). Group 1, ores, stones and their veins, is on the Guild Art Board with its proposals in [content_drafts.json](content_drafts.json). Group 2: gems, the Geode, comets, Fallen Star, Fossil Bed and the empty levels 91 to 98. Group 3: Prospecting Maps, the Scrap Heap and the rusty tools.*
+
 *Part of the gathering sessions of [concept_content_roadmap.md](concept_content_roadmap.md). From the owner's picks, 2026-11-04. Levels are the planning agent's and rough; yields and timings are the ledger's.*
 
 ## The owner's rulings (2026-11-04)

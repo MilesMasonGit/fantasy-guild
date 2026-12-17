@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Guild Art Board</title>
 <meta name="claude:search" content="Guild Art Board: a content review page for a game. It lists every item, Token, building and event as cards with a sprite, skill, level and recipe. You give each a verdict (Looks right, Change it, Cut) with a note, group and filter the cards, and work through a list of art still to draw. Dark, pixel-font card grid.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
+/* What the Artifact tool used to wrap round the page, kept here so any way of publishing works. */
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px) }
+body { margin: 0 } img { max-width: 100% }
+[hidden] { display: none !important }
 /* Layout: three views (review cards, art list, progress) under a sticky rail of filters and group tabs. A side drawer holds one entry: its recipe, links, art and verdict. */
 :root {
   --bg: #eceff3; --surface: #ffffff; --sunk: #e2e6ec; --ink: #1c2230; --muted: #5a6476; --line: #d3d9e2;
@@ -106,6 +111,12 @@ section.shelf { padding-top: 22px }
 .marks { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap }
 .pill { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; border: 1px solid currentColor }
 .pill.N { color: var(--new) } .pill.A { color: var(--adapt) } .pill.H { color: var(--have) } .pill.Q { color: var(--muted) }
+.pill.p-new { color: var(--ok) } .pill.p-change { color: var(--change) } .pill.p-cut { color: var(--cut) }
+.cnote.prop { border-left: 3px solid var(--locked); border-radius: 0 4px 4px 0 }
+.prop .was { color: var(--muted) }
+.propbox { border: 1px solid var(--locked); border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; font-size: 13px }
+.propbox p { margin: 6px 0 0 }
+.propbox .thumb { width: 48px; height: 48px; display: inline-grid; vertical-align: middle; margin-right: 8px } .propbox .thumb img { width: 40px; height: 40px }
 .pill.planned { color: var(--locked) } .pill.parked { color: var(--muted) }
 .mk { font: inherit; font-size: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 4px; padding: 2px 8px; cursor: pointer; margin-left: auto }
 .mk[aria-pressed="true"].drawn { background: var(--drawn); border-color: var(--drawn); color: var(--surface) }
@@ -193,7 +204,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
   <header class="top">
     <div>
       <h1>Guild Art Board</h1>
-      <p class="sub">The content review: every item, Token, building and event in the game and in the plan, built from the CMS on <span class="lv">main</span>. For each one, judge its name, its art and its place in the chains: <b>Looks right</b> locks it, <b>Change it</b> says what to change, <b>Cut</b> takes it out. Everything saves as you go; the content agent reads your answers.</p>
+      <p class="sub">The content review: every item, Token, building and event in the game and in the plan, built from the CMS on <span class="lv">main</span>. For each one, judge its name, its art and its place in the chains: <b>Looks right</b> locks it, <b>Change it</b> says what to change, <b>Cut</b> takes it out. Everything saves as you go; the content agent reads your answers. Entries marked <b>Proposed</b> are its ideas: nothing changes in the game until you agree.</p>
     </div>
     <div class="save" id="save">Connecting…</div>
   </header>
@@ -218,6 +229,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
       <select id="fRung" aria-label="Rung"><option value="">All rungs</option></select>
       <select id="fKind" aria-label="Kind"><option value="">All kinds</option><option value="item">Items</option><option value="token">Tokens</option><option value="building">Buildings</option><option value="event">Events</option></select>
       <select id="fVerdict" aria-label="Verdict"><option value="">All verdicts</option><option value="none">Not reviewed</option><option value="ok">Looks right</option><option value="change">Change it</option><option value="cut">Cut</option><option value="waiting">Change or Cut waiting</option><option value="note">Has a note</option></select>
+      <select id="fDraft" aria-label="Proposals"><option value="">With or without proposals</option><option value="any">All proposals</option><option value="new">Proposed new</option><option value="change">Proposed changes</option><option value="cut">Proposed cuts</option></select>
       <label class="tog"><input type="checkbox" id="fArt"> Needs art</label>
       <label class="tog" id="hideDrawnWrap" hidden><input type="checkbox" id="hideDrawn"> Hide drawn</label>
     </div>
@@ -234,11 +246,13 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
 const VERDICTS = { ok: "Looks right", change: "Change it", cut: "Cut" };
 const ART = { N: "New", A: "Adapt", H: "Have" };
 const KINDS = { item: "Items", token: "Tokens", building: "Buildings", event: "Events" };
+const PROPOSED = { new: "Proposed: new", change: "Proposed: change", cut: "Proposed: cut" };
+const PROP_HELP = { new: "Looks right adds it to the plan. Cut drops the idea.", change: "Looks right accepts the change. To keep it as it was, choose Change it and say so.", cut: "Cut agrees to remove it. Keep it leaves it as it is." };
 const KIND_ONE = { item: "Item", token: "Token", building: "Building", event: "Event" };
 const CHUNK = 72;
 const state = {
   view: "review", group: "skill", tab: null, tabBefore: null,
-  q: "", skill: "", rung: "", kind: "", verdict: "", needsArt: false, hideDrawn: false, quick: "",
+  q: "", skill: "", rung: "", kind: "", verdict: "", draft: "", needsArt: false, hideDrawn: false, quick: "", review: "",
   data: [], byId: {}, names: {}, skills: [], skillName: {}, rungs: [],
   marks: {}, verdicts: {}, db: null, local: false, open: null, pending: {},
   comments: {}, cEdit: null, cDel: null, cAbout: "general"
@@ -255,6 +269,8 @@ function verdictDoc(e) { return state.verdicts[e.id] }
 /** The verdict an entry shows: its own, a lock from the old board as Looks right, and a Change or Cut the content agent has taken up reads as not reviewed (look again). */
 function verdictOf(e) {
   const v = verdictDoc(e);
+  // A Looks right given before a proposal was made says nothing about the proposal.
+  if (v && e.draft && v.verdict === "ok" && v.at && e.draft.at && v.at < e.draft.at) return "";
   if (v) return v.handled && v.verdict !== "ok" ? "" : (v.verdict || "");
   return markOf(e).locked ? "ok" : "";
 }
@@ -264,7 +280,8 @@ const hasNote = e => !!(verdictDoc(e)?.note || "").trim();
 const noteOnly = e => hasNote(e) && !verdictOf(e) && !verdictDoc(e).handled;
 const handledTxt = h => typeof h === "string" && !isNaN(Date.parse(h)) ? " " + new Date(h).toLocaleDateString() : "";
 const skillLine = e => e.wasSkill ? `was ${e.wasSkill}` : e.skill ? skillLabel(e.skill) : "";
-const needsArt = e => e.needsArt;
+/** A proposed new entry is nothing to draw until the owner agrees to it. */
+const needsArt = e => e.needsArt && !(e.draft?.op === "new" && verdictOf(e) !== "ok");
 
 // ---- filtering, grouping, ordering -------------------------------------------------------
 function passes(e, skipQuick) {
@@ -273,6 +290,7 @@ function passes(e, skipQuick) {
   if (state.rung && e.rung !== state.rung) return false;
   if (state.kind && e.cat !== state.kind) return false;
   if (state.needsArt && !needsArt(e)) return false;
+  if (state.draft && !(e.draft && (state.draft === "any" || e.draft.op === state.draft))) return false;
   const v = verdictOf(e);
   if (state.verdict === "none" && v) return false;
   if (state.verdict === "waiting" && !isWaiting(e)) return false;
@@ -280,6 +298,7 @@ function passes(e, skipQuick) {
   if (state.verdict && !["none", "waiting", "note"].includes(state.verdict) && v !== state.verdict) return false;
   if (!skipQuick && state.quick) {
     const k = state.quick;
+    if (k === "review" && !e.review) return false;
     if (k === "reviewed" && !v) return false;
     if (k === "change" && !(isWaiting(e) && verdictDoc(e).verdict === "change")) return false;
     if (k === "cut" && !(isWaiting(e) && verdictDoc(e).verdict === "cut")) return false;
@@ -307,7 +326,7 @@ const ORDER = {
 // ---- pieces ------------------------------------------------------------------------------
 function thumb(e) {
   if (e.sprite) {
-    const tag = e.spriteGuess ? "guess" : e.inGame && (e.art === "N" || e.art === "A") ? "stand-in" : "";
+    const tag = e.draft?.spriteNow ? "proposed" : e.spriteGuess ? "guess" : e.inGame && (e.art === "N" || e.art === "A") ? "stand-in" : "";
     return `<div class="thumb"><img loading="lazy" src="${esc(e.sprite)}" alt="">${tag ? `<span class="tag">${tag}</span>` : ""}</div>`;
   }
   if (e.adaptSprite) return `<div class="thumb ghost"><img loading="lazy" src="${esc(e.adaptSprite)}" alt=""><span class="tag">adapt</span></div>`;
@@ -338,8 +357,19 @@ function intoLine(e) {
 }
 function verdictButtons(e, full) {
   const v = verdictOf(e), ro = !state.db;
+  const label = (k, l) => k === "ok" && e.draft?.op === "cut" ? "Keep it" : full || k !== "change" ? l : "Change";
   return `<div class="verdict" data-id="${esc(e.id)}">${Object.entries(VERDICTS).map(([k, l]) =>
-    `<button class="vb ${k}" data-verdict="${k}" aria-pressed="${v === k}" ${ro ? "disabled" : ""}>${full || k !== "change" ? l : "Change"}</button>`).join("")}</div>`;
+    `<button class="vb ${k}" data-verdict="${k}" aria-pressed="${v === k}" ${ro ? "disabled" : ""}>${label(k, l)}</button>`).join("")}</div>`;
+}
+const changeLine = ([what, now, to]) => `<b>${esc(what)}:</b> ${now ? `<span class="was">${esc(now)}</span> → ` : ""}${esc(to)}`;
+function proposalCard(e) {
+  if (!e.draft) return "";
+  return `<div class="cnote prop">${esc(e.draft.why)}${e.draft.changes.map(c => `<div>${changeLine(c)}</div>`).join("")}</div>`;
+}
+function proposalBox(e) {
+  if (!e.draft) return "";
+  const now = e.draft.spriteNow ? `<p><span class="thumb"><img src="${esc(e.draft.spriteNow)}" alt=""></span>The picture the game shows now.</p>` : "";
+  return `<div class="propbox prop"><span class="pill p-${e.draft.op}">${PROPOSED[e.draft.op]}</span><p>${esc(e.draft.why)}</p>${e.draft.changes.map(c => `<p>${changeLine(c)}</p>`).join("")}${now}<p class="was">${PROP_HELP[e.draft.op]}</p></div>`;
 }
 function cardInner(e) {
   const m = markOf(e), vd = verdictDoc(e);
@@ -353,11 +383,13 @@ function cardInner(e) {
     <div class="line3">${esc(fl)}</div>
     <div class="line3">${esc(il)}</div>
     <div class="marks">
-      ${e.status !== "live" ? `<span class="pill ${e.status}">${esc(e.status)}</span>` : ""}
+      ${e.draft ? `<span class="pill p-${e.draft.op}">${PROPOSED[e.draft.op]}</span>` : ""}
+      ${e.status !== "live" && e.status !== "draft" ? `<span class="pill ${e.status}">${esc(e.status)}</span>` : ""}
       ${noteOnly(e) ? `<span class="pill note" title="A note with no verdict">note</span>` : ""}
       ${drawable ? `<span class="pill ${e.art || "Q"}" title="Art: ${ART[e.art] || "?"}">${ART[e.art] || "?"} art</span>` : ""}
       ${drawable ? `<button class="mk drawn" data-act="drawn" aria-pressed="${!!m.drawn}" ${state.db ? "" : "disabled"}>${m.drawn ? "Drawn" : "Drawn?"}</button>` : ""}
     </div>
+    ${proposalCard(e)}
     ${verdictButtons(e)}
     ${note}`;
 }
@@ -575,7 +607,7 @@ function renderTabs() {
   const G = GROUPS[state.group];
   const base = state.data.filter(e => passes(e));
   const groups = groupsOf(base);
-  const filtered = state.q || state.skill || state.rung || state.kind || state.verdict || state.needsArt || state.quick;
+  const filtered = state.q || state.skill || state.rung || state.kind || state.verdict || state.draft || state.needsArt || state.quick;
   const chips = [`<button class="chip" data-tab="*" aria-pressed="${state.tab === "*"}">All <span class="n">${base.length}</span></button>`];
   for (const [k, list] of groups) {
     if (!list.length && (filtered || !state.data.some(e => G.key(e) === k))) continue;
@@ -593,7 +625,9 @@ function renderTabs() {
 function renderTally() {
   const base = state.data.filter(e => passes(e, true));
   const c = counts(base);
+  const inReview = base.filter(e => e.review);
   const items = [
+    ...(state.review ? [["review", "planned", `${inReview.filter(e => verdictOf(e)).length}/${inReview.length}`, `In review now · ${esc(state.review)}`]] : []),
     ["", "all", c.n, "Entries"],
     ["reviewed", "ok", c.done, `Reviewed · ${c.ok} look right`],
     ["change", "change", c.change, "Change it waiting"],
@@ -691,7 +725,7 @@ function renderDrawer() {
   const e = state.byId[state.open];
   if (!e) { d.hidden = true; return }
   const m = markOf(e);
-  const where = [skillLine(e) || "no skill", KIND_ONE[e.cat] + (e.type ? ": " + e.type : ""), lvTxt(e), e.rung, e.inGame ? (e.status === "live" ? "in the game" : e.status) : "planned"].filter(Boolean).map(esc).join(" · ");
+  const where = [skillLine(e) || "no skill", KIND_ONE[e.cat] + (e.type ? ": " + e.type : ""), lvTxt(e), e.rung, e.inGame ? (e.status === "live" ? "in the game" : e.status) : e.status === "draft" ? "an idea, not in the plan yet" : "planned"].filter(Boolean).map(esc).join(" · ");
   const fieldLook = e.field ? `<div class="line2" style="margin-top:6px;display:flex;gap:6px;align-items:center">${e.field.sprite ? `<span class="thumb" style="width:32px;height:32px"><img src="${esc(e.field.sprite)}" alt="" style="width:28px;height:28px"></span>` : ""}${esc(e.field.name)}: ${ART[e.field.art] || ""} art</div>` : "";
   const works = e.works ? `${esc(skillLabel(e.works[0]) || "")}${e.works[1] ? " (" + esc(e.works[1].replace(/_/g, " ")) + ")" : ""}` : "";
   d.innerHTML = `<button class="close" data-close>Close</button>
@@ -707,6 +741,7 @@ function renderDrawer() {
       ${fieldLook}
       ${needsArt(e) ? `<div class="marks" style="margin-top:8px" data-id="${esc(e.id)}"><button class="mk drawn" data-act="drawn" aria-pressed="${!!m.drawn}" ${state.db ? "" : "disabled"} style="margin-left:0">${m.drawn ? "Drawn" : "Drawn?"}</button></div>` : ""}
     </div></div>
+    ${proposalBox(e)}
     <div class="vbox" id="vbox">
       ${verdictButtons(e, true)}
       <textarea id="note" data-id="${esc(e.id)}" placeholder="Note: what to change (needed for Change it). A note alone, with no verdict, saves too." ${state.db ? "" : "disabled"}>${esc(verdictDoc(e)?.note || "")}</textarea>
@@ -716,7 +751,7 @@ function renderDrawer() {
     <dl>
       ${(e.recipes || []).length ? `<dt>${e.cat === "item" ? "Made by" : "Built by"}</dt><dd>${e.recipes.map(r => recipeHtml(r, e)).join("")}</dd>` : ""}
       ${(e.from || []).length ? `<dt>Comes from</dt><dd>${e.from.slice(0, 30).map(sourceHtml).join("")}${e.from.length > 30 ? `<div class="src how">+${e.from.length - 30} more</div>` : ""}</dd>` : ""}
-      ${!(e.recipes || []).length && !(e.from || []).length ? `<dt>Comes from</dt><dd><span class="raw">nothing in the CMS yet</span></dd>` : ""}
+      ${!(e.recipes || []).length && !(e.from || []).length ? `<dt>Comes from</dt><dd><span class="raw">${e.draft?.op === "new" ? "not in the CMS yet" : "nothing in the CMS yet"}</span></dd>` : ""}
       ${e.wasSkill ? `<dt>Skill</dt><dd>${esc(e.wasSkill)}: cut from the game, no longer a skill</dd>` : ""}
       ${works ? `<dt>Works as</dt><dd>${works}</dd>` : ""}
       ${(e.makes || []).length ? `<dt>${e.works && e.works[1] === "foundation" ? "Builds" : "Makes"}</dt><dd>${linkList(e.makes)}</dd>` : ""}
@@ -794,7 +829,10 @@ document.addEventListener("click", ev => {
   if (t.dataset.group) { state.group = t.dataset.group; state.tab = defaultTab(); render(); return }
   if (t.dataset.tab !== undefined) { state.tab = t.dataset.tab; state.tabBefore = null; render(); toTop(); return }
   if (t.dataset.quick !== undefined && t.closest("#tally")) {
+    const was = state.quick;
     state.quick = state.quick === t.dataset.quick || !t.dataset.quick ? "" : t.dataset.quick;
+    // The group in review crosses skills: show all its tabs at once, and go back to one tab after.
+    if (state.quick === "review") { state.group = "skill"; state.tab = "*" } else if (was === "review") state.tab = defaultTab();
     if (state.view === "progress" || state.view === "comments") state.view = "review";
     render(); toTop(); return
   }
@@ -826,7 +864,7 @@ $("q").addEventListener("input", ev => {
     state.q = q; render();
   }, 150);
 });
-for (const [id, key] of [["fSkill", "skill"], ["fRung", "rung"], ["fKind", "kind"], ["fVerdict", "verdict"]])
+for (const [id, key] of [["fSkill", "skill"], ["fRung", "rung"], ["fKind", "kind"], ["fVerdict", "verdict"], ["fDraft", "draft"]])
   $(id).addEventListener("change", ev => { state[key] = ev.target.value; render() });
 $("fArt").addEventListener("change", ev => { state.needsArt = ev.target.checked; render() });
 $("hideDrawn").addEventListener("change", ev => { state.hideDrawn = ev.target.checked; render() });
@@ -872,7 +910,9 @@ async function boot() {
   $("fSkill").insertAdjacentHTML("beforeend", board.skills.filter(s => used.has(s.id)).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(""));
   $("fRung").insertAdjacentHTML("beforeend", board.rungs.map(r => `<option>${esc(r)}</option>`).join(""));
   $("proto").innerHTML = `Built by the content agent from the CMS data on <span class="lv">main</span> (<span class="lv">data/</span> and the plan file's Planned entries); ask it to change an entry. Art codes come from its catalogue. “stand-in” is the art the game shows until the new art is drawn; “guess” sprites were matched by file name; “adapt” is a guess at the nearest drawn sprite. Descriptions are judged on the Wording Review page, not here.`;
+  state.review = board.review || "";
   state.tab = defaultTab();
+  if (location.hash === "#in-review" && state.review) { state.quick = "review"; state.tab = "*" }
   render();
 
   let db = null;

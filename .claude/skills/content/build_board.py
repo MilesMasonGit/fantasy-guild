@@ -11,6 +11,9 @@ drops new art): data/*.json, cms/plan/plan.json (the Planned stubs and plan bloc
 out of data/) and public/assets/. The CMS holds no art plan, so each entry's art code (have,
 adapt, new) still comes from the content catalogue, through content_cms_ids.json; entries the
 catalogue doesn't list read as "have" when their sprite file exists and "new" when it doesn't.
+
+On top go the content agent's proposals, docs/active/content_drafts.json: new entries, changes and
+cuts the owner hasn't ruled on, and the ids of the group in review now. They exist only on the board.
 """
 import collections, glob, json, os, re, shutil, subprocess, sys
 
@@ -86,6 +89,51 @@ def lst(v):
 
 def item_refs(rows):
     return [r['itemId'] for r in lst(rows) if isinstance(r, dict) and r.get('itemId')]
+
+
+def apply_drafts(doc_, view, by_id, files, ship):
+    """Puts the proposals on the board: a new entry joins the view, a change or a cut marks its entry.
+    A new entry's id is the CMS id it will get, so the owner's verdict stays with it."""
+    review, added = doc_.get('review') or {}, {}
+    for d in lst(doc_.get('drafts')):
+        op, eid = d['op'], d['id']
+        if op not in ('new', 'change', 'cut'):
+            sys.exit(f'build_board: draft {eid} has an unknown op {op}')
+        if (op == 'new') == (eid in by_id):
+            sys.exit(f"build_board: draft {eid} is a {op}, but the CMS {'already has' if op == 'new' else 'does not have'} it")
+        if d.get('sprite') and d['sprite'] not in files:
+            sys.exit(f"build_board: draft {eid} names a sprite with no file: {d['sprite']}")
+        if op == 'new':
+            v = {k: d[k] for k in ('id', 'name', 'cat', 'type', 'skill', 'level', 'uses', 'gives') if k in d}
+            v.update(status='draft', inGame=False, rung=cat.rung(d.get('level')), art=d.get('art', 'N'), artFrom='draft',
+                     **{'from': [{'how': 'gather', 'from': f, 'skill': d['skill'], 'level': d.get('level')} for f in lst(d.get('from'))]})
+            if d.get('madeWith'):
+                v['recipes'] = [{'id': '', 'name': '', 'skill': d['skill'], 'level': d.get('level'), 'planned': True,
+                                 'inputs': [[i, None] for i in d['madeWith']], 'stations': [], 'context': [], 'kind': 'make'}]
+            added[eid] = v
+        else:
+            v = by_id[eid]
+            if d.get('art'):
+                v['art'], v['artFrom'] = d['art'], 'draft'
+        v['draft'] = {'op': op, 'why': d.get('why', ''), 'changes': lst(d.get('changes')), 'at': d.get('at') or review.get('at', '')}
+        if d.get('sprite'):
+            if v.get('sprite') and v['sprite'] != 'sprites/' + d['sprite'] + '.png':
+                v['draft']['spriteNow'] = v['sprite']
+            v['sprite'] = ship(d['sprite'])
+            v.pop('sameSprite', None)
+            v.pop('spriteGuess', None)
+        v['needsArt'] = v['art'] in ('N', 'A') or not v.get('sprite')
+        v['review'] = True
+    view.extend(added.values())
+    by_id.update(added)
+    for eid in lst(review.get('ids')):
+        if eid not in by_id:
+            sys.exit(f'build_board: the review group names {eid}, which is not on the board')
+        by_id[eid]['review'] = True
+    for v in added.values():
+        for ref in lst(v.get('uses')) + lst(v.get('gives')) + [s['from'] for s in v['from']]:
+            if ref not in by_id:
+                sys.exit(f"build_board: draft {v['id']} links to {ref}, which is not on the board")
 
 
 def main():
@@ -455,6 +503,9 @@ def main():
             if sid:
                 v['adaptFrom'], v['adaptSprite'] = sid, ship(sid)
 
+    drafts = read(doc('content_drafts.json')) if os.path.exists(doc('content_drafts.json')) else {}
+    apply_drafts(drafts, view, by_id, files, ship)
+
     names = {v['id']: v['name'] for v in view}
     for tid, d in tokens.items():
         names.setdefault(tid, d.get('name', tid))
@@ -464,6 +515,7 @@ def main():
              'skills': [{'id': k, 'name': n} for k, n in SKILLS],
              'rungs': [n for _, n in reversed(cat.RUNGS)] + ['Unplaced'],
              'names': {k: n for k, n in names.items() if k not in by_id},
+             'review': (drafts.get('review') or {}).get('name', ''),
              'entries': view}
     with open(os.path.join(out, 'board.json'), 'w', encoding='utf-8') as f:
         json.dump(board, f, ensure_ascii=False, separators=(',', ':'))
@@ -476,6 +528,8 @@ def main():
     c = collections.Counter
     print(f"{len(view)} entries from {main_dir}: {dict(c(v['cat'] for v in view))}; "
           f"{sum(v['status'] == 'planned' for v in view)} Planned, {dict(c(v['status'] for v in view))}")
+    print(f"in review: {drafts.get('review', {}).get('name', 'nothing')}, {sum(bool(v.get('review')) for v in view)} entries; "
+          f"proposals {dict(c(v['draft']['op'] for v in view if v.get('draft')))}")
     print('by skill:', ', '.join(f"{n} {sum(v['skill'] == k for v in view)}" for k, n in SKILLS))
     print(f"art {dict(c(v['art'] for v in view))} ({sum(v['artFrom'] == 'catalogue' for v in view)} codes from the catalogue); "
           f"needs art {sum(v['needsArt'] for v in view)} ({sum(v['needsArt'] and v['inGame'] for v in view)} in the game); "

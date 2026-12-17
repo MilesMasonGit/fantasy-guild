@@ -39,6 +39,8 @@ Status: built 2026-12-14 (T-945)
    - It takes over the item and Token part of `owner_art_list.md`.
 7. **Progress per skill.** Each skill shows how many entries are reviewed out of its total, and how many Change and Cut notes are waiting for the content agent.
 
+8. **Proposals show on the page** (owner 2026-12-16, amends point 3). The content agent's new entries, changes and cuts appear beside the CMS's own, marked Proposed, before anything goes into a pack, with the group in review now as its own tile. They come from [content_drafts.json](content_drafts.json) and change nothing in the game.
+
 ## Who does what
 
 - **The content agent** builds and keeps the page (T-945). It is an artifact, not game code, so it needs no director.
