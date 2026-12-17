@@ -36,7 +36,7 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8
 const PACK = readJson('src/tests/fixtures/packs/2026-11-06-foundations-s1.json');
 
 const BANNER_SPAWNERS = [
-    'token_wild_hive', 'token_basking_stone', 'token_cow_pasture', 'token_crab_rocks', 'token_ember_vents',
+    'token_wild_hive', 'token_basking_stone', 'token_cow_pasture', 'token_ember_vents',
     'token_smoking_crater', 'token_frog_pond', 'token_goblin_camp', 'token_chief_tent', 'token_slime_pit',
     'token_queens_hive', 'token_sulphur_rocks', 'token_thorn_thicket', 'token_toxic_pool', 'token_tide_pool',
     'token_wind_stones', 'token_wolf_den', 'token_alpha_den', 'token_sheep_pasture',
@@ -51,8 +51,9 @@ const shippedWorkspace = () => workspaceFromDataFiles({
 // Fields a later pack has moved since, by entry: the fishing buildings went to the Dock (and with them
 // Fishing off the Wood Foundation's Shop skills), Farmland stands on grass and an Excavation on stone,
 // and the mines went onto the Stone Foundation, the Coal Mine asking for a Coal Prospecting Map; the
-// coin pack put coins on every Shop price. And entries a later pack deleted: the Coast (the fishing
-// spots pack retired the fixed waters).
+// coin pack put coins on every Shop price; the Fishing review renamed the Quarry the Stone Quarry. And
+// entries a later pack deleted: the Coast (the fishing spots pack retired the fixed waters) and the
+// Crab Rocks (the Cooking review cut everything crab).
 const LATER = {
     token_wood_foundation: ['shop'],
     token_stone_foundation: ['shop'],
@@ -60,9 +61,10 @@ const LATER = {
     token_excavation: ['standsOn', 'shop'],
     token_battlefield: ['shop'],
     recipe_build_copper_mine: ['foundationKinds'],
-    recipe_build_coal_mine: ['inputs', 'foundationKinds']
+    recipe_build_coal_mine: ['inputs', 'foundationKinds'],
+    recipe_build_quarry: ['name']
 };
-const DELETED_LATER = new Set(['token_coast']);
+const DELETED_LATER = new Set(['token_coast', 'recipe_build_crab_rocks']);
 
 /**
  * The shipped content with every entry of the pack applied, as the CMS's Finish review does, but for
@@ -71,6 +73,7 @@ const DELETED_LATER = new Set(['token_coast']);
 function appliedWorkspace() {
     let ws = shippedWorkspace();
     for (const entry of PACK.entries) {
+        if (DELETED_LATER.has(entry.id)) continue;
         const value = { ...proposedValue(entry) };
         const now = currentValue(ws, entry.kind, entry.id) || {};
         for (const field of LATER[entry.id] || []) {
@@ -132,12 +135,12 @@ describe('the Foundations pack, applied to a copy of the shipped content', () =>
     let ws;
     beforeAll(() => {
         ws = appliedWorkspace();
-        const touched = PACK.entries.filter(e => e.kind === 'token').map(e => e.id);
+        const touched = PACK.entries.filter(e => e.kind === 'token' && !DELETED_LATER.has(e.id)).map(e => e.id);
         registerTokenTypes(Object.fromEntries(touched.map(id => [id, ws.tokens[id]])));
         // The live recipe list, changed in place: a registered fixture pool would sit beside the
         // shipped recipes of the same ids rather than replace them.
         for (const e of PACK.entries.filter(x => x.kind === 'recipe')) {
-            if ((LATER[e.id] || []).includes('foundationKinds')) continue;
+            if ((LATER[e.id] || []).includes('foundationKinds') || DELETED_LATER.has(e.id)) continue;
             Object.assign(listRecipes().find(r => r.id === e.id), { foundationKinds: e.value.foundationKinds });
         }
     });

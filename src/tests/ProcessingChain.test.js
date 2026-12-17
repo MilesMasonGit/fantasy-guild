@@ -106,14 +106,14 @@ describe('The Processing chain in shipped data (7.5)', () => {
 
         it('an Excavation offers the Quarry and a Dig for each vein', () => {
             expect(poolNames('token_excavation')).toEqual([
-                'Build Quarry', 'Dig Adamantine Vein', 'Dig Coal Vein', 'Dig Copper Vein', 'Dig Darkmetal Vein', 'Dig Gold Vein',
+                'Build Stone Quarry', 'Dig Adamantine Vein', 'Dig Coal Vein', 'Dig Copper Vein', 'Dig Darkmetal Vein', 'Dig Gold Vein',
                 'Dig Iron Vein', 'Dig Mythril Vein', 'Dig Silver Vein',
             ]);
         });
 
         it('a Battlefield offers every creature camp from its banner', () => {
             expect(poolNames('token_battlefield')).toEqual([
-                "Build Alpha's Den", 'Build Basking Stone', "Build Chief's Tent", 'Build Cow Pasture', 'Build Crab Rocks',
+                "Build Alpha's Den", 'Build Basking Stone', "Build Chief's Tent", 'Build Cow Pasture',
                 'Build Drake Roost', 'Build Ember Vents', 'Build Frog Pond', 'Build Goblin Camp', 'Build Phoenix Nest', "Build Queen's Hive", 'Build Sheep Pasture', 'Build Slime Pit',
                 'Build Smoking Crater', 'Build Sulphur Rocks', 'Build Thorn Thicket', 'Build Tide Pool', 'Build Toxic Pool',
                 'Build Treant Grove', 'Build Troll Bridge', 'Build Void Rift', 'Build Wild Hive', 'Build Wind Stones', 'Build Wolf Den',

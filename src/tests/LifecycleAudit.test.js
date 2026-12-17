@@ -629,7 +629,7 @@ const summarise = (findings) => findings.map((f) => [f.severity, f.entityId, f.f
 // The free spawners: the Quarry, each map's creature camp and each boss's camp
 // of one, and the later planes' lairs. The Copper and Coal Mines no longer spawn.
 const SHIPPED_ALLOWED = [
-    ...['token_quarry', 'token_goblin_camp', 'token_wolf_den', 'token_crab_rocks', 'token_wild_hive',
+    ...['token_quarry', 'token_goblin_camp', 'token_wolf_den', 'token_wild_hive',
         'token_cow_pasture', 'token_sheep_pasture', 'token_thorn_thicket', 'token_alpha_den', 'token_chief_tent', 'token_tide_pool',
         'token_slime_pit', 'token_slime_puddle', 'token_wind_stones', 'token_queens_hive',
         'token_ember_vents', 'token_sulphur_rocks', 'token_frog_pond', 'token_smoking_crater',

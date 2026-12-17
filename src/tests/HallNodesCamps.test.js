@@ -410,10 +410,10 @@ describe('⭐ each natural node on its own terrain, any dry ground when it is sq
         newGame();
         const cell = strictCells().find(c => summaryOf(c).ground.recipe?.biome === 'coast');
         const base = summaryOf(cell);
-        const summary = { ...base, entries: [...base.entries, { typeId: 'token_fish_shoal', role: 'node', count: 4, biome: 'coast' }] };
+        const summary = { ...base, entries: [...base.entries, { typeId: 'token_fishing_spot', role: 'node', count: 4, biome: 'coast' }] };
         const laid = layout(summary, layoutOptions(summary, 5));
         const under = wordUnder(laid);
-        const fish = laid.nodes.filter(v => v.typeId === 'token_fish_shoal');
+        const fish = laid.nodes.filter(v => v.typeId === 'token_fishing_spot');
         expect(fish).toHaveLength(4);
         for (const f of fish) expect(under(f)).toBe(TERRAIN.WATER);
     });

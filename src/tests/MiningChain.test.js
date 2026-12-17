@@ -30,7 +30,7 @@ const expanded = Object.fromEntries(Object.entries(tokens).map(([id, t]) => [id,
 const CHAIN = [
     { mine: 'token_copper_mine', name: 'Copper Mine', worked: 'token_copper_ore_vein', item: 'item_copper_ore', spawns: false, on: ['stone', 'a Stone Foundation'] },
     { mine: 'token_coal_mine', name: 'Coal Mine', worked: 'token_coal_vein', item: 'item_coal', spawns: false, on: ['stone', 'a Stone Foundation'] },
-    { mine: 'token_quarry', name: 'Quarry', worked: 'token_stone_outcrop', item: 'item_stone', spawns: true, on: ['excavation', 'an Excavation'] },
+    { mine: 'token_quarry', name: 'Stone Quarry', worked: 'token_stone_outcrop', item: 'item_stone', spawns: true, on: ['excavation', 'an Excavation'] },
 ];
 
 describe('The Mining chain in shipped data (7.2)', () => {
