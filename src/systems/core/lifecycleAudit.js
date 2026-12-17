@@ -2,7 +2,7 @@ import {
     FOUNDATION_KINDS, RESPAWN_MODES, respawnOf, foundationTierOf, foundationMinTierOf, foundationTierMeets,
     STATION_KINDS, stationKindOffers, isRetiredStationKind, retiredStationKindsOf, stationKindLabel,
     stationKindSkill, stationKindsOfSkill, recipeStationKinds,
-    groveTieOf, shrineOf, offeringTermsOf, chargesOf, cropTermsOf, isPlantingRecipe
+    groveTieOf, shrineOf, offeringTermsOf, chargesOf, cropTermsOf, isPlantingRecipe, plantTermsOf, returnsToFoundation
 } from '../../config/registries/tokenConstants.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { HIDEOUT_KIND } from '../../config/registries/crime.js';
@@ -15,8 +15,9 @@ import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
 /**
  * The one checker for the nine Token Lifecycle blocks (`spawner`, `grows`,
- * `foundation`, `shop`, `trickle` (Passive Production), `respawn`, `field`, `camp`, `shrine`) and the recipe
- * fields `foundationKinds`, `foundationMinTier`, `crop` and `offering`, shared by the game's boot audit (`ContentAudit`) and the
+ * `foundation`, `shop`, `trickle` (Passive Production), `respawn`, `field`, `camp`, `shrine`), a Token's
+ * `returnsToFoundation`, and the recipe fields `foundationKinds`, `foundationMinTier`, `crop`, `plant`
+ * and `offering`, shared by the game's boot audit (`ContentAudit`) and the
  * CMS's Economy Audit (`connectivityAuditor`), so the two can never disagree.
  *
  * ⚠️ **It only reports.** Nothing here changes how the game runs.
@@ -90,6 +91,53 @@ export function spawnerFamily(spawner, tokens) {
     const spawns = Array.isArray(spawner?.spawns) ? spawner.spawns : [];
     for (const entry of spawns) walk(entry?.typeId);
     return family;
+}
+
+const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * What keeps a recipe's `plant` block from working as the game reads it (`plantTermsOf`,
+ * `Planting.js`), as `{ severity, field, text }`, each `text` a sentence to follow the recipe's name.
+ * A planting needs a growing time, exactly one Token it becomes and at least one seed; a `plant`
+ * block on a recipe that builds on no Foundation is never read. Shared by the content check and the
+ * CMS's change packs, so the two say the same.
+ */
+export function plantingFaults(recipe) {
+    if (!recipe || recipe.plant === undefined) return [];
+    if (!isPlainObject(recipe.plant)) {
+        return [{ severity: 'error', field: 'plant', text: `has a planting block of ${show(recipe.plant)}; it must be a block: { "growMs" }.` }];
+    }
+    if (!isPlantingRecipe(recipe)) {
+        return [{ severity: 'warning', field: 'plant', text: 'has a growing time but names no Foundation kind, so nothing plants it and the growing time is never read. Tick Farmland under Builds on Foundation, or remove the growing time.' }];
+    }
+    const out = [];
+    if (!(Number(recipe.plant.growMs) > 0)) {
+        out.push({ severity: 'error', field: 'plant.growMs', text: `grows for ${show(recipe.plant.growMs ?? 'blank')} ms; a planting needs a growing time of more than 0.` });
+    }
+    const outputs = Array.isArray(recipe.outputs) ? recipe.outputs : [];
+    if (outputs.length !== 1 || !hasValue(outputs[0]?.tokenId)) {
+        out.push({ severity: 'error', field: 'outputs', text: 'is a planting, so it must become exactly one Token (one tokenId output) and nothing else.' });
+    }
+    if (!plantTermsOf(recipe).seeds.length) {
+        out.push({ severity: 'error', field: 'inputs', text: 'is a planting that names no seeds; its inputs are the seeds the player puts in, so it needs at least one.' });
+    }
+    return out;
+}
+
+/**
+ * Why a Token marked to turn back into Farmland after its last harvest (`returnsToFoundation`) cannot,
+ * as `{ field, text }`, or null: one with no Charges never has a last harvest, and the mark takes
+ * `true` or nothing.
+ */
+export function returnsHomeFault(def) {
+    if (!def || def.returnsToFoundation === undefined) return null;
+    if (def.returnsToFoundation !== true) {
+        return { field: 'returnsToFoundation', text: `turns back into Farmland is ${show(def.returnsToFoundation)}; write true, or leave it out.` };
+    }
+    if (!returnsToFoundation(def)) return null;
+    const charges = neverWearsReason(def) ? null : (chargesOf(def) ?? (isPositiveInteger(def.uses) ? def.uses : null));
+    if (charges >= 1) return null;
+    return { field: 'uses', text: 'turns back into Farmland after its last harvest, but holds no Charges, so it never has a last harvest. Give it Charges of 1 or more under Lifecycle → Charges, or untick Turns back into Farmland.' };
 }
 
 /** Whether following `grows.into` from `fromId` reaches `toId`. Loop-guarded. */
@@ -251,6 +299,11 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 err('uses', 'comes back but holds no Charges, so it would never run out; give it Charges of 1 or more under Lifecycle → Charges, or remove its Respawns block to make it endless.');
             }
         }
+
+        // ── turns back into Farmland after its last harvest: only one that has a last harvest ──
+        const home = returnsHomeFault(def);
+        // A node that comes back with no Charges is reported once, above.
+        if (home && !(home.field === 'uses' && comesBack && !neverWears)) err(home.field, home.text);
 
         // ── spawner ──
         if (def.spawner) {
@@ -524,16 +577,14 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
     // ── Recipes that build on a Foundation ──
     for (const recipe of recipes) {
         if (!recipe || !Array.isArray(recipe.foundationKinds) || recipe.foundationKinds.length === 0) continue;
+        // A planting recipe is any skill's (Farming's Fields, Forestry's Forests): nobody builds it.
+        // Its own faults are said once, below.
+        const planting = isPlantingRecipe(recipe);
         const outputs = Array.isArray(recipe.outputs) ? recipe.outputs : [];
         if (outputs.length !== 1 || !hasValue(outputs[0]?.tokenId)) {
-            recipeError(recipe, 'outputs', 'builds on a Foundation, so it must output exactly one Token (a tokenId) and nothing else.');
+            if (!planting) recipeError(recipe, 'outputs', 'builds on a Foundation, so it must output exactly one Token (a tokenId) and nothing else.');
         } else if (!tokens[outputs[0].tokenId]) {
             recipeError(recipe, 'outputs[0].tokenId', `builds ${show(outputs[0].tokenId)}, which does not exist.`);
-        }
-        // A planting recipe is any skill's (Farming's Fields, Forestry's Forests): nobody builds it.
-        const planting = isPlantingRecipe(recipe);
-        if (planting && !(Number(recipe.plant.growMs) > 0)) {
-            recipeError(recipe, 'plant.growMs', `grows for ${show(recipe.plant.growMs ?? 'blank')} ms; it must be more than 0.`);
         }
         if (hasValue(recipe.foundationMinTier) && !isPositiveInteger(recipe.foundationMinTier)) {
             recipeError(recipe, 'foundationMinTier', `minimum Foundation tier is ${show(recipe.foundationMinTier)}; it must be a whole number of 1 or more.`);
@@ -572,6 +623,13 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 recipeError(recipe, 'foundationKinds',
                     `builds ${tokenLabel(builtId)} on ${kind} Foundations, but ${tokenLabel(fid)} stands on ${groundWords(own)} and ${built.name || builtId} on ${groundWords(builtGround)}: no ground is both, so it can never be built there.`);
             }
+        }
+    }
+
+    // ── Plantings: a recipe grown on Farmland ──
+    for (const recipe of recipes) {
+        for (const fault of plantingFaults(recipe)) {
+            (fault.severity === 'error' ? recipeError : recipeWarning)(recipe, fault.field, fault.text);
         }
     }
 

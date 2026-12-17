@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Settings2, Tag as TagIcon, Timer, HelpCircle, Swords, Lock, BookOpen, Sparkles, X, Plus, Gauge } from 'lucide-react';
 import { useEntityStore, makeTokenConfig } from '../../stores/useEntityStore';
 import { useSimulationStore } from '../../stores/useSimulationStore';
-import { HIDEOUT_KIND, LABORATORY_KIND, TOKEN_RARITIES, SKILLS, skillsByLayer, deriveTokenType, stationSkillOf, stationKindOf, STATION_KINDS, stationKindLabel, stationKindOffers, recipeStationKinds, stationKindsOfSkill, isRetiredStationKind, ENEMY_STYLES, enemyFilledStats, MAX_ENEMY_KINDS, enemyKindsOf, enemyFightNumbers, isKindCandidate, kindResistances, ATTACK_SPEED_MS, RETIRED_ENEMY_FIELDS, LEFTOVER_ENEMY_FIELDS, DAMAGE_TYPES, DAMAGE_GROUPS, RESISTANCE_STEPS, damageTypeLabel, isDamageTypeId, isDamageGroupId, typesOfGroup, withGroupFilled, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, STANDS_ON_CHOICES, standsOnWords, TOOL_KINDS, tierValue, neverWearsReason, NEVER_WEARS_WHY, ENEMY_USES, neededToolOf, toolNeedPhrase, hasCatchPools, chargesOf, RESPAWN_DEFAULTS, enemyCoinDropOf, isEnemyDef } from '../../utils/constants';
+import { HIDEOUT_KIND, LABORATORY_KIND, TOKEN_RARITIES, SKILLS, skillsByLayer, deriveTokenType, stationSkillOf, stationKindOf, STATION_KINDS, stationKindLabel, stationKindOffers, recipeStationKinds, stationKindsOfSkill, isRetiredStationKind, ENEMY_STYLES, enemyFilledStats, MAX_ENEMY_KINDS, enemyKindsOf, enemyFightNumbers, isKindCandidate, kindResistances, ATTACK_SPEED_MS, RETIRED_ENEMY_FIELDS, LEFTOVER_ENEMY_FIELDS, DAMAGE_TYPES, DAMAGE_GROUPS, RESISTANCE_STEPS, damageTypeLabel, isDamageTypeId, isDamageGroupId, typesOfGroup, withGroupFilled, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, STANDS_ON_CHOICES, standsOnWords, TOOL_KINDS, tierValue, neverWearsReason, NEVER_WEARS_WHY, ENEMY_USES, neededToolOf, toolNeedPhrase, hasCatchPools, chargesOf, RESPAWN_DEFAULTS, enemyCoinDropOf, isEnemyDef, isPlantingRecipe, plantTermsOf, returnsHomeFault } from '../../utils/constants';
 import { Header, Section, Field, Empty } from '../shared/EditorLayout';
 import SimIntentControls from '../shared/SimIntentControls';
 import SimAnswer from '../shared/SimAnswer';
@@ -499,6 +499,9 @@ export default function TokenEditor() {
                 Nothing the game does pushes it aside, wherever it came from (a map, the Shop, a
                 spawner). The player can still drag it, and demolish it.
               </p>
+            )}
+            {(token.returnsToFoundation !== undefined || (!token.foundation && !token.spawner && !isEnemy)) && (
+              <ReturnsToFarmland token={token} id={activeId} recipePools={recipePools} onChange={(v) => update('returnsToFoundation', v)} />
             )}
             {/* `clearable: true`, written ONLY when ticked: the game's `Demolition.isClearable` reads it. */}
             <label
@@ -1232,6 +1235,50 @@ function returnText(token, tokens) {
       : `Regrows as ${into.name || into.id}, which has no growth back yet.`;
   }
   return `Refreshes after ${secondsText(respawn.afterMs ?? RESPAWN_DEFAULTS.afterMs)}.`;
+}
+
+/**
+ * `returnsToFoundation: true`, written only when ticked: planted on Farmland, the Token's last harvest turns it back into
+ * that empty Farmland (`plantingState.returnsHome`). Names the plantings that grow it, and says so when it has no Charges
+ * and so no last harvest, in the game's own words (`returnsHomeFault`).
+ */
+function ReturnsToFarmland({ token, id, recipePools, onChange }) {
+  const ticked = token.returnsToFoundation === true;
+  const grownBy = Object.values(recipePools || {}).flat()
+    .filter((r) => isPlantingRecipe(r) && plantTermsOf(r).tokenId === id)
+    .map((r) => r.name || r.id);
+  const fault = returnsHomeFault(token);
+  return (
+    <div data-field="returns-to-foundation-block">
+      <label
+        className="flex items-center gap-2 cursor-pointer select-none"
+        title="A Field planted on Farmland: its last harvest turns it back into empty Farmland, ready for seeds"
+      >
+        <input
+          type="checkbox"
+          aria-label="Turns back into Farmland after its last harvest"
+          data-field="returns-to-foundation"
+          checked={ticked}
+          onChange={(e) => onChange(e.target.checked ? true : undefined)}
+          className="rounded border-white/10 text-emerald-500 cursor-pointer"
+        />
+        <span className="text-xs text-gray-300">Turns back into Farmland after its last harvest</span>
+      </label>
+      {(ticked || grownBy.length > 0) && (
+        <p className="text-[10px] leading-relaxed text-gray-500 mt-1" data-field="returns-to-foundation-note">
+          {ticked
+            ? 'Planted on Farmland, its last harvest turns it back into that empty Farmland, ready for seeds again (Evergreen gives the seeds back). Found in the wild, it comes back as its Respawns block says, or is spent. '
+            : 'Planted on Farmland, it stays once grown and is worked as it is in the wild. '}
+          {grownBy.length ? `Grown from: ${grownBy.join(', ')}.` : 'No planting grows it yet.'}
+        </p>
+      )}
+      {fault && (
+        <p className="text-[10px] leading-relaxed mt-1" style={{ color: 'var(--color-warning)' }} data-field="returns-to-foundation-fault">
+          ⚠️ It {fault.text}
+        </p>
+      )}
+    </div>
+  );
 }
 
 /**

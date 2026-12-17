@@ -58,6 +58,13 @@
             "ripeSprite": { "type": ["string", "null"] }
           }
         },
+        "plant": {
+          "description": "A planting on Farmland (tokenConstants.js plantTermsOf; src/systems/board/Planting.js), read only beside foundationKinds: its inputs are the seeds, taken at the pick; it grows for growMs with no hero, then the Farmland becomes its one Token output. Any skill's. durationMs and xp are not read.",
+          "type": "object",
+          "properties": {
+            "growMs": { "type": "number", "exclusiveMinimum": 0, "description": "Milliseconds it grows (minimum 1000); Grow Time reaching the Farmland, narrowed to the recipe's skill, shortens it." }
+          }
+        },
         "mastery": { "$ref": "common.schema.json#/$defs/masteryTrack" },
         "offering": {
           "description": "An offering a shrine burns (tokenConstants.js offeringTermsOf; src/systems/board/Shrines.js): its inputs are the offering.",

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Plus, Trash2, X, AlertTriangle, Boxes, Hammer } from 'lucide-react';
+import { BookOpen, Plus, Trash2, X, AlertTriangle, Boxes, Hammer, Sprout } from 'lucide-react';
 import {
   useEntityStore, makeInputEntry, makeOutputEntry, makeTokenOutputEntry,
 } from '../../stores/useEntityStore';
@@ -8,6 +8,7 @@ import {
   FOUNDATION_KINDS, foundationTierOf, foundationMinTierOf,
   stationKindLabel, recipeStationKinds, stationKindOffers, stationKindOf, retiredStationKindsOf, stationKindsOfSkill,
   cropTermsOf, CROP_MIN_GROW_MS, offeringTermsOf, shrineOf, SHRINE_MIN_MS,
+  plantTermsOf, isPlantingRecipe, returnsToFoundation, PLANT_MIN_GROW_MS, plantingFaults,
 } from '../../utils/constants';
 import { SpriteField } from './LifecycleBlocks';
 import { MasteryTrack } from './MasteryBlock';
@@ -79,6 +80,7 @@ export default function RecipeEditor() {
   const idx = Math.min(activeIdx, Math.max(0, pool.length - 1));
   const activeRecipe = pool[idx];
   const building = buildsOnFoundation(activeRecipe);
+  const planting = isPlantingRecipe(activeRecipe);
 
   const editSide = (key, mutate) =>
     updateRecipe(activeSkill, idx, { [key]: mutate([...(activeRecipe?.[key] || [])]) });
@@ -149,10 +151,10 @@ export default function RecipeEditor() {
       {activeRecipe && (
         <SupplyChainColumn
           side="left"
-          title={building ? 'Building cost' : 'Inputs'}
+          title={planting ? 'Seeds' : building ? 'Building cost' : 'Inputs'}
           editable
           entries={activeRecipe.inputs || []}
-          emptyHint={building ? 'Free to build (beyond the Foundation’s shop price).' : 'No inputs.'}
+          emptyHint={planting ? 'No seeds yet: a planting needs at least one.' : building ? 'Free to build (beyond the Foundation’s shop price).' : 'No inputs.'}
           onAdd={(itemId) => editSide('inputs', (list) => [...list, makeInputEntry(itemId)])}
           onUpdate={(i, p) => editSide('inputs', (list) => list.map((e, n) => (n === i ? { ...e, ...p } : e)))}
           onRemove={(i) => editSide('inputs', (list) => list.filter((_, n) => n !== i))}
@@ -236,6 +238,7 @@ export default function RecipeEditor() {
       {activeRecipe && building && (
         <BuildsColumn
           recipe={activeRecipe}
+          planting={planting}
           tokens={tokens}
           onPick={(tokenId) => updateRecipe(activeSkill, idx, { outputs: tokenId ? [makeTokenOutputEntry(tokenId)] : [] })}
           onOpenToken={(id) => setActiveEntity(id, 'token')}
@@ -269,8 +272,8 @@ function buildsOnFoundation(recipe) {
   return Array.isArray(recipe?.foundationKinds) && recipe.foundationKinds.length > 0;
 }
 
-/** A building recipe outputs exactly one Token, so this is a single picker; picking replaces the outputs. Outputs of another shape are shown, not silently dropped, until the author picks. */
-function BuildsColumn({ recipe, tokens, onPick, onOpenToken }) {
+/** A building recipe outputs exactly one Token, so this is a single picker; picking replaces the outputs. Outputs of another shape are shown, not silently dropped, until the author picks. A planting's Token is what the Farmland grows into. */
+function BuildsColumn({ recipe, planting = false, tokens, onPick, onOpenToken }) {
   const outputs = recipe.outputs || [];
   const tokenOutputs = outputs.filter((o) => o?.tokenId);
   const current = tokenOutputs[0]?.tokenId || '';
@@ -287,16 +290,22 @@ function BuildsColumn({ recipe, tokens, onPick, onOpenToken }) {
     >
       <div className="p-3 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
         <h3 className="text-[10px] font-black uppercase tracking-widest text-gray-500 flex items-center gap-2">
-          <Hammer size={12} /> Builds
+          {planting ? <><Sprout size={12} /> Grows into</> : <><Hammer size={12} /> Builds</>}
         </h3>
       </div>
       <div className="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar">
-        <p className="text-[11px] text-gray-500 leading-relaxed">
-          When a hero finishes one cycle, the Foundation <strong>becomes</strong> this Token
-          where it stands.
-        </p>
+        {planting ? (
+          <p className="text-[11px] text-gray-500 leading-relaxed" data-testid="grows-into-note">
+            When it has grown, the Farmland <strong>becomes</strong> this Token where it stands.
+          </p>
+        ) : (
+          <p className="text-[11px] text-gray-500 leading-relaxed">
+            When a hero finishes one cycle, the Foundation <strong>becomes</strong> this Token
+            where it stands.
+          </p>
+        )}
         <select
-          aria-label="Builds Token"
+          aria-label={planting ? 'Grows into Token' : 'Builds Token'}
           value={current}
           onChange={(e) => onPick(e.target.value)}
           className="w-full"
@@ -319,7 +328,7 @@ function BuildsColumn({ recipe, tokens, onPick, onOpenToken }) {
         )}
         {!wellFormed && outputs.length > 0 && (
           <Callout tone="warning">
-            <strong>A building recipe outputs exactly one Token.</strong> This one has{' '}
+            <strong>{planting ? 'A planting becomes exactly one Token.' : 'A building recipe outputs exactly one Token.'}</strong> This one has{' '}
             {outputs.length} output{outputs.length > 1 ? 's' : ''}
             {outputs.length > tokenOutputs.length ? `, ${outputs.length - tokenOutputs.length} of them items` : ''}.
             Picking a Token above replaces them.
@@ -392,7 +401,8 @@ function Callout({ tone, children }) {
 function FoundationKindsRow({ recipe, tokens, skillName, onChange }) {
   const kinds = Array.isArray(recipe.foundationKinds) ? recipe.foundationKinds : [];
   const foundations = Object.values(tokens).filter((t) => t.foundation && kinds.includes(t.foundation.kind));
-  const mismatched = foundations.filter((t) => t.foundation.skill !== recipe.skill);
+  // A planting is offered on every Foundation of its kind, whatever skill builds the Foundation.
+  const mismatched = isPlantingRecipe(recipe) ? [] : foundations.filter((t) => t.foundation.skill !== recipe.skill);
   const withoutFoundation = kinds.filter((k) => !foundations.some((t) => t.foundation.kind === k));
   const minTier = foundationMinTierOf(recipe);
   // Kinds that have Foundations, none of them at the minimum tier yet.
@@ -422,7 +432,7 @@ function FoundationKindsRow({ recipe, tokens, skillName, onChange }) {
                   : kinds.filter((k) => k !== kind);
                 onChange(next.length > 0
                   ? { foundationKinds: next }
-                  : { foundationKinds: undefined, foundationMinTier: undefined });
+                  : { foundationKinds: undefined, foundationMinTier: undefined, plant: undefined });
               }}
             />
             {kind.charAt(0).toUpperCase() + kind.slice(1)}
@@ -580,6 +590,90 @@ function CropRow({ recipe, fields, onChange }) {
 }
 
 /**
+ * A planting on Farmland: its seeds go in when the player picks it, it grows for its growing time with no hero, then the
+ * Farmland becomes its one Token. Shown for a recipe that names the Farmland kind, or one with a planting block already.
+ * Any skill's (Farming's Fields and Bushes, Forestry's Forests). Without the block, a Farmland recipe is a build.
+ */
+function PlantingRow({ recipe, tokens, skillName, onChange }) {
+  const written = recipe.plant && typeof recipe.plant === 'object' && !Array.isArray(recipe.plant);
+  const kinds = Array.isArray(recipe.foundationKinds) ? recipe.foundationKinds : [];
+  const farmlands = Object.values(tokens).filter((t) => t.foundation && kinds.includes(t.foundation.kind));
+  const builtWith = [...new Set(farmlands.map((t) => t.foundation.skill).filter(Boolean))].map(skillName).join(' / ');
+  if (!written) {
+    return (
+      <div data-testid="planting-row" className="rounded-lg border border-white/10 bg-black/20 p-3 space-y-2">
+        <div className="flex items-center gap-2">
+          <label className="text-[10px] font-bold uppercase tracking-wider block text-gray-500 flex-1">Planting (grown on Farmland)</label>
+          <button type="button" data-planting-add className="btn-ghost text-[10px] flex items-center gap-1" style={{ padding: '2px 8px' }} onClick={() => onChange({ plant: {} })}>
+            <Sprout size={10} /> Make it a planting
+          </button>
+        </div>
+        <p className="text-[10px] text-gray-600 leading-relaxed" data-testid="planting-note">
+          As it stands this is a build: a {skillName(recipe.skill)} hero builds it{builtWith ? `, on Farmland built with ${builtWith}` : ''}.
+          A planting is any skill&apos;s instead: its inputs are the seeds, it takes no hero time and grows for a set time by itself.
+        </p>
+      </div>
+    );
+  }
+  const terms = plantTermsOf(recipe);
+  const growMs = Number(recipe.plant.growMs) > 0 ? Number(recipe.plant.growMs) : null;
+  const into = terms?.tokenId ? tokens[terms.tokenId] : null;
+  const harvests = into ? Math.floor(Number(into.uses)) : NaN;
+  const faults = plantingFaults(recipe);
+  const minutes = growMs ? Math.round(growMs / 600) / 100 : '';
+  return (
+    <div data-testid="planting-row" className="rounded-lg border border-white/10 bg-black/20 p-3 space-y-2">
+      <div className="flex items-center gap-2">
+        <label className="text-[10px] font-bold uppercase tracking-wider block text-gray-500 flex-1">Planting (grown on Farmland)</label>
+        <button type="button" data-planting-remove className="btn-ghost text-[10px]" style={{ padding: '2px 8px' }} onClick={() => onChange({ plant: undefined })}>
+          Not a planting
+        </button>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Grows for (min)">
+          <input
+            type="number" aria-label="Grows for (min)" min={0} step="any"
+            value={minutes}
+            placeholder="none yet"
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              const next = { ...recipe.plant };
+              if (e.target.value === '' || !(v > 0)) delete next.growMs;
+              else next.growMs = Math.max(PLANT_MIN_GROW_MS, Math.round(v * 60000));
+              onChange({ plant: next });
+            }}
+            className="w-full"
+          />
+        </Field>
+      </div>
+      <p className="text-[10px] text-gray-600 leading-relaxed" data-testid="planting-note">
+        Its seeds are its inputs (left), taken when the player picks it on Farmland. It grows
+        {growMs ? ` ${formatGrow(growMs)}` : ' for its growing time'} with no hero; Grow Time that reaches the Farmland
+        ({skillName(recipe.skill)}&apos;s or every skill&apos;s) shortens it. Then the Farmland becomes {into ? (into.name || into.id) : 'its Token (right)'}.
+        {into && returnsToFoundation(into)
+          ? ` ${into.name || into.id} turns back into Farmland after its last harvest${harvests >= 1 ? ` (${harvests} harvest${harvests === 1 ? '' : 's'}, more with Crop Load)` : ''}, so each planting gives one round of harvests and the next needs seeds and growing again.`
+          : into ? ` ${into.name || into.id} stays once grown and is worked as it is in the wild.` : ''}
+      </p>
+      <p className="text-[10px] text-gray-600 leading-relaxed" data-testid="planting-unused">
+        A planting takes no hero time and teaches no XP, so it has no Build Time or XP to set; the harvests are the grown Token&apos;s own work.
+      </p>
+      {faults.map((f) => (
+        <p key={f.field + f.text} className="text-[10px] leading-relaxed" style={{ color: 'var(--color-warning)' }} data-testid="planting-fault">
+          ⚠️ This recipe {f.text}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** A growing time in words: "45 s", "30 min", "2.5 h". */
+function formatGrow(ms) {
+  if (ms < 60000) return `for ${Math.round(ms / 1000)} s`;
+  if (ms < 3600000) return `for ${Math.round(ms / 6000) / 10} min`;
+  return `for ${Math.round(ms / 360000) / 10} h`;
+}
+
+/**
  * An offering: how long one cycle of it keeps a shrine lit. Shown for a recipe a shrine offers (a station with a Shrine
  * block whose kind offers it) or one that already has an offering block. Its inputs are the offering, spent each cycle.
  */
@@ -633,6 +727,8 @@ function CropMasteryRow({ recipe, onChange }) {
 
 function RecipeCard({ recipe, tokens, stations = [], skillName, availableContext, onChange, onDelete }) {
   const building = buildsOnFoundation(recipe);
+  const planting = isPlantingRecipe(recipe);
+  const onFarmland = (Array.isArray(recipe.foundationKinds) && recipe.foundationKinds.includes('farmland')) || recipe.plant !== undefined;
   const [tagDraft, setTagDraft] = useState('');
   // A context requirement is `{ tag, minTier, chargeCost }`, not a bare tag. Help is free, so the
   // engine never reads `chargeCost`: it stays in the data but has no box.
@@ -676,6 +772,8 @@ function RecipeCard({ recipe, tokens, stations = [], skillName, availableContext
       <SimAnswer entityId={recipe.id} record={recipe} />
 
       <FoundationKindsRow recipe={recipe} tokens={tokens} skillName={skillName} onChange={onChange} />
+
+      {onFarmland && <PlantingRow recipe={recipe} tokens={tokens} skillName={skillName} onChange={onChange} />}
 
       {/* A building recipe is made on a Foundation, never at a station, so it has no station kinds. */}
       {!building && <StationKindsRow recipe={recipe} stations={stations} skillName={skillName} onChange={onChange} />}
@@ -769,8 +867,9 @@ function RecipeCard({ recipe, tokens, stations = [], skillName, availableContext
         )}
       </div>
 
-      {/* Timing belongs to the recipe, so a Feast can take longer than Bread on the same station. */}
+      {/* Timing belongs to the recipe, so a Feast can take longer than Bread on the same station. A planting has none: it grows by itself. */}
       <div className="grid grid-cols-2 gap-4">
+        {!planting && (<>
         <Field label={building ? 'Build Time (ms)' : 'Cycle Time (ms)'} derived={recipe.sim?.timePinned !== true}>
           <input
             type="number"
@@ -792,6 +891,7 @@ function RecipeCard({ recipe, tokens, stations = [], skillName, availableContext
           />
           <XpPin sim={recipe.sim} onChange={(patch) => onChange({ sim: { ...(recipe.sim || {}), ...patch } })} />
         </Field>
+        </>)}
         {/* The worker's level in this recipe's skill. It gates this recipe
             alone, not the whole station. */}
         <Field label="Level Requirement">
@@ -806,6 +906,7 @@ function RecipeCard({ recipe, tokens, stations = [], skillName, availableContext
       </div>
 
       {/* ⚠️ A recipe states its level as `levelRequirement`; a Token states it as `config.skillRequired`. The names are not interchangeable. */}
+      {!planting && (<>
       <div className="pt-3 border-t" style={{ borderColor: 'var(--color-border-subtle)' }}>
         <SimIntentControls
           sim={recipe.sim}
@@ -835,6 +936,7 @@ function RecipeCard({ recipe, tokens, stations = [], skillName, availableContext
           ⚠️ Outside the 10–30s band.
         </p>
       )}
+      </>)}
 
     </section>
   );

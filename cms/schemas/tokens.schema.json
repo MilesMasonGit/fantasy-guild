@@ -43,6 +43,7 @@
         "size": { "type": "number", "enum": [1, 2], "description": "1, or 2 for a 2-by-2 footprint (src/config/matGeometry.js)." },
         "staysPut": { "type": "boolean", "description": "true: nothing the game does pushes it aside; the player can still drag it (src/systems/board/FixedTokens.js)." },
         "clearable": { "type": "boolean", "description": "true lets the player clear it (src/systems/board/Demolition.js)." },
+        "returnsToFoundation": { "type": "boolean", "description": "true: planted on Farmland, its last harvest turns it back into that empty Farmland (tokenConstants.js returnsToFoundation; src/systems/board/plantingState.js returnsHome); it needs Charges. Written only when true." },
         "landmark": { "type": "boolean", "description": "An endgame site (tokenRegistry.js isLandmark): counts toward the Token cap and is never pushed." },
         "autoSyncId": { "type": "boolean", "description": "CMS only: true makes the id follow the name." },
         "effects": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/effectRef" }, "description": "Its rules, as references into data/effects.json (tokenRegistry.js expandBearer)." },

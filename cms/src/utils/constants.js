@@ -91,6 +91,9 @@ export { groveTieOf } from '../../../src/config/registries/tokenConstants.js';
 // A Field grows its own crop: its block's terms, and each crop recipe's grow time, load and ripe sprite with the game's defaults.
 export { fieldOf, cropTermsOf, CROP_DEFAULTS, CROP_MIN_GROW_MS } from '../../../src/config/registries/tokenConstants.js';
 
+// A planting on Farmland (`plant: { growMs }`) and a Field that turns back into its Farmland: the game's own reading.
+export { plantTermsOf, isPlantingRecipe, returnsToFoundation, PLANT_MIN_GROW_MS } from '../../../src/config/registries/tokenConstants.js';
+
 // A camp's terms (`camp: { skill }`), read from the game. Every camp works the one standard reach, the game's too.
 // A camp of a combat style is a War Camp: its heroes fight every enemy in its reach.
 export { campOf, isWarCampBlock } from '../../../src/config/registries/tokenConstants.js';
@@ -143,7 +146,7 @@ export { isWorkedWithoutSkill, WORK_SKILL_WHY } from '../../../src/systems/core/
 export { neverWearsReason, NEVER_WEARS_WHY, ENEMY_USES } from '../../../src/systems/core/wearRule.js';
 
 // The content checks for the six lifecycle blocks: the game's own rules and wording, so the Economy Audit and the boot audit report the same problems.
-export { auditLifecycleBlocks } from '../../../src/systems/core/lifecycleAudit.js';
+export { auditLifecycleBlocks, plantingFaults, returnsHomeFault } from '../../../src/systems/core/lifecycleAudit.js';
 
 // Content naming a skill the game does not have (a renamed or dropped one), a retired Promotes rule or a weapon with two styles. The game's own rule and wording.
 export { findUnknownRefs } from '../../../src/systems/core/unknownRefRule.js';

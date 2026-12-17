@@ -26,6 +26,7 @@ import { pendingRowsIn, pendingMessage } from '../../../src/systems/core/special
 import { statementsOf } from '../../../src/systems/effects/statements.js';
 import { expandBearer } from '../../../src/systems/effects/effectLibrary.js';
 import { CUT_EFFECT_TYPES, cutTypesIn } from '../../../src/systems/effects/effectMigration.js';
+import { plantingFaults, returnsHomeFault } from '../../../src/systems/core/lifecycleAudit.js';
 
 export const PACK_FORMAT = 'fantasy-guild-change-pack';
 export const PACK_VERSION = 1;
@@ -222,6 +223,21 @@ function retiredCropFieldErrors(value, label) {
 }
 
 /**
+ * A planting a pack writes that cannot grow, as sentences, by the game's own rules
+ * (`lifecycleAudit.plantingFaults`): a growing time, one Token it becomes, its seeds. A growing time
+ * on a recipe that builds on no Foundation is refused too: nothing would read it.
+ */
+function plantingErrors(value, label) {
+    return plantingFaults(value).map((fault) => `${label} ${fault.text}`);
+}
+
+/** A Token a pack marks to turn back into Farmland that never could (`lifecycleAudit.returnsHomeFault`), as sentences. */
+function returnsHomeErrors(value, label) {
+    const fault = returnsHomeFault(value);
+    return fault ? [`${label} ${fault.text}`] : [];
+}
+
+/**
  * The pack's own drinks and scrolls that break the one-of-each rule (`scrollRule.js`), by item id:
  * a scroll giving what a drink gives, a scroll giving XP. Read from the items and effects the pack
  * itself carries; the agent gate holds them against the whole workspace (the ledger's game rules).
@@ -369,8 +385,8 @@ export function validatePack(pack, { fileName } = {}) {
                 } else {
                     errors.push(...planErrors(value.plan, label, kind));
                 }
-                if (kind === 'token') errors.push(...retiredTokenFieldErrors(value, label));
-                if (kind === 'recipe') errors.push(...retiredCropFieldErrors(value, label));
+                if (kind === 'token') errors.push(...retiredTokenFieldErrors(value, label), ...returnsHomeErrors(value, label));
+                if (kind === 'recipe') errors.push(...retiredCropFieldErrors(value, label), ...plantingErrors(value, label));
                 if (kind === 'item') errors.push(...(drinkScroll.get(id) || []).map((message) => `${label} ${message}`));
                 if (kind === 'item') errors.push(...(chests.get(id) || []).map((message) => `${label} ${message}`));
                 if (pending.has(`${kind}:${id}`)) errors.push(`${label} ${pending.get(`${kind}:${id}`)}.`);

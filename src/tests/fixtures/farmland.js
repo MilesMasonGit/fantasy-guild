@@ -9,7 +9,8 @@ import { EFFECT_TYPES } from '../../systems/effects/constants.js';
  * The shape `cms/incoming/README.md` ("Farmland") describes, in fixture ids: a Farmland of kind
  * `farmland` (Construction), a Construction build on it, Farming's Field, Bush and Orchard plantings
  * and a Forestry planting, each grown Token an ordinary one. Takes the farming, forestry and
- * construction pools over for the test file that imports it.
+ * construction pools over for the test file that imports it; {@link farmlandContent} hands the same
+ * records to a CMS or ledger test as plain data.
  *
  * ⚠️ The numbers are what the tests mean: a Field of 3 harvests that refills wild after 30 s, a Herb
  * Patch of 2 with no refill, a Bush of 2 that refills after 20 s, an Orchard that spawns an apple tree
@@ -48,17 +49,17 @@ const item = (id, name) => ({
     id, name, type: 'material', sprite: 'i_wheat', description: '', tags: [],
     stackable: true, restoreAmount: 0, restoreType: '', regen: 0, equipSlot: '', value: 1
 });
-registerItems(Object.fromEntries([
+const ITEMS = Object.fromEntries([
     [WHEAT_SEED, 'FL Wheat Seed'], [BERRY_SEED, 'FL Berry Seed'], [APPLE_SEED, 'FL Apple Seed'], [ACORN, 'FL Acorn'],
     [WHEAT, 'FL Wheat'], [BERRY, 'FL Berry'], [APPLE, 'FL Apple'], [PLANK, 'FL Plank']
-].map(([id, name]) => [id, item(id, name)])));
+].map(([id, name]) => [id, item(id, name)]));
 
 const plant = (id, skill, level, seeds, tokenId) => ({
     id, name: id, skill, levelRequirement: level, foundationKinds: ['farmland'], plant: { growMs: GROW_MS[id] },
     inputs: seeds, outputs: [{ tokenId, chance: 100, minQty: 1, maxQty: 1 }], durationMs: 0, xp: 0, requiresContext: []
 });
 
-registerRecipePools({
+const POOLS = {
     farming: [
         plant(PLANT_FIELD, 'farming', 2, [{ itemId: WHEAT_SEED, quantity: 2 }], FIELD),
         plant(PLANT_BUSH, 'farming', 1, [{ itemId: BERRY_SEED, quantity: 1 }], BUSH),
@@ -67,10 +68,10 @@ registerRecipePools({
     ],
     forestry: [plant(PLANT_GROVE, 'forestry', 1, [{ itemId: ACORN, quantity: 1 }], GROVE)],
     construction: [{
-        id: BUILD_SHED, name: 'FL Shed', levelRequirement: 1, foundationKinds: ['farmland'], durationMs: 5000, xp: 1,
+        id: BUILD_SHED, name: 'FL Shed', skill: 'construction', levelRequirement: 1, foundationKinds: ['farmland'], durationMs: 5000, xp: 1,
         inputs: [{ itemId: PLANK, quantity: 1 }], outputs: [{ tokenId: SHED, chance: 100, minQty: 1, maxQty: 1 }], requiresContext: []
     }]
-});
+};
 
 const work = (skill, output) => ({
     skill, skillRequired: 1, cycleTimeMs: 1000, xp: 1, inputs: [],
@@ -85,7 +86,7 @@ const support = (id, type, bucket, value, to, category) => ({
     }]
 });
 
-registerTokenTypes({
+const TOKENS = {
     [FARMLAND]: {
         id: FARMLAND, name: 'FL Farmland', tokenType: 'station', rarity: 'common', theme: 'fixture', tier: 1, size: 1,
         uses: null, sprite: 't_farmland', requiresHero: true, config: null,
@@ -139,4 +140,21 @@ registerTokenTypes({
     fl_well: support('fl_well', EFFECT_TYPES.GROW_TIME, 'percentage', -0.5, FARMLAND),
     fl_greenhouse: support('fl_greenhouse', EFFECT_TYPES.GROW_TIME, 'percentage', -0.25, FARMLAND, 'farming'),
     fl_composter: support('fl_composter', EFFECT_TYPES.CROP_LOAD, 'flat', 2, FIELD)
-});
+};
+
+/** The fixture's records as plain data, a fresh copy each call: `{ items, tokens, recipePools, recipes }`. */
+export function farmlandContent() {
+    const recipePools = structuredClone(POOLS);
+    return {
+        items: structuredClone(ITEMS),
+        tokens: structuredClone(TOKENS),
+        recipePools,
+        recipes: Object.values(recipePools).flat()
+    };
+}
+
+registerItems(structuredClone(ITEMS));
+registerRecipePools(Object.fromEntries(Object.entries(structuredClone(POOLS)).map(([skill, pool]) => [
+    skill, skill === 'construction' ? pool.map(({ skill: _skill, ...r }) => r) : pool
+])));
+registerTokenTypes(structuredClone(TOKENS));
