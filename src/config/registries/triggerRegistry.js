@@ -150,7 +150,7 @@ export const TRIGGER_EVENTS = [
         carriedLabel: "When this hero's fight starts",
         scopes: [TRIGGER_SCOPES.NEARBY],
         hint: 'Fires each time a hero engages a nearby enemy — including every fresh enemy after a kill, not just the first.',
-        carriedHint: 'Fires as the hero carrying this starts a fight, and again for each fresh enemy after a kill. How an elixir works.'
+        carriedHint: 'Fires as the hero carrying this starts a fight, and again for each fresh enemy after a kill. How an elixir, or a drink for fights, works.'
     },
     {
         /**

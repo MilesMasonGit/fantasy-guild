@@ -4,7 +4,7 @@ import { stackTitle, statementsFromEntry, statementsFromStack, strengthenStateme
 import { renderStatement } from '../../../systems/effects/statementText.js';
 import { KEYWORD } from '../../../systems/effects/statements.js';
 import { doseLengthText, doseStrength, FIGHT_START } from '../../../systems/hero/ConsumptionSystem.js';
-import { doseKindsOf, isWorkMoment, DOSE, DOSE_LENGTH } from '../../../systems/core/consumableRule.js';
+import { doseKindsOf, isWorkMoment, isFightDose, DOSE, DOSE_LENGTH } from '../../../systems/core/consumableRule.js';
 import { t } from '../../../i18n/index.js';
 import { EFFECTS } from '../../../config/registries/effectRegistry.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
@@ -101,10 +101,10 @@ function doseKindsOfItems(itemIds) {
     return kinds;
 }
 
-/** The kind of dose a rule fires from: a fight-start rule an elixir's, a work rule a drink's or potion's. */
+/** The kind of dose a rule fires from: a fight-start rule an elixir's or a fight drink's, a work rule a drink's or potion's. */
 function doseOfRule(statement, kinds) {
     const event = statement?.when?.event;
-    if (event === FIGHT_START) return kinds.has(DOSE.ELIXIR) ? DOSE.ELIXIR : null;
+    if (event === FIGHT_START) return kinds.has(DOSE.ELIXIR) ? DOSE.ELIXIR : kinds.has(DOSE.FIGHT_DRINK) ? DOSE.FIGHT_DRINK : null;
     if (!isWorkMoment(event)) return null;
     if (kinds.has(DOSE.DRINK)) return DOSE.DRINK;
     return kinds.has(DOSE.POTION) ? DOSE.POTION : null;
@@ -119,11 +119,11 @@ function doseLines(itemIds, statements, names) {
     const kinds = doseKindsOfItems(itemIds);
     if (!kinds.size) return [];
     const lines = [];
-    for (const kind of [DOSE.DRINK, DOSE.POTION, DOSE.ELIXIR]) {
+    for (const kind of [DOSE.DRINK, DOSE.FIGHT_DRINK, DOSE.POTION, DOSE.ELIXIR]) {
         if (!kinds.has(kind)) continue;
         const count = doseLengthText(kind);
         if (count === DOSE_LENGTH[kind]) continue;
-        lines.push(t(kind === DOSE.ELIXIR ? 'heroPanel.combat.doseFights' : 'heroPanel.combat.doseCycles', { count }));
+        lines.push(t(isFightDose(kind) ? 'heroPanel.combat.doseFights' : 'heroPanel.combat.doseCycles', { count }));
     }
     for (const statement of statements) {
         const applied = statement.keyword === KEYWORD.APPLIES ? EFFECTS[statement.payload?.effectId] : null;

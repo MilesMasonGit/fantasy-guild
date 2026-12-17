@@ -35,13 +35,18 @@ const xpBonusStatement = (category) => ({
 
 registerEffects({
     fixture_effect_melee_xp: { id: 'fixture_effect_melee_xp', name: 'Melee Study', statements: [xpBonusStatement('melee')] },
-    fixture_effect_ranged_xp: { id: 'fixture_effect_ranged_xp', name: 'Ranged Study', statements: [xpBonusStatement('ranged')] }
+    fixture_effect_ranged_xp: { id: 'fixture_effect_ranged_xp', name: 'Ranged Study', statements: [xpBonusStatement('ranged')] },
+    // An all-skills bonus of +10 %, as the retired Merry was: no skill named.
+    fixture_effect_merry: {
+        id: 'fixture_effect_merry', name: 'Merry',
+        statements: [{ keyword: 'provides', payload: { type: 'XP_BONUS', bucket: 'percentage', value: 0.1 }, to: { mode: 'all', value: '' } }]
+    }
 });
 
 registerItems({
     xpb_melee_charm: { id: 'xpb_melee_charm', name: 'Melee Charm', type: 'armor', equipSlot: 'trinket', effects: [{ effectId: 'fixture_effect_melee_xp' }] },
     xpb_ranged_charm: { id: 'xpb_ranged_charm', name: 'Ranged Charm', type: 'armor', equipSlot: 'trinket', effects: [{ effectId: 'fixture_effect_ranged_xp' }] },
-    xpb_merry_charm: { id: 'xpb_merry_charm', name: 'Merry Charm', type: 'armor', equipSlot: 'trinket', effects: [{ effectId: 'effect_merry' }] }
+    xpb_merry_charm: { id: 'xpb_merry_charm', name: 'Merry Charm', type: 'armor', equipSlot: 'trinket', effects: [{ effectId: 'fixture_effect_merry' }] }
 });
 
 const C = (i) => ({ x: 400 + (i % 6) * 160, y: 200 + Math.floor(i / 6) * 160 });
@@ -134,9 +139,9 @@ describe('a kill gets its style\'s XP bonuses', () => {
         expect(killXp(makeHero('h1'))).toBe(10);
     });
 
-    it('the shipped all-skills bonus, Merry, applies to kills as it does to work', () => {
+    it('an all-skills bonus, Merry, applies to kills as it does to work', () => {
         // Merry names no skill: it is the all-skills case.
-        const merry = EFFECTS.effect_merry;
+        const merry = EFFECTS.fixture_effect_merry;
         expect(merry).toBeTruthy();
         const xpRules = merry.statements.filter(s => s.payload?.type === 'XP_BONUS');
         expect(xpRules.length).toBeGreaterThan(0);
