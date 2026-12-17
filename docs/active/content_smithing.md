@@ -4,6 +4,18 @@ Status: approved 2026-11-04, amended 2026-11-21 (Planned entries staged 2026-11-
 
 *Part of session 3 of [concept_content_roadmap.md](concept_content_roadmap.md). Names and rough levels are decided here; quantities, times, damage and prices are the ledger's. Checked by a script: each pick before the metal it mines, each main metal's base set at the same offset, the cut items gone.*
 
+## Up for review, 2026-12-16 (the content review, after Cooking)
+
+All 81 entries are on the [Guild Art Board](https://claude.ai/artifact/FVnAmmtaiwuoNZCuHpt2za); the proposals are in `content_drafts.json`. Nothing here is ruled yet.
+
+- **No names change and nothing is added or cut.** The base set stands.
+- **Looks**: 12 new drawings (dagger, shield, arrowheads, nails, harpoon, kunai, cleaver, mace, gears, ring band, Master Hammer, Masterwork Blade) and 36 recolours. Silver blades get a gold hilt, so they don't read as iron. The iron helmet, gloves and boots take the steel pictures already drawn.
+- **Effects proposed**: silver blades hurt undead more (needs an Undead kind, Wraith and Lich, and a rule: a director ticket once agreed); the Master Hammer sometimes makes a second item; the Masterwork Blade has more accuracy and critical hits.
+- **Levels**: Iron Gears 45 to 39, Silver Ring Band 39 to 45, since level 40 buildings need Gears.
+- **Copper and Iron Bows and Wands** stay until Fletching and Enchanting replace them, as ruled; nothing to draw.
+- **Open**: after Iron, a Melee hero has only the Sword until level 99, and Kunai stop at 25. Whether the later metals each get a special weapon of their own is the owner's.
+- **Elsewhere**: the Foundry, Master Smithy, Grand Forge and Smiths' Row are reviewed with Construction.
+
 ## The owner's rulings (2026-11-04)
 
 - **"I generally want each new tier to start every 20 levels. Copper is 1-19, Iron is 20-39, etc. We'll fit silver and gold in where it fits."**
