@@ -57,7 +57,7 @@ For other reviews: the Adept staffs (Enchanting 24 to 28) need Birch Wood, which
 - **Stumps**: the owner's 64 px stumps replace the 32 px ones (T-1048); Cedar has no 64 px stump yet.
 - **Cedar Forest** needs a 64 px picture; today's is one tree at 128 px. The Cedar Tree already shows its 64 px file.
 
-**Settled after that, 2026-12-16** (pack `2026-12-16-mining-forestry-review`, in the CMS inbox for the owner):
+**Settled after that, 2026-12-16** (pack `2026-12-16-mining-forestry-review`, accepted and Synced the same day, `45cc8b9e9`):
 
 - **Looks right**: the Oak, Fir, Birch, Maple, Mahogany and Ebony Forests, the Cedar Tree, the new stumps. **Needs art**: Cedar Forest, Driftwood Logjam, Old Boot.
 - **Driftwood** has its picture already (`i_wood_drift`).
