@@ -18,9 +18,9 @@ Status: approved 2026-11-04, amended 2026-11-21 (Planned entries staged 2026-11-
 - **"We'll also need a wider variety of potions in the game."** And more herbs. This amends the 2026-11-04 "I don't want too many types of herbs. About eight".
 - **A wild field or orchard uses the same Token as the grown one**, so Wild Lavender becomes a Lavender Garden once Farmland is rebuilt ([brief 1260](briefs/1260_farmland_lifecycle.md)).
 
-**Up for review**: 18 new potions and 6 herbs (Chamomile 8, Foxglove 25, Wolfsbane 46, Frostfern 55, Ghost Orchid 70, Dragon's Tongue 85). The shape behind them: **drinks give XP and yield, potions give everything stranger**. Each new potion uses an effect the engine already has; whether a potion can carry each one (Treasure Find, Golden Touch, Refine, Transmute, Quiet and Walk Speed most of all) is checked before its pack. None is a stronger copy of another.
+**Agreed by the owner** (look and name; **"we'll review the specific effects and recipes in a later pass"**): 18 new potions and 6 herbs (Chamomile 8, Foxglove 25, Wolfsbane 46, Frostfern 55, Ghost Orchid 70, Dragon's Tongue 85). The shape behind them: **drinks give XP and yield, potions give everything stranger**. Each new potion uses an effect the engine already has; whether a potion can carry each one (Treasure Find, Golden Touch, Refine, Transmute, Quiet and Walk Speed most of all) is checked before its pack. None is a stronger copy of another.
 
-**One Alchemy pack follows** once these are settled, with the Coconut Grove's picture (its CMS picture field is empty). No potion helps Summoning, Faith or Enchanting yet: those reviews decide.
+**Pack** `2026-12-17-alchemy-review` (53 entries) waits in the CMS: every bottle, the renames, the two recipe fixes, the new potions and herbs as Planned entries, and the Coconut Grove's picture. Brambles (Thorns 3) and Vigor (heals 3 a kill) are placeholder amounts. The gardens and seeds go in the Farmland pack, after brief 1260. **For the balancer**: Alchemy 90 takes 22 days, three times the curve, once the Elixir of Legends asks for a Blue Scale. No potion helps Summoning, Faith or Enchanting yet: those reviews decide.
 
 ## The owner's rulings (2026-11-04)
 

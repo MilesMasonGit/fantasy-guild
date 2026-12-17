@@ -26,7 +26,7 @@ Status: briefed (approved 2026-12-16; [brief 1260](briefs/1260_farmland_lifecycl
 ## What goes where (content agent)
 
 - **Fields**: Potato, Flax, Wheat, Carrot, Onion, Celery, Leek, Turnip, Cabbage, Garlic, Tomato, Corn, Emberroot, Voidcap.
-- **Herb gardens** (as Fields): Lavender, Mint, Sage, Rose, Nightshade, Mandrake, Moonpetal, Starflower.
+- **Herb gardens** (as Fields): Lavender, Mint, Sage, Rose, Nightshade, Mandrake, Moonpetal, Starflower, and since the Alchemy review Chamomile, Foxglove, Wolfsbane, Frostfern, Ghost Orchid and Dragon's Tongue.
 - **Patches, Groves and Bushes**: Redberry, Blackberry, Grapevine, Blueberry, Strawberry, Raspberry, Watermelon; the **Banana, Coconut and Pineapple Groves** (owner, 2026-12-16: they are worked like bushes, with no Orchard); and Forestry's Bamboo Grove.
 - **Orchards**: Apple, Cherry, Lemon, Peach, Lime, Orange.
 - ⚠️ **This list will shrink**: the owner expects to cut some fruit and vegetables and add herbs (2026-12-16). Nothing in the build may depend on how many there are.
