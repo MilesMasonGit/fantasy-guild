@@ -25,7 +25,11 @@ boosts.*
   the combat styles), each in tiers as Enchanting levels up (Minor,
   Greater…). No scroll boosts every skill (the owner's rule that all-skill
   boosts are too strong).
-- **XP becomes scroll-only.** The 25 drinks that give XP today get **plain
+- ⚠️ **Amended (owner, 2026-12-16)**: "Give the XP bonus to the drinks, we'll give
+  a different rule to the scrolls. I think I want scrolls to have a more
+  dramatic effect." The next point and XP in the scroll table no longer hold;
+  the scrolls' own effect is still to be designed (T-1056, T-888).
+- *(Replaced)* **XP becomes scroll-only.** The 25 drinks that give XP today get **plain
   body boosts** instead (per-skill Speed, Yield, Double Loot, Preservation),
   and a few rarer ones carry a drink special (below).
 

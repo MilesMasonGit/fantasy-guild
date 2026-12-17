@@ -17,7 +17,13 @@ The owner reviewed all of Cooking and cut most of it: **"they're not very intere
 - **"One drink per skill, gives a basic XP boost (maybe 5%). Good for when the player doesn't have any specific goal for the drinks slot."** The exact figure is the balancer's. Beer's old 10 % for every skill goes, or it would beat them all.
 - **Strawberry and Emberroot stay; Leek and Corn are cut.**
 
-**The third look, up for review on the Art Board** (56 foods and drinks; the owner reviewed the second and gave these rulings on 2026-12-16; no CMS pack until the list is settled):
+**Approved 2026-12-16** (the owner's third look, 56 foods and drinks). Two packs:
+
+- **`2026-12-17-cooking-review`**, staged and waiting for the owner: every cut, new name, simpler recipe and picture, the crab, Honey at 10 % from the Beehive (a first guess for the balancer), and the new dishes as Planned. Carrot Cake, Chamomile Tea and Root Beer are Planned until Egg, Chamomile and Sarsaparilla Root are in the game. Master's Draught takes Mead, not Root Beer, so it can still be made.
+- **The drink pack**, after T-1056: the CMS refuses a drink that gives XP, by the scroll ruling of 2026-12-02, which the owner has now turned round. In it: 5 % for every skill drink (the `effect_*_draught` effects, new ones for Mining and Fletching), each live drink pointed at its skill as listed below, Milk as a drink, Cherry Juice's name, Mead's yellow bottle, and the old bonuses Merry, Orchard Hands and Zest deleted.
+- **For the balancer**: Lavender Tea moved from 59 to 18 with stand-in XP and time; Watermelon Cooler pays far over its neighbours with one fruit; plane 3 comes 18 % sooner with the long stew chains gone.
+
+**The rulings behind the list**:
 
 - **"We should have the basic skill drinks be fairly simple to make, Teas from Herbs and Juices from Fruits. Honey is a rarer ingredient"**, "a special rare ingredient". Only Mead and Honey Chicken use Honey now, and the Guildmaster's Feast through the chicken.
 - **Cut**: Grape Juice ("Should just have Wine"), Eggnog ("too complicated and expensive, and doesn't fit the game's theming"), Cider, Hot Chocolate with the Cocoa ("Coffee Beans can stay for now"), Cheese Fondue, Chocolate Cake, Hog Roast, Wedding Cake, Lobster Bisque.
