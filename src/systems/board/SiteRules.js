@@ -95,11 +95,12 @@ export function builtTypeOf(recipe) {
 }
 
 /**
- * The Token a Foundation on the mat is set to build, or null: a Foundation with a build chosen
- * stands under that Token's site rules when it is moved.
+ * The Token a Foundation on the mat is set to build, or is growing into, or null: a Foundation with
+ * a build chosen, or Farmland with something growing in it, stands under that Token's site rules when
+ * it is moved.
  */
 export function siteTypeOf(instance) {
-    const id = instance?.selectedRecipeId;
+    const id = instance?.growing?.recipeId || instance?.selectedRecipeId;
     if (!id) return null;
     const def = getTokenType(instance.typeId);
     if (!def?.foundation) return null;

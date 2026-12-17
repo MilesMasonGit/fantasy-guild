@@ -66,7 +66,7 @@ output, about 745 modules and 4,520 edges).
 | `src/state/` | 2 / 482 | The save's shape and validation (`StateSchema.js`), the live store and serialisation (`GameState.js`). | `GameState.js` | config, utils; nothing in systems (§7) |
 | `src/utils/` | 7 / 739 | Logger, RNG, formatters, XP curve, sprite path resolution (`AssetManager.js`). | — | config (3 edges), i18n (1) |
 | `src/systems/core/` | 45 / 8,971 | Loop, clocks, bus, saves, catch-up, settings, audio, content audits (`ContentAudit.js`, `lifecycleAudit.js`, `*Rule.js`). | `EngineBootstrap.js`, `GameLoop.js`, `SaveManager.js`, `CatchUp.js` | config, effects, board, utils |
-| `src/systems/board/` | 90 / 21,634 | The playmat: Token storage (`BoardState.js`), placement rules and geometry (`Placement.js`, `MatPlacement.js`), hero orders (`Flags.js`), walking (`HeroMotion.js`, `EnemyMotion.js`), Summoned workers (`Summons.js`), work cycles (`BoardRunner.js`), modifier caches (`TileModifiers.js`), combat on the mat (`BoardCombat.js`), timed changes and spawners (`TimedChanges.js`, `SpawnerSystem.js`), loot sprites (`SpriteLayer.js`). | `BoardRunner.js` | config (198), effects, core, hero, state |
+| `src/systems/board/` | 90 / 21,634 | The playmat: Token storage (`BoardState.js`), placement rules and geometry (`Placement.js`, `MatPlacement.js`), hero orders (`Flags.js`), walking (`HeroMotion.js`, `EnemyMotion.js`), Summoned workers (`Summons.js`), work cycles (`BoardRunner.js`), modifier caches (`TileModifiers.js`), combat on the mat (`BoardCombat.js`), timed changes and spawners (`TimedChanges.js`, `SpawnerSystem.js`), planting on Farmland (`Planting.js`, its reads in `plantingState.js`), loot sprites (`SpriteLayer.js`). | `BoardRunner.js` | config (198), effects, core, hero, state |
 | `src/systems/effects/` | 11 / 4,341 | The statement grammar (`statements.js`), its text (`statementText.js`), modifier math (`ModifierAggregator.js`), live statuses (`LiveEffects.js`), content id migrations. | `statements.js`, `LiveEffects.js` | config |
 | `src/systems/hero/` | 21 / 2,429 | Hero records (`heroRecord.js`, the one raw roster lookup), generation, regen, skills, consumption, rehydration. | `HeroManager.js` | config, effects, core, board |
 | `src/systems/combat/` | 10 / 1,892 | Attack resolution and the combat maths (`CombatFormulas.js`), loot rolls, wounded clock, defeat penalties. | `CombatProcessor.js`, `WoundedSystem.js` | config, board, hero, core |
@@ -154,7 +154,11 @@ enemies join their nearest camp, a gone camp's enemies the next camp of their ki
 save's trees their Forest (`EnemyMotion.attachUntethered`, `EnemyMotion.rehomeOrphans`,
 `Groves.attachUntethered`; `EnemyMotion.tick` runs the first two again)
 → `TimedChanges.tick` (growth, Fields, refills and regrowth, **spawners** — a spawner's turn is a timed
-change, the `spawner` row of `TimedChanges.HANDLERS`; an event Token's way out, a buff's time up or a
+change, the `spawner` row of `TimedChanges.HANDLERS`; Farmland growing what was picked for it, the
+`planting` row, which turns it into that Token, and a Field going back to its Farmland after its last
+harvest, the `return` row (`Planting.js`: the pick takes the seeds at once, no hero works it, and a
+demolition of either leaves the Farmland, `BoardRunner`'s demolition step asking `Planting.finishClearing`
+before `Demolition.finish`); an event Token's way out, a buff's time up or a
 rich node leaving after its hour, worked or not, is one more row, `event_time_up`, and a
 fishing spot leaving when its stay is up, worked or not, one more, `spot_time_up`: the only rows that take a Token off the mat;
 a Token that came during the tick starts its cycle owing the part of the tick before it came,

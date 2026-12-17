@@ -210,10 +210,19 @@ export function regrown(from, into) {
  * totalMs, restingSprite, paused, owners }`, its type's way back and, while it rests, how long a
  * refill has left of how long (`inMs` and `totalMs`, null otherwise), the picture it is drawn as
  * ({@link restingSpriteOf}) and whether its rest stands still for want of its owner
- * ({@link ownersOfRefill}). Null for a Token whose type never respawns.
+ * ({@link ownersOfRefill}). A Field standing on its Farmland says it goes back to it instead
+ * (`mode` {@link RETURN}, `into` the Farmland's type), whatever its type's own way back. Null for a
+ * Token whose type never respawns.
  */
 export function respawnState(instance) {
     const def = getTokenType(instance?.typeId);
+    if (returnsHome(instance, def)) {
+        const resting = isResting(instance, def);
+        return {
+            mode: RETURN, into: foundationUnder(instance), afterMs: 0, resting, inMs: resting ? 0 : null, totalMs: resting ? 0 : null,
+            restingSprite: null, paused: false, owners: NO_OWNERS
+        };
+    }
     const respawn = respawnOf(def);
     if (!respawn) return null;
     const next = nextRespawn(instance);

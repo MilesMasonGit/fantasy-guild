@@ -21,6 +21,7 @@ import * as WorkCheck from '../systems/board/WorkCheck.js';
 import * as Demolition from '../systems/board/Demolition.js';
 import * as Shop from '../systems/board/Shop.js';
 import * as Planting from '../systems/board/Planting.js';
+import * as SiteRules from '../systems/board/SiteRules.js';
 import * as PlantingState from '../systems/board/plantingState.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS, ALERT } from '../systems/board/boardEvents.js';
@@ -33,6 +34,7 @@ import { recipesForFoundation, getRecipe } from '../config/registries/recipePool
 import { plantTermsOf, isPlantingRecipe, PLANT_MIN_GROW_MS } from '../config/registries/tokenConstants.js';
 import { registerEffects } from '../config/registries/effectRegistry.js';
 import { registerSkillPerks } from '../config/registries/perkRegistry.js';
+import { auditLifecycleBlocks } from '../systems/core/lifecycleAudit.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
@@ -146,6 +148,25 @@ describe('the shape: a planting recipe', () => {
     });
 });
 
+describe('the content check on planting recipes', () => {
+    const findings = (recipe) => auditLifecycleBlocks({
+        tokens: { [FARMLAND]: getTokenType(FARMLAND), [FIELD]: getTokenType(FIELD) },
+        items: {}, recipes: [recipe], skills: ['farming', 'construction']
+    }).filter(f => f.entityType === 'Recipe').map(f => `${f.severity}: ${f.field}`);
+
+    it('a Farming planting on a Construction Foundation is fine; the same as a build is a skill mismatch', () => {
+        const planting = getRecipe(PLANT_FIELD);
+        expect(findings(planting)).toEqual([]);
+        const { plant: _plant, ...build } = planting;
+        expect(findings(build)).toEqual(['error: skill']);
+    });
+
+    it('a growth of 0 or none is an error', () => {
+        expect(findings({ ...getRecipe(PLANT_FIELD), plant: { growMs: 0 } })).toEqual(['error: plant.growMs']);
+        expect(findings({ ...getRecipe(PLANT_FIELD), plant: {} })).toEqual(['error: plant.growMs']);
+    });
+});
+
 describe('1. planting: the pick takes the seeds', () => {
     it('refuses, saying why: not offered, the guild\'s level, the seeds missing (Bank and loot counted)', () => {
         const land = farmland();
@@ -244,6 +265,12 @@ describe('2. growing', () => {
         expect(Planting.nextGrowing(grove).totalMs).toBe(50_000 * 0.5);
     });
 
+    it('moved, it stands under the site rules of what it grows into', () => {
+        const land = planted(PLANT_ORCHARD);
+        expect(SiteRules.siteTypeOf(land)).toBe(ORCHARD);
+        expect(SiteRules.siteTypeOf(farmland({ x: 300, y: 300 }))).toBeNull();
+    });
+
     it('waits while the Farmland is in the player\'s hand, its clock held full', () => {
         const land = planted(PLANT_BUSH);
         Hand.setInHand(land.id, true);
@@ -340,6 +367,15 @@ describe('4. a Field\'s end', () => {
         // Ready to plant again.
         InventoryManager.addItem(BERRY_SEED, 1);
         expect(Planting.pickRefusal(land, PLANT_BUSH)).toBeNull();
+    });
+
+    it('its card is told it goes back to its Farmland, not that it recharges', () => {
+        const field = grownField();
+        expect(Respawn.respawnState(field)).toMatchObject({ mode: Respawn.RETURN, into: FARMLAND, resting: false });
+        field.usesRemaining = 0;
+        expect(Respawn.respawnState(field)).toMatchObject({ mode: Respawn.RETURN, into: FARMLAND, resting: true, inMs: 0 });
+        // Wild, the same Token recharges where it stands.
+        expect(Respawn.respawnState(placeAt(FIELD, 300, 300))).toMatchObject({ mode: 'refill', afterMs: 30_000 });
     });
 
     it('at 0 it reads as resting, going back on the next tick', () => {
