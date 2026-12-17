@@ -4,6 +4,14 @@ Status: approved 2026-11-04, amended 2026-11-21 (Planned entries staged 2026-11-
 
 *Part of session 5 of [concept_content_roadmap.md](concept_content_roadmap.md). Planning agent's list from the owner's answers, 2026-11-04. Names and rough levels are decided here; how strong, how long and how many are the ledger's.*
 
+**Up for review, 2026-12-16** (content review, 29 entries on the Art Board; none of this is approved yet):
+
+- **Pictures**: eleven potions without one take a bottle already drawn; Sage, Nightshade, Wild Lavender and the Alchemy buildings get a described look.
+- **Three poisons, three effects** (the 2026-11-21 ruling, now with names): Creeping (Venom), Numbing (crits), Corrosive (Sunder).
+- **No second strengths** (the 2026-11-17 ruling): Greater Ironskin becomes the Elixir of Brambles, Greater Valor the Elixir of Vigor (heals on a kill), the Grand Scholar's Tonic the Thrifty Draught.
+- **Recipes**: the Master's Draught (90) needed the Elder Draught (Cooking 97), now Spiced Wine; the Elixir of Legends gains a Blue Scale.
+- **For the second pass**: more herbs, as the owner asked; nothing new to brew between 45 and 60, or after 90; no ward against Poison, Light or Dark.
+
 ## The owner's rulings (2026-11-04)
 
 - **"We'll have to plan out potion types and effects first."**
