@@ -548,6 +548,29 @@ describe('5. clearing', () => {
         expect(Planting.finishClearing(shed, { heroId: 'builder' })).toBe(false);
     });
 
+    it('the Starter Camp\'s Farmland: what grows on it may be cleared, and the Farmland stays the camp\'s', () => {
+        const land = farmland();
+        land.fixture = BoardState.FIXTURE.CAMP;
+        expect(Demolition.refusalOf(land)).toBe(Demolition.REFUSAL.CAMP);
+        InventoryManager.addItem(BERRY_SEED, 2);
+        expect(Planting.plant(land, PLANT_BUSH).success).toBe(true);
+        expect(Demolition.refusalOf(land)).toBeNull();
+        clocksFor(20_000, 1000);
+        const bush = tokenAt();
+        expect(bush.fixture).toBe(BoardState.FIXTURE.CAMP);
+        expect(Demolition.mark(bush).success).toBe(true);
+        Orders.orderAt('builder', AT);
+        playFor(20_000);
+        const back = tokenAt();
+        expect(back.typeId).toBe(FARMLAND);
+        expect(back.fixture).toBe(BoardState.FIXTURE.CAMP);
+        expect(Demolition.refusalOf(back)).toBe(Demolition.REFUSAL.CAMP);
+        // A camp Token that did not grow on Farmland is still the camp's for good.
+        const wild = placeAt(BUSH, 300, 300);
+        wild.fixture = BoardState.FIXTURE.CAMP;
+        expect(Demolition.refusalOf(wild)).toBe(Demolition.REFUSAL.CAMP);
+    });
+
     it('a Construction build on a Farmland that plants leaves the Farmland too', () => {
         const shed = placeAt(SHED, AT.x, AT.y);
         shed.builtOn = FARMLAND;

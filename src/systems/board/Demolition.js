@@ -18,7 +18,8 @@ import * as BuildPrices from './BuildPrices.js';
  * tool is on (`Landmarks.setLayoutEditing`). `Placement.removePlacedToken` asks it.
  *
  * {@link canMark}: may the player mark it for demolition? Narrower: nor a fixture (a map's nodes
- * and the Starter Camp's Tokens: the layout is permanent) or enemies, and never a landmark
+ * and the Starter Camp's Tokens: the layout is permanent; but a crop growing in Farmland, or what grew
+ * there, whose clearing leaves the Farmland, `Planting.finishClearing`) or enemies, and never a landmark
  * or a camp Token, dev tool or not. A marked Token
  * (`instance.demolish: true`, saved) is taken away by a hero holding Construction: no refund, no
  * loot, never a depletion, unless that hero holds Salvage, which gives back a share of what the
@@ -120,8 +121,11 @@ export function refusalOf(instance) {
     if (!instance?.typeId) return REFUSAL.NO_TOKEN;
     if (isPermanent(instance)) return REFUSAL.GUILD_HALL;
     if (Landmarks.isLandmark(instance)) return REFUSAL.LANDMARK;
-    if (BoardState.isCampFixture(instance)) return REFUSAL.CAMP;
-    if (BoardState.isFixture(instance) && !isClearable(instance)) return REFUSAL.MAP_NODE;
+    // Clearing a crop growing in Farmland, or what grew there, leaves the Farmland as it was laid
+    // (`Planting.finishClearing`), so the Starter Camp's own Farmland can be cleared for a new pick.
+    const leavesFarmland = instance.growing != null || (instance.planted != null && !!instance.builtOn);
+    if (BoardState.isCampFixture(instance) && !leavesFarmland) return REFUSAL.CAMP;
+    if (BoardState.isFixture(instance) && !isClearable(instance) && !leavesFarmland) return REFUSAL.MAP_NODE;
     if (isEnemyDef(getTokenType(instance.typeId))) return REFUSAL.ENEMY;
     return null;
 }
