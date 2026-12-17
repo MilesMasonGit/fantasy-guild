@@ -20,7 +20,7 @@ Status: briefed (approved 2026-12-16; [brief 1260](briefs/1260_farmland_lifecycl
 
 4. **An emptied Field waits for the player.** It is plain Farmland again and grows nothing until a recipe is picked.
 5. **Forests follow the same rule as Orchards**: the long growing time instead of today's 30-second build.
-6. **Clearing** an Orchard or a Forest gives the Farmland back, ready to plant.
+6. **Clearing** an Orchard or a Forest gives the Farmland back, ready to plant. Its trees stay on the mat (owner, 2026-12-17).
 7. **Herb gardens are named by their herb** ("Lavender Garden") and work like Fields. The general Herb Garden goes.
 
 ## What goes where (content agent)
