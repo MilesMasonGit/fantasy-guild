@@ -23,6 +23,7 @@ Every item and Token of every skill, levels 1 to 99, is decided over the next fe
 
 ## Rules for items
 
+- **Raw and Cooked** (owner, 2026-12-16): a fish that is cooked is named Raw before and Cooked after (Raw Trout, Cooked Trout). Something eaten as it is or only used as an ingredient, such as the Oyster, takes neither word.
 - **No clutter.** "We have very limited space in our recipe list, so I don't want you to clutter it with items that have no practical purpose." Every item has a concrete job in play. An item with no user is flagged, and goes unless one is found. Something waiting on an unfinished system isn't clutter: "Kunai and Silver are not fully integrated yet, but I will want them to be" (2026-11-05).
 - **Every gathered item has a job** (owner, 2026-11-20, T-626). Nothing is gathered that nothing uses: a wood, a stone, a fruit or a catch with no recipe, shop or quest gets a job in a making skill's plan, or it is cut from the node.
 - **Gaps beat filler.** Leave a level open, for what later skills need. Don't invent something to fill it.

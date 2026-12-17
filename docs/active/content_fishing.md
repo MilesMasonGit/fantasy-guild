@@ -20,6 +20,7 @@ Left for other reviews: the fishing buildings all share one market stall, and th
 - **Agreed, needs art**: Anchovy, Tuna, Stingray, Anglerfish, Oyster, Pearl, Seaweed, the Fishing Spot, Oyster Bed, Coral Reef, Shark-Infested Waters, Shipwreck, Fish Shoal. That agrees the recipes they go into, the junk at Fishing Spots and the Shipwreck's goods.
 - **The Sturgeon is cut**, so Swordfish in Sofrito stays as it was. The Sturgeon was the Spinner Lure's fish in the Forest, Mountain and Bog; proposed: the Anchovy takes its place there.
 - **"We need the cooked versions of these fish as well."** Proposed: Cooked Anchovy (25), Cooked Tuna (45), Cooked Stingray (54) and Cooked Anglerfish (89), each at its catch level and sharing it with another dish. ⚠️ Ends "the new fish are caught for Bait only" below. The Oyster has its Oyster Stew.
+- **Raw and cooked names** (owner, same day): every uncooked fish is named Raw (Raw Trout, Raw Salmon, Raw Lobster), as Raw Shrimp is, beside its Cooked dish. Ids stay. **The Oyster has no pair**: "it's an ingredient, or can be eaten raw", so it is also a food; what it heals is the balancer's.
 - Still to answer: the gear and the cooked fish.
 
 ## The owner's rulings (2026-11-04)
