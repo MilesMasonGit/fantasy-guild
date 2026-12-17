@@ -6,8 +6,8 @@ import { isDrinkLike, isScroll } from './consumableRule.js';
 import { joinWords } from '../../utils/Formatters.js';
 
 /**
- * Drinks are for the body, scrolls for the mind: a hero carries one of each, and
- * the two never give the same effect. XP is a scroll's alone.
+ * A hero carries one drink and one scroll, and the two never give the same effect. A drink may give
+ * XP; a scroll never does.
  *
  * "The same effect" is the same kind of number: the modifier type an item's rules provide, read
  * through the effects they apply (a drink applying Refreshed gives Refreshed's Yield). Two items
@@ -16,14 +16,14 @@ import { joinWords } from '../../utils/Formatters.js';
  *
  * Pure: the caller hands in the items and the effect library keyed by id. Output as the other rule
  * modules': `[{ entityType, entityId, entityName, field, message, rule }]`, `rule` one of
- * {@link SCROLL_RULE}. The boot audit only warns on an XP drink (the shipped drinks give XP); the
- * pack check and the ledger refuse both.
+ * {@link SCROLL_RULE}. A scroll giving XP is one finding, said on the scroll, even beside a drink
+ * giving XP: taking the XP off the scroll settles both rules.
  */
 
 /** Which rule a finding breaks. */
-export const SCROLL_RULE = Object.freeze({ SHARED: 'shared', XP_DRINK: 'xp-drink' });
+export const SCROLL_RULE = Object.freeze({ SHARED: 'shared', XP_SCROLL: 'xp-scroll' });
 
-/** The kinds of number that are XP: a scroll's alone. */
+/** The kinds of number that are XP: a scroll never gives them. */
 const XP_KINDS = Object.freeze([EFFECT_TYPES.XP_BONUS]);
 
 /**
@@ -64,29 +64,30 @@ function carriers(items, effects) {
 }
 
 /**
- * Every scroll giving a kind some drink gives (said on the scroll, naming the drinks), and every
- * drink giving XP.
+ * Every scroll giving XP, and every scroll giving another kind some drink gives (said on the scroll,
+ * naming the drinks).
  */
 export function drinkScrollFindings({ items = {}, effects = {} } = {}) {
     const out = [];
     const { drinks, scrolls } = carriers(items, effects);
     for (const scroll of scrolls) {
+        const at = { entityType: 'Item', entityId: scroll.id, entityName: nameOf(scroll.def, scroll.id), field: 'effects' };
+        const xp = XP_KINDS.filter(kind => scroll.kinds.has(kind));
+        if (xp.length) {
+            out.push({
+                ...at, rule: SCROLL_RULE.XP_SCROLL,
+                message: `is a scroll giving ${xp.map(kindLabel).join(' and ')}, and scrolls never give XP (drinks may): take the XP off the scroll and give it an effect no drink gives.`
+            });
+        }
         for (const kind of scroll.kinds) {
+            if (XP_KINDS.includes(kind)) continue;
             const sharing = drinks.filter(d => d.kinds.has(kind)).map(d => nameOf(d.def, d.id));
             if (!sharing.length) continue;
             out.push({
-                entityType: 'Item', entityId: scroll.id, entityName: nameOf(scroll.def, scroll.id), field: 'effects', rule: SCROLL_RULE.SHARED,
+                ...at, rule: SCROLL_RULE.SHARED,
                 message: `is a scroll giving ${kindLabel(kind)}, as the drink${sharing.length === 1 ? '' : 's'} ${joinWords(sharing)} ${sharing.length === 1 ? 'does' : 'do'}. Drinks and scrolls never give the same effect: give one of them another effect.`
             });
         }
-    }
-    for (const drink of drinks) {
-        const xp = XP_KINDS.filter(kind => drink.kinds.has(kind));
-        if (!xp.length) continue;
-        out.push({
-            entityType: 'Item', entityId: drink.id, entityName: nameOf(drink.def, drink.id), field: 'effects', rule: SCROLL_RULE.XP_DRINK,
-            message: `is a drink giving ${xp.map(kindLabel).join(' and ')}, and XP is a scroll's alone: give the drink a body effect (Speed, Yield, Double Loot, Preservation) and the XP to a scroll.`
-        });
     }
     return out;
 }

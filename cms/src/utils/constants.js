@@ -154,7 +154,7 @@ export { effectStackFindings } from '../../../src/systems/core/effectStackRule.j
 export { fightReachFindings, lentSide } from '../../../src/systems/core/fightReachRule.js';
 // Thorns off a status, or on a Thorns status that does not stack. The game's own rule and wording.
 export { thornsFindings } from '../../../src/systems/core/thornsRule.js';
-// Drinks and scrolls never give the same effect, and XP is a scroll's alone: the boot audit's rule.
+// Drinks and scrolls never give the same effect, and a scroll never gives XP: the boot audit's rule.
 export { drinkScrollFindings } from '../../../src/systems/core/scrollRule.js';
 // The scroll and drink specials: a rule giving one the game does not read yet, and an item's loot links (next tier, Refined by). The game's own rule and wording.
 export { specialsFindings } from '../../../src/systems/core/specialsRule.js';

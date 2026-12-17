@@ -10,9 +10,8 @@ import effectsJson from '../../data/effects.json';
 vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
- * Drinks are for the body, scrolls for the mind (owner 2026-12-02): a drink and a scroll never give
- * the same effect, and XP is a scroll's alone. The boot audit, the pack check and the ledger (the
- * pack gate) say so.
+ * A drink and a scroll never give the same effect, and a scroll never gives XP (a drink may). The
+ * boot audit, the pack check and the ledger (the pack gate) say so.
  */
 
 const onWork = (effectId) => ({
@@ -45,7 +44,7 @@ describe('what an item gives', () => {
 
 describe('a drink and a scroll never give the same effect', () => {
     it('finds nothing when they give different kinds', () => {
-        const items = { tea: item('tea', 'drink', 'fx_drink_quick'), sc: item('sc', 'scroll', 'fx_scroll_wise') };
+        const items = { tea: item('tea', 'drink', 'fx_drink_quick'), sc: item('sc', 'scroll', 'fx_scroll_lucky') };
         expect(drinkScrollFindings({ items, effects })).toEqual([]);
     });
 
@@ -62,28 +61,33 @@ describe('a drink and a scroll never give the same effect', () => {
         expect(drinkScrollFindings({ items, effects }).map(f => f.entityId)).toEqual(['sc']);
     });
 
-    it('a drink giving XP is refused: XP is a scroll\'s alone', () => {
-        const items = { ale: item('ale', 'drink', 'fx_drink_wise') };
+    it('a drink giving XP is fine', () => {
+        const items = { ale: item('ale', 'drink', 'fx_drink_wise'), sc: item('sc', 'scroll', 'fx_scroll_lucky') };
+        expect(drinkScrollFindings({ items, effects })).toEqual([]);
+    });
+
+    it('a scroll giving XP is refused, said on the scroll', () => {
+        const items = { tea: item('tea', 'drink', 'fx_drink_quick'), sc: item('sc', 'scroll', 'fx_scroll_wise') };
         const found = drinkScrollFindings({ items, effects });
-        expect(found).toEqual([expect.objectContaining({ entityId: 'ale', rule: SCROLL_RULE.XP_DRINK })]);
-        expect(found[0].message).toMatch(/XP/);
+        expect(found).toEqual([expect.objectContaining({ entityType: 'Item', entityId: 'sc', rule: SCROLL_RULE.XP_SCROLL })]);
+        expect(found[0].message).toMatch(/scrolls never give XP/);
+    });
+
+    it('a scroll giving XP beside a drink giving XP is one finding, on the scroll', () => {
+        const items = { ale: item('ale', 'drink', 'fx_drink_wise'), sc: item('sc', 'scroll', 'fx_scroll_wise') };
+        const found = drinkScrollFindings({ items, effects });
+        expect(found).toEqual([expect.objectContaining({ entityId: 'sc', rule: SCROLL_RULE.XP_SCROLL })]);
     });
 });
 
 describe('the boot audit', () => {
-    it('allows the shipped drinks that still give XP, and finds no clash', () => {
-        const lines = auditContent().filter(f => /XP is a scroll|never give the same effect/.test(f.what));
-        expect(lines.length).toBeGreaterThan(0);
-        expect(lines.every(f => f.what.startsWith('(allowed)'))).toBe(true);
-        expect(lines.some(f => f.where === 'Item "item_beer"')).toBe(true);
+    it('finds nothing in the shipped data', () => {
+        expect(auditContent().filter(f => /scrolls never give XP|never give the same effect/.test(f.what))).toEqual([]);
     });
 
-    it('the shipped data has no scroll yet, and its XP drinks are the list the content pack moves', () => {
+    it('the shipped drinks and scrolls break neither rule', () => {
         const items = Object.fromEntries(Object.entries(itemsJson).map(([id, def]) => [id, { ...def, id: def.id || id }]));
-        expect(Object.values(items).filter(i => i.equipSlot === 'scroll')).toEqual([]);
-        const found = drinkScrollFindings({ items, effects: effectsJson });
-        expect(found.every(f => f.rule === SCROLL_RULE.XP_DRINK)).toBe(true);
-        expect(found.length).toBe(25);
+        expect(drinkScrollFindings({ items, effects: effectsJson })).toEqual([]);
     });
 });
 
@@ -106,24 +110,24 @@ describe('the pack check refuses them', () => {
         expect(check.errors.join('\n')).toMatch(/Entry 5 \(sc\).*never give the same effect/);
     });
 
-    it('a pack bringing a drink that gives XP', () => {
+    it('a pack bringing a scroll that gives XP', () => {
         const check = validatePack(pack([
             create('effect', 'fx_wise', effects.fx_wise),
-            create('effect', 'fx_drink_wise', effects.fx_drink_wise),
-            create('item', 'ale', item('ale', 'drink', 'fx_drink_wise'))
+            create('effect', 'fx_scroll_wise', effects.fx_scroll_wise),
+            create('item', 'sc', item('sc', 'scroll', 'fx_scroll_wise'))
         ]));
         expect(check.ok).toBe(false);
-        expect(check.errors.join('\n')).toMatch(/Entry 3 \(ale\).*XP/);
+        expect(check.errors.join('\n')).toMatch(/Entry 3 \(sc\).*scrolls never give XP/);
     });
 
-    it('passes a scroll giving XP beside a drink giving Speed', () => {
+    it('passes a drink giving XP beside a scroll giving Rare Loot', () => {
         const check = validatePack(pack([
-            create('effect', 'fx_quick', effects.fx_quick),
+            create('effect', 'fx_lucky', effects.fx_lucky),
             create('effect', 'fx_wise', effects.fx_wise),
-            create('effect', 'fx_drink_quick', effects.fx_drink_quick),
-            create('effect', 'fx_scroll_wise', effects.fx_scroll_wise),
-            create('item', 'tea', item('tea', 'drink', 'fx_drink_quick')),
-            create('item', 'sc', item('sc', 'scroll', 'fx_scroll_wise'))
+            create('effect', 'fx_drink_wise', effects.fx_drink_wise),
+            create('effect', 'fx_scroll_lucky', effects.fx_scroll_lucky),
+            create('item', 'ale', item('ale', 'drink', 'fx_drink_wise')),
+            create('item', 'sc', item('sc', 'scroll', 'fx_scroll_lucky'))
         ]));
         expect(check).toEqual({ ok: true });
     });
@@ -134,10 +138,12 @@ describe('the pack check refuses them', () => {
             items: {
                 tea: item('tea', 'drink', 'fx_drink_quick'),
                 sc: item('sc', 'scroll', 'fx_scroll_quick'),
-                ale: item('ale', 'drink', 'fx_drink_wise')
+                ale: item('ale', 'drink', 'fx_drink_wise'),
+                wise: item('wise', 'scroll', 'fx_scroll_wise')
             }
         };
-        const found = gameRuleFindings(state).filter(f => /never give the same effect|XP is a scroll/.test(f.message));
-        expect(found.map(f => [f.key, f.severity]).sort()).toEqual([['item:ale', 'block'], ['item:sc', 'block']]);
+        const found = gameRuleFindings(state).filter(f => /never give the same effect|scrolls never give XP/.test(f.message));
+        expect(found.map(f => [f.key, f.severity]).sort()).toEqual([['item:sc', 'block'], ['item:wise', 'block']]);
+        expect(found.find(f => f.key === 'item:wise').message).toMatch(/scrolls never give XP/);
     });
 });
