@@ -4,6 +4,16 @@ Status: approved 2026-11-04, amended 2026-11-21, **amended and approved 2026-11-
 
 *Part of session 2 of [concept_content_roadmap.md](concept_content_roadmap.md). Planning agent's list from the owner's answers, 2026-11-04. Names and rough levels are decided here; weights and timings are the ledger's.*
 
+**Up for review, 2026-12-16** (the content review, after Mining and Forestry). Fishing's 22 entries and its eleven pieces of gear are on the Guild Art Board; the proposals are in [content_drafts.json](content_drafts.json), none approved yet:
+
+- **The fish that only make Bait** get a place in recipes that already exist: Tuna in Lemon Fish (for Tropical Fish), Sturgeon in Sofrito (renamed from Swordfish in Sofrito), Stingray in Deadly Poison (for Moonpetal), Anglerfish in the Seafood Platter (for Salmon). The Anchovy stays the bait fish on purpose; how much Bait it gives is the balancer's.
+- **The Fly Lure** is tied from a Feather, not Wool.
+- **Fishing junk** (Driftwood, Old Boot, Cracked Pot) and Seaweed are rare finds at an ordinary Fishing Spot.
+- **The Shipwreck** gives Pearls, uncut gems, Old Boots and Cracked Pots (closes the fishing part of T-553).
+- **Art**: the Worm shows Bait's picture; the Swordfish is 49 by 54 px, not 32.
+
+Left for other reviews: the fishing buildings all share one market stall, and the Dock shows the Wood Foundation (Construction); cooked fish mostly show the raw fish (Cooking). Levels 5 to 25 and 63 to 83 have no new fish: a later pass.
+
 ## The owner's rulings (2026-11-04)
 
 - **Better tools gate fish.** *Amended 2026-11-21 (owner): better waters ask a rod tier; bait picks the fish within a water (below).* ⚠️ Amends "a tool's tier never gates" ([GDD](../reference/GDD.md), brief 230 S5; `concept_skill_loops.md`).
