@@ -110,17 +110,17 @@ def main():
         name = lambda k: drafts[k]['name'] if drafts.get(k, {}).get('name') else by_id[to_cat[k]]['name'] if to_cat.get(k) in by_id else by_id[k]['name'] if k in by_id else k
         verdict = lambda r: r.get('verdict') if 'verdict' in r else ('ok' if r.get('locked') else '')
         waiting = lambda r, v: r.get('verdict') == v and not r.get('handled')
+        art_note = re.compile(r'^(will )?needs? (new )?art\.?$', re.I)
+        for r in rows.values():
+            # Needs art: the entry is right and waits only for its picture (board.html, kindOf).
+            if r.get('verdict') == 'art' or (r.get('verdict') == 'change' and r.get('at', '') < '2026-12-17T03:02:54.000Z' and art_note.match((r.get('note') or '').strip())):
+                r['verdict'] = 'ok'
         locked = sorted(name(k) for k, r in rows.items() if verdict(r) == 'ok')
         notes = lambda v: sorted(f"{name(k)} ({k}): {r.get('note') or 'no note'}" for k, r in rows.items() if waiting(r, v))
         bare = sorted(f"{name(k)} ({k}): {r['note']}" for k, r in rows.items()
                       if not r.get('verdict') and (r.get('note') or '').strip() and not r.get('handled'))
         open_c = [f"[{c.get('about') or 'general'}] {c.get('at', '')[:10]}: {c['text']}"
                   for c in sorted(comments, key=lambda c: c.get('at', '')) if not c.get('handled')]
-        art_note = re.compile(r'^(will )?needs? (new )?art\.?$', re.I)
-        for r in rows.values():
-            # Needs art: the entry is right and waits only for its picture (board.html, kindOf).
-            if r.get('verdict') == 'art' or (r.get('verdict') == 'change' and r.get('at', '') < '2026-12-17T03:02:54.000Z' and art_note.match((r.get('note') or '').strip())):
-                r['verdict'] = 'ok'
         agreed = {'new': 'ok', 'change': 'ok', 'cut': 'cut'}
         says = lambda d, r: ('no answer yet' if not verdict(r) or (verdict(r) != 'ok' and r.get('handled')) else
                              'agreed' if verdict(r) == agreed[d['op']] else
