@@ -473,6 +473,22 @@ and Fighter's Academy are retired (T-633).
 | Excavation | 15 Oak Wood (no Stone: the first Quarry is what gets you Stone) | Mining | Copper Mine, Coal Mine, Quarry |
 | Battlefield | 15 Oak Wood | Melee, Ranged, Magic | The 18 enemy spawners built from a banner (Goblin Camp, Wolf Den, Slime Pit and the rest) |
 
+**Farmland's card** (brief 1260 F2, once plantings are authored). Empty Farmland
+that has plantings waits for a pick with a Farming bubble ("Pick What to Plant")
+and its card opens on the planting list: Fields, Bushes, Orchards and Forests, a
+group shown only when it has a row, each row with its level, its seeds (short ones
+in red) and its growing time; a row that cannot be planted says why (the seeds it
+is short of, or the skill and level it needs). Plant takes the seeds at once; no
+hero, no Construction. While it grows the Farmland shows the growing picture, the
+card says "Growing into a …" with a bar and countdown, and hovering it on the mat
+shows the countdown as a resting node does. When it grows it hops as a ripe Field
+does (not for time away). A Field grown there says on its card that it turns back
+into Farmland after its last harvest. Demolish wording follows what clearing does:
+growing Farmland empties and loses its seeds (the bomb asks first, naming them), a
+Token grown on Farmland turns back into it. Farmland without plantings, and every
+other Foundation, keeps its build list as before. *(`PlantingList.jsx`,
+`plantingList.js`, `tokenCard.js`, `tokenTimers.js`)*
+
 ### Fishing — Built (brief 230 S5)
 Owner rulings 2026-10-24 and 2026-11-20. **Water** is a Token with **catch pools**
 (`catchPools: [{ tool, bait, catches: [{ itemId, weight }] }]`, the CMS Token
