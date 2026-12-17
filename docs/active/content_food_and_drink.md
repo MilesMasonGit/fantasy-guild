@@ -6,6 +6,16 @@ Status: approved 2026-11-04 (Planned entries staged 2026-11-26 in the `2026-11-2
 owner to edit. Names, ingredients and rough levels are decided here; quantities, times, heals and prices are the ledger's.
 Built around the art in `public/assets/items/`: [the labelled sheet](research/food_art/food_art_sheet.png). Most names are suggestions.*
 
+**Up for review, 2026-12-16** (content review, 124 entries on the Art Board; none of this is approved yet):
+
+- **Six crops go**: Celery, Turnip, Cabbage, Peach, Raspberry, Lime, with their seeds, trees and bush, the Peach Pie and the Raspberry Tart. **Blueberry stays** after all: its pie, bush and seed are drawn, and its pie was parked only for want of a recipe it now has.
+- **Leek moves from Farming 27 to 16**, so Mirepoix (16) can use it in Celery's place. ⚠️ The earlier idea of Garlic and Tomato in the Garden Stew (43) was wrong: they open at 51 and 52. It becomes the Mushroom Stew.
+- **Three herb teas** take over the jobs of the lost fruit drinks: Sage Tea (44), Mint Tea (47), Chamomile Tea (49). The Omelette moves to 46. Every level from 1 to 99 still has something new.
+- **No stronger copies** (the 2026-11-17 ruling): the Hearty and Royal stews become Shepherd's Pie, Potato Gratin, Braised Beef and Potato Dumplings; the Golden Stew becomes Cornbread; Ember Stew becomes Ember Curry, Void Stew the Stuffed Voidcap.
+- **Tonic, Draught and Elixir are potion words**: Blueberry Juice, Elder Mead.
+- **Families share a base picture**: juice glass, teacup, beer mug, iron bowl, pie slice. Wines and meads take the drawn wine bottles.
+- **For the effects pass**: eight drinks from 77 up do exactly what Beer does (10 % more XP). **For the balancer**: several late fish heal less than early bread (Lobster 10, Swordfish Steak 8, Tropical Fish 4).
+
 ## The owner's rulings (2026-11-04)
 
 - **"We need 99 Cooking recipes"**: one for every level, so Cooking has something new at each one. "There's going to be a lot of food and drink."
