@@ -6242,10 +6242,16 @@
     "id": "recipe_beeswax_candle"
   },
   {
-    "name": "Wheat",
+    "id": "recipe_wheat",
+    "name": "Wheat Field",
     "skill": "farming",
     "levelRequirement": 4,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 2880000
+    },
     "inputs": [
       {
         "itemId": "item_wheat_seed",
@@ -6254,48 +6260,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_wheat",
+        "tokenId": "token_wheat_field",
         "chance": 100,
         "minQty": 1,
-        "maxQty": 2,
+        "maxQty": 1,
         "baseQty": {
           "min": 1,
-          "max": 2
+          "max": 1
         },
         "variable": false
-      },
-      {
-        "itemId": "item_wheat_seed",
-        "chance": 43,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
-    "durationMs": 5500,
-    "xp": 3,
-    "crop": {
-      "growMs": 2880000,
-      "ripeSprite": "t_field_wheat",
-      "harvests": 8
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_wheat"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Lavender",
+    "id": "recipe_lavender",
+    "name": "Lavender Garden",
     "skill": "farming",
     "levelRequirement": 5,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 2700000
+    },
     "inputs": [
       {
         "itemId": "item_lavender_seed",
@@ -6304,44 +6294,20 @@
     ],
     "outputs": [
       {
-        "itemId": "item_lavender",
+        "tokenId": "token_wild_lavender",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false,
-        "anchor": true
-      },
-      {
-        "itemId": "item_lavender_seed",
-        "chance": 30,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true,
-        "baseChance": 43
+        "variable": false
       }
     ],
-    "durationMs": 5300,
-    "xp": 2,
-    "crop": {
-      "growMs": 2700000,
-      "ripeSprite": "t_field_lavender",
-      "harvests": 4
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_lavender"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
     "id": "recipe_flour",
@@ -6379,10 +6345,16 @@
     }
   },
   {
-    "name": "Potato",
+    "id": "recipe_potato",
+    "name": "Potato Field",
     "skill": "farming",
     "levelRequirement": 2,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 2880000
+    },
     "inputs": [
       {
         "itemId": "item_potato_seed",
@@ -6391,48 +6363,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_potato",
+        "tokenId": "token_potato_field",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false
-      },
-      {
-        "itemId": "item_potato_seed",
-        "chance": 43,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true
+        "variable": false
       }
     ],
-    "durationMs": 5800,
-    "xp": 2,
-    "crop": {
-      "growMs": 2880000,
-      "ripeSprite": "t_field_wheat",
-      "harvests": 8
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_potato"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Carrot",
+    "id": "recipe_carrot",
+    "name": "Carrot Field",
     "skill": "farming",
     "levelRequirement": 9,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 2880000
+    },
     "inputs": [
       {
         "itemId": "item_carrot_seed",
@@ -6441,48 +6397,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_carrot",
+        "tokenId": "token_carrot_field",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false
-      },
-      {
-        "itemId": "item_carrot_seed",
-        "chance": 43,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true
+        "variable": false
       }
     ],
-    "durationMs": 6800,
-    "xp": 3,
-    "crop": {
-      "growMs": 2880000,
-      "ripeSprite": "t_field_wheat",
-      "harvests": 8
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_carrot"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Onion",
+    "id": "recipe_onion",
+    "name": "Onion Field",
     "skill": "farming",
     "levelRequirement": 15,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 3600000
+    },
     "inputs": [
       {
         "itemId": "item_onion_seed",
@@ -6491,49 +6431,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_onion",
+        "tokenId": "token_onion_field",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false
-      },
-      {
-        "itemId": "item_onion_seed",
-        "chance": 40,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true,
-        "baseChance": 40
+        "variable": false
       }
     ],
-    "durationMs": 6100,
-    "xp": 4,
-    "crop": {
-      "growMs": 3600000,
-      "ripeSprite": "t_field_wheat",
-      "harvests": 10
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_onion"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Garlic",
+    "id": "recipe_garlic",
+    "name": "Garlic Field",
     "skill": "farming",
     "levelRequirement": 51,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 5400000
+    },
     "inputs": [
       {
         "itemId": "item_garlic_seed",
@@ -6542,49 +6465,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_garlic",
+        "tokenId": "token_garlic_field",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false
-      },
-      {
-        "itemId": "item_garlic_seed",
-        "chance": 37,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true,
-        "baseChance": 37
+        "variable": false
       }
     ],
-    "durationMs": 8400,
-    "xp": 15,
-    "crop": {
-      "growMs": 5400000,
-      "ripeSprite": "t_field_wheat",
-      "harvests": 15
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_garlic"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Tomato",
+    "id": "recipe_tomato",
+    "name": "Tomato Field",
     "skill": "farming",
     "levelRequirement": 52,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 5400000
+    },
     "inputs": [
       {
         "itemId": "item_tomato_seed",
@@ -6593,49 +6499,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_tomato",
+        "tokenId": "token_tomato_field",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false
-      },
-      {
-        "itemId": "item_tomato_seed",
-        "chance": 37,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true,
-        "baseChance": 37
+        "variable": false
       }
     ],
-    "durationMs": 8700,
-    "xp": 19,
-    "crop": {
-      "growMs": 5400000,
-      "ripeSprite": "t_field_wheat",
-      "harvests": 15
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_tomato"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Emberroot",
+    "id": "recipe_emberroot",
+    "name": "Emberroot Field",
     "skill": "farming",
     "levelRequirement": 76,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 7200000
+    },
     "inputs": [
       {
         "itemId": "item_emberroot_seed",
@@ -6644,48 +6533,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_emberroot",
+        "tokenId": "token_emberroot_field",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false
-      },
-      {
-        "itemId": "item_emberroot_seed",
-        "chance": 35,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true
+        "variable": false
       }
     ],
-    "durationMs": 10100,
-    "xp": 40,
-    "crop": {
-      "growMs": 7200000,
-      "ripeSprite": "t_field_wheat",
-      "harvests": 20
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_emberroot"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Voidcap",
+    "id": "recipe_voidcap",
+    "name": "Voidcap Field",
     "skill": "farming",
     "levelRequirement": 87,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 7200000
+    },
     "inputs": [
       {
         "itemId": "item_voidcap_seed",
@@ -6694,48 +6567,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_voidcap",
+        "tokenId": "token_voidcap_field",
         "chance": 100,
         "minQty": 1,
-        "maxQty": 2,
+        "maxQty": 1,
         "baseQty": {
           "min": 1,
-          "max": 2
+          "max": 1
         },
         "variable": false
-      },
-      {
-        "itemId": "item_voidcap_seed",
-        "chance": 35,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
-    "durationMs": 11100,
-    "xp": 42,
-    "crop": {
-      "growMs": 7200000,
-      "ripeSprite": "t_field_wheat",
-      "harvests": 20
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_voidcap"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Mint",
+    "id": "recipe_mint",
+    "name": "Mint Garden",
     "skill": "farming",
     "levelRequirement": 12,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 2700000
+    },
     "inputs": [
       {
         "itemId": "item_mint_seed",
@@ -6744,50 +6601,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_mint",
+        "tokenId": "token_mint_garden",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false,
-        "anchor": true
-      },
-      {
-        "itemId": "item_mint_seed",
-        "chance": 50,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true,
-        "baseChance": 43
+        "variable": false
       }
     ],
-    "durationMs": 6400,
-    "xp": 3,
-    "crop": {
-      "growMs": 2700000,
-      "ripeSprite": "t_field_lavender",
-      "harvests": 4
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_mint"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Rose",
+    "id": "recipe_rose",
+    "name": "Rose Garden",
     "skill": "farming",
     "levelRequirement": 30,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 3360000
+    },
     "inputs": [
       {
         "itemId": "item_rose_seed",
@@ -6796,50 +6635,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_rose",
+        "tokenId": "token_rose_garden",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false,
-        "anchor": true
-      },
-      {
-        "itemId": "item_rose_seed",
-        "chance": 38,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true,
-        "baseChance": 38
+        "variable": false
       }
     ],
-    "durationMs": 6800,
-    "xp": 5,
-    "crop": {
-      "growMs": 3360000,
-      "ripeSprite": "t_field_lavender",
-      "harvests": 5
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_rose"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Mandrake",
+    "id": "recipe_mandrake",
+    "name": "Mandrake Garden",
     "skill": "farming",
     "levelRequirement": 40,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 3360000
+    },
     "inputs": [
       {
         "itemId": "item_mandrake_seed",
@@ -6848,50 +6669,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_mandrake",
+        "tokenId": "token_mandrake_garden",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false,
-        "anchor": true
-      },
-      {
-        "itemId": "item_mandrake_seed",
-        "chance": 38,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true,
-        "baseChance": 38
+        "variable": false
       }
     ],
-    "durationMs": 7500,
-    "xp": 10,
-    "crop": {
-      "growMs": 3360000,
-      "ripeSprite": "t_field_lavender",
-      "harvests": 5
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_mandrake"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Moonpetal",
+    "id": "recipe_moonpetal",
+    "name": "Moonpetal Garden",
     "skill": "farming",
     "levelRequirement": 60,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 4080000
+    },
     "inputs": [
       {
         "itemId": "item_moonpetal_seed",
@@ -6900,49 +6703,32 @@
     ],
     "outputs": [
       {
-        "itemId": "item_moonpetal",
+        "tokenId": "token_moonpetal_garden",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false,
-        "anchor": true
-      },
-      {
-        "itemId": "item_moonpetal_seed",
-        "chance": 34,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true
+        "variable": false
       }
     ],
-    "durationMs": 9300,
-    "xp": 25,
-    "crop": {
-      "growMs": 4080000,
-      "ripeSprite": "t_field_lavender",
-      "harvests": 6
-    },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_moonpetal"
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
-    "name": "Starflower",
+    "id": "recipe_starflower",
+    "name": "Starflower Garden",
     "skill": "farming",
     "levelRequirement": 80,
-    "requiresContext": [],
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 4740000
+    },
     "inputs": [
       {
         "itemId": "item_starflower_seed",
@@ -6951,43 +6737,462 @@
     ],
     "outputs": [
       {
-        "itemId": "item_starflower",
+        "tokenId": "token_starflower_garden",
         "chance": 100,
-        "minQty": 1,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 1,
-          "max": 2
-        },
-        "variable": false,
-        "anchor": true
-      },
-      {
-        "itemId": "item_starflower_seed",
-        "chance": 32,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
           "min": 1,
           "max": 1
         },
-        "variable": true
+        "variable": false
       }
     ],
-    "durationMs": 10400,
-    "xp": 58,
-    "crop": {
-      "growMs": 4740000,
-      "ripeSprite": "t_field_lavender",
-      "harvests": 7
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_redberry_bush",
+    "name": "Redberry Bush",
+    "skill": "farming",
+    "levelRequirement": 1,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 2880000
     },
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
+    "inputs": [
+      {
+        "itemId": "item_redberry_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_redberry_bush",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_blackberry_bush",
+    "name": "Blackberry Bush",
+    "skill": "farming",
+    "levelRequirement": 14,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 2880000
     },
-    "id": "recipe_starflower"
+    "inputs": [
+      {
+        "itemId": "item_blackberry_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_blackberry_bush",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_blueberry_bush",
+    "name": "Blueberry Bush",
+    "skill": "farming",
+    "levelRequirement": 22,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 3600000
+    },
+    "inputs": [
+      {
+        "itemId": "item_blueberry_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_blueberry_bush",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_strawberry_bush",
+    "name": "Strawberry Bush",
+    "skill": "farming",
+    "levelRequirement": 32,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 3600000
+    },
+    "inputs": [
+      {
+        "itemId": "item_strawberry_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_strawberry_bush",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_watermelon_patch",
+    "name": "Watermelon Patch",
+    "skill": "farming",
+    "levelRequirement": 77,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 7200000
+    },
+    "inputs": [
+      {
+        "itemId": "item_watermelon_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_watermelon_patch",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_pineapple_bush",
+    "name": "Pineapple Grove",
+    "skill": "farming",
+    "levelRequirement": 66,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 7200000
+    },
+    "inputs": [
+      {
+        "itemId": "item_pineapple_shoot",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_pineapple_bush",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_banana_tree",
+    "name": "Banana Grove",
+    "skill": "farming",
+    "levelRequirement": 69,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 7200000
+    },
+    "inputs": [
+      {
+        "itemId": "item_banana_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_banana_tree",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_coconut_grove",
+    "name": "Coconut Grove",
+    "skill": "farming",
+    "levelRequirement": 75,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 7200000
+    },
+    "inputs": [
+      {
+        "itemId": "item_coconut",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_coconut_tree",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_grapevine",
+    "name": "Grapevine",
+    "skill": "farming",
+    "levelRequirement": 19,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 3600000
+    },
+    "inputs": [
+      {
+        "itemId": "item_grape_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_grapevine",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_cherry_orchard",
+    "name": "Cherry Orchard",
+    "skill": "farming",
+    "levelRequirement": 24,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 3600000
+    },
+    "inputs": [
+      {
+        "itemId": "item_cherry_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_cherry_orchard",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_lemon_orchard",
+    "name": "Lemon Orchard",
+    "skill": "farming",
+    "levelRequirement": 41,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 5400000
+    },
+    "inputs": [
+      {
+        "itemId": "item_lemon_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_lemon_orchard",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_orange_orchard",
+    "name": "Orange Orchard",
+    "skill": "farming",
+    "levelRequirement": 56,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 5400000
+    },
+    "inputs": [
+      {
+        "itemId": "item_orange_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_orange_orchard",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_apple_orchard",
+    "name": "Apple Orchard",
+    "skill": "farming",
+    "levelRequirement": 6,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 2880000
+    },
+    "inputs": [
+      {
+        "itemId": "item_apple_seed",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_apple_orchard",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   },
   {
     "id": "recipe_muily2pb",
@@ -7086,146 +7291,6 @@
     "xp": 15,
     "foundationKinds": [
       "stone"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
-    "id": "recipe_muil1w5z",
-    "name": "Build Field",
-    "skill": "construction",
-    "levelRequirement": 1,
-    "requiresContext": [],
-    "inputs": [
-      {
-        "itemId": "item_oak_wood",
-        "quantity": 3
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_wheat_field",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 15,
-    "foundationKinds": [
-      "farmland"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
-    "id": "recipe_muil1w60",
-    "name": "Build Apple Orchard",
-    "skill": "construction",
-    "levelRequirement": 1,
-    "requiresContext": [],
-    "inputs": [
-      {
-        "itemId": "item_apple_seed",
-        "quantity": 3
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_apple_orchard",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 15,
-    "foundationKinds": [
-      "farmland"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
-    "id": "recipe_build_herb_garden",
-    "name": "Build Herb Garden",
-    "skill": "construction",
-    "levelRequirement": 5,
-    "requiresContext": [],
-    "inputs": [
-      {
-        "itemId": "item_oak_wood",
-        "quantity": 5
-      },
-      {
-        "itemId": "item_stone",
-        "quantity": 2
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_herb_garden",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 20,
-    "foundationKinds": [
-      "farmland"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
-    "id": "recipe_build_oak_forest",
-    "name": "Build Oak Forest",
-    "skill": "construction",
-    "levelRequirement": 1,
-    "requiresContext": [],
-    "inputs": [
-      {
-        "itemId": "item_oak_seedling",
-        "quantity": 3
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_oak_forest",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 15,
-    "foundationKinds": [
-      "farmland"
     ],
     "sim": {
       "tempo": "heavy"
@@ -7738,40 +7803,6 @@
     }
   },
   {
-    "id": "recipe_build_fir_forest",
-    "requiresContext": [],
-    "name": "Build Fir Forest",
-    "skill": "construction",
-    "levelRequirement": 20,
-    "inputs": [
-      {
-        "itemId": "item_fir_seedling",
-        "quantity": 3
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_fir_forest",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 40,
-    "foundationKinds": [
-      "farmland"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
     "id": "recipe_build_logging_camp",
     "name": "Build Logging Camp",
     "skill": "construction",
@@ -7914,40 +7945,6 @@
     "xp": 30,
     "foundationKinds": [
       "wood"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
-    "id": "recipe_build_grapevine",
-    "name": "Build Grapevine",
-    "skill": "construction",
-    "levelRequirement": 5,
-    "requiresContext": [],
-    "inputs": [
-      {
-        "itemId": "item_grape_seed",
-        "quantity": 3
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_grapevine",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 40,
-    "foundationKinds": [
-      "farmland"
     ],
     "sim": {
       "tempo": "heavy"
@@ -8594,176 +8591,6 @@
     "xp": 15,
     "foundationKinds": [
       "battlefield"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
-    "id": "recipe_build_birch_forest",
-    "requiresContext": [],
-    "name": "Build Birch Forest",
-    "skill": "construction",
-    "levelRequirement": 30,
-    "inputs": [
-      {
-        "itemId": "item_birch_seedling",
-        "quantity": 3
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_birch_forest",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 40,
-    "foundationKinds": [
-      "farmland"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
-    "id": "recipe_build_maple_forest",
-    "requiresContext": [],
-    "name": "Build Maple Forest",
-    "skill": "construction",
-    "levelRequirement": 40,
-    "inputs": [
-      {
-        "itemId": "item_maple_seedling",
-        "quantity": 3
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_maple_forest",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 40,
-    "foundationKinds": [
-      "farmland"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
-    "id": "recipe_build_mahogany_forest",
-    "requiresContext": [],
-    "name": "Build Mahogany Forest",
-    "skill": "construction",
-    "levelRequirement": 60,
-    "inputs": [
-      {
-        "itemId": "item_mahogany_seedling",
-        "quantity": 3
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_mahogany_forest",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 40,
-    "foundationKinds": [
-      "farmland"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
-    "id": "recipe_build_cedar_forest",
-    "requiresContext": [],
-    "name": "Build Cedar Forest",
-    "skill": "construction",
-    "levelRequirement": 50,
-    "inputs": [
-      {
-        "itemId": "item_cedar_seedling",
-        "quantity": 3
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_cedar_forest",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 40,
-    "foundationKinds": [
-      "farmland"
-    ],
-    "sim": {
-      "tempo": "heavy"
-    }
-  },
-  {
-    "id": "recipe_build_ebony_forest",
-    "requiresContext": [],
-    "name": "Build Ebony Forest",
-    "skill": "construction",
-    "levelRequirement": 80,
-    "inputs": [
-      {
-        "itemId": "item_ebony_seedling",
-        "quantity": 3
-      }
-    ],
-    "outputs": [
-      {
-        "tokenId": "token_ebony_forest",
-        "chance": 100,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 30000,
-    "xp": 40,
-    "foundationKinds": [
-      "farmland"
     ],
     "sim": {
       "tempo": "heavy"
@@ -12002,5 +11829,243 @@
     },
     "durationMs": 4000,
     "xp": 5
+  },
+  {
+    "id": "recipe_plant_oak_forest",
+    "name": "Oak Forest",
+    "skill": "forestry",
+    "levelRequirement": 1,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 2880000
+    },
+    "inputs": [
+      {
+        "itemId": "item_oak_seedling",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_oak_forest",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_fir_forest",
+    "name": "Fir Forest",
+    "skill": "forestry",
+    "levelRequirement": 20,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 3600000
+    },
+    "inputs": [
+      {
+        "itemId": "item_fir_seedling",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_fir_forest",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_birch_forest",
+    "name": "Birch Forest",
+    "skill": "forestry",
+    "levelRequirement": 30,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 3600000
+    },
+    "inputs": [
+      {
+        "itemId": "item_birch_seedling",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_birch_forest",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_maple_forest",
+    "name": "Maple Forest",
+    "skill": "forestry",
+    "levelRequirement": 40,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 5400000
+    },
+    "inputs": [
+      {
+        "itemId": "item_maple_seedling",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_maple_forest",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_cedar_forest",
+    "name": "Cedar Forest",
+    "skill": "forestry",
+    "levelRequirement": 50,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 5400000
+    },
+    "inputs": [
+      {
+        "itemId": "item_cedar_seedling",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_cedar_forest",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_mahogany_forest",
+    "name": "Mahogany Forest",
+    "skill": "forestry",
+    "levelRequirement": 60,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 5400000
+    },
+    "inputs": [
+      {
+        "itemId": "item_mahogany_seedling",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_mahogany_forest",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
+  },
+  {
+    "id": "recipe_plant_ebony_forest",
+    "name": "Ebony Forest",
+    "skill": "forestry",
+    "levelRequirement": 80,
+    "foundationKinds": [
+      "farmland"
+    ],
+    "plant": {
+      "growMs": 7200000
+    },
+    "inputs": [
+      {
+        "itemId": "item_ebony_seedling",
+        "quantity": 3
+      }
+    ],
+    "outputs": [
+      {
+        "tokenId": "token_ebony_forest",
+        "chance": 100,
+        "minQty": 1,
+        "maxQty": 1,
+        "baseQty": {
+          "min": 1,
+          "max": 1
+        },
+        "variable": false
+      }
+    ],
+    "durationMs": 0,
+    "xp": 0,
+    "requiresContext": []
   }
 ]

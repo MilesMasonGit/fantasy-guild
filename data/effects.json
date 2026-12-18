@@ -838,48 +838,6 @@
     "autoSyncId": true,
     "id": "effect_alchemy_table_station"
   },
-  "effect_field_station": {
-    "name": "Field Station",
-    "statements": [
-      {
-        "id": "stm_s8_field_station",
-        "keyword": "station",
-        "payload": {
-          "skill": "farming",
-          "stationKind": "field"
-        },
-        "chargeDelta": 0,
-        "to": null,
-        "reach": null,
-        "target": null,
-        "when": null,
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_field_station"
-  },
-  "effect_herb_garden_station": {
-    "name": "Herb Garden Station",
-    "statements": [
-      {
-        "id": "stm_s8_herb_garden_station",
-        "keyword": "station",
-        "payload": {
-          "skill": "farming",
-          "stationKind": "herb_garden"
-        },
-        "chargeDelta": 0,
-        "to": null,
-        "reach": null,
-        "target": null,
-        "when": null,
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_herb_garden_station"
-  },
   "effect_windmill_station": {
     "name": "Windmill Station",
     "statements": [

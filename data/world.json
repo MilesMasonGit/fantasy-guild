@@ -195,7 +195,7 @@
     {
       "id": "herbs",
       "name": "Herbs",
-      "skill": "alchemy",
+      "skill": "farming",
       "kits": {
         "wetland": 3,
         "plains": 1
@@ -364,9 +364,8 @@
       "name": "Wetland",
       "biome": "bog",
       "work": {
-        "alchemy": 1,
         "fishing": 1,
-        "farming": 1,
+        "farming": 2,
         "forestry": 0.5,
         "combat": 0.5
       },
@@ -537,7 +536,6 @@
     "forestry",
     "farming",
     "fishing",
-    "alchemy",
     "combat"
   ],
   "pityWindow": 4,

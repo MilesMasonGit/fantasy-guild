@@ -135,7 +135,7 @@
     "value": 1,
     "autoSyncId": true,
     "id": "item_wheat",
-    "valueSource": "recipe_wheat",
+    "valueSource": "token_wheat_field",
     "tags": [
       "Grain"
     ],
@@ -1663,7 +1663,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 1,
-    "valueSource": "recipe_lavender",
+    "valueSource": "token_wild_lavender",
     "autoSyncId": true,
     "id": "item_lavender",
     "tags": [
@@ -3279,7 +3279,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 1,
-    "valueSource": "recipe_potato",
+    "valueSource": "token_potato_field",
     "autoSyncId": true,
     "id": "item_potato",
     "tags": [
@@ -3311,7 +3311,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 1,
-    "valueSource": "recipe_carrot",
+    "valueSource": "token_carrot_field",
     "autoSyncId": true,
     "id": "item_carrot",
     "tags": [
@@ -3343,7 +3343,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 1,
-    "valueSource": "recipe_onion",
+    "valueSource": "token_onion_field",
     "autoSyncId": true,
     "id": "item_onion",
     "tags": [
@@ -3375,7 +3375,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 7,
-    "valueSource": "recipe_garlic",
+    "valueSource": "token_garlic_field",
     "autoSyncId": true,
     "id": "item_garlic",
     "tags": [
@@ -3407,7 +3407,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 8,
-    "valueSource": "recipe_tomato",
+    "valueSource": "token_tomato_field",
     "autoSyncId": true,
     "id": "item_tomato",
     "tags": [
@@ -3439,7 +3439,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 27,
-    "valueSource": "recipe_emberroot",
+    "valueSource": "token_emberroot_field",
     "autoSyncId": true,
     "id": "item_emberroot",
     "tags": [
@@ -3471,7 +3471,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 45,
-    "valueSource": "recipe_voidcap",
+    "valueSource": "token_voidcap_field",
     "autoSyncId": true,
     "id": "item_voidcap",
     "tags": [
@@ -5143,7 +5143,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 1,
-    "valueSource": "recipe_mint",
+    "valueSource": "token_mint_garden",
     "autoSyncId": true,
     "id": "item_mint",
     "tags": [
@@ -5176,7 +5176,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 2,
-    "valueSource": "recipe_rose",
+    "valueSource": "token_rose_garden",
     "autoSyncId": true,
     "id": "item_rose",
     "tags": [
@@ -5209,7 +5209,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 5,
-    "valueSource": "recipe_mandrake",
+    "valueSource": "token_mandrake_garden",
     "autoSyncId": true,
     "id": "item_mandrake",
     "tags": [
@@ -5242,7 +5242,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 14,
-    "valueSource": "recipe_moonpetal",
+    "valueSource": "token_moonpetal_garden",
     "autoSyncId": true,
     "id": "item_moonpetal",
     "tags": [
@@ -5275,7 +5275,7 @@
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 34,
-    "valueSource": "recipe_starflower",
+    "valueSource": "token_starflower_garden",
     "autoSyncId": true,
     "id": "item_starflower",
     "tags": [
@@ -6528,5 +6528,155 @@
       }
     ],
     "coinWorth": 1192
+  },
+  "item_redberry_seed": {
+    "name": "Redberry Seed",
+    "description": "",
+    "type": "material",
+    "sprite": "i_seed_redberry",
+    "restoreAmount": 0,
+    "equipSlot": "",
+    "value": null,
+    "autoSyncId": true,
+    "id": "item_redberry_seed",
+    "tags": [
+      "Seed"
+    ],
+    "valueSource": null
+  },
+  "item_blackberry_seed": {
+    "name": "Blackberry Seed",
+    "description": "",
+    "type": "material",
+    "sprite": "i_seed_blackberry",
+    "restoreAmount": 0,
+    "equipSlot": "",
+    "value": null,
+    "autoSyncId": true,
+    "id": "item_blackberry_seed",
+    "tags": [
+      "Seed"
+    ],
+    "valueSource": null
+  },
+  "item_blueberry_seed": {
+    "name": "Blueberry Seed",
+    "description": "",
+    "type": "material",
+    "sprite": "i_seed_blueberry",
+    "restoreAmount": 0,
+    "equipSlot": "",
+    "value": null,
+    "autoSyncId": true,
+    "id": "item_blueberry_seed",
+    "tags": [
+      "Seed"
+    ],
+    "valueSource": null
+  },
+  "item_strawberry_seed": {
+    "name": "Strawberry Seed",
+    "description": "",
+    "type": "material",
+    "sprite": "i_seed_strawberry",
+    "restoreAmount": 0,
+    "equipSlot": "",
+    "value": null,
+    "autoSyncId": true,
+    "id": "item_strawberry_seed",
+    "tags": [
+      "Seed"
+    ],
+    "valueSource": null
+  },
+  "item_watermelon_seed": {
+    "name": "Watermelon Seed",
+    "description": "",
+    "type": "material",
+    "sprite": "i_seed_watermelon",
+    "restoreAmount": 0,
+    "equipSlot": "",
+    "value": null,
+    "autoSyncId": true,
+    "id": "item_watermelon_seed",
+    "tags": [
+      "Seed"
+    ],
+    "valueSource": null
+  },
+  "item_pineapple_shoot": {
+    "name": "Pineapple Shoot",
+    "description": "",
+    "type": "material",
+    "sprite": "i_shoot_pineapple",
+    "restoreAmount": 0,
+    "equipSlot": "",
+    "value": null,
+    "autoSyncId": true,
+    "id": "item_pineapple_shoot",
+    "tags": [
+      "Seed"
+    ],
+    "valueSource": null
+  },
+  "item_banana_seed": {
+    "name": "Banana Seed",
+    "description": "",
+    "type": "material",
+    "sprite": "i_seed_banana",
+    "restoreAmount": 0,
+    "equipSlot": "",
+    "value": null,
+    "autoSyncId": true,
+    "id": "item_banana_seed",
+    "tags": [
+      "Seed"
+    ],
+    "valueSource": null
+  },
+  "item_cherry_seed": {
+    "name": "Cherry Seed",
+    "description": "",
+    "type": "material",
+    "sprite": "i_seed_cherry",
+    "restoreAmount": 0,
+    "equipSlot": "",
+    "value": null,
+    "autoSyncId": true,
+    "id": "item_cherry_seed",
+    "tags": [
+      "Seed"
+    ],
+    "valueSource": null
+  },
+  "item_lemon_seed": {
+    "name": "Lemon Seed",
+    "description": "",
+    "type": "material",
+    "sprite": "i_seed_lemon",
+    "restoreAmount": 0,
+    "equipSlot": "",
+    "value": null,
+    "autoSyncId": true,
+    "id": "item_lemon_seed",
+    "tags": [
+      "Seed"
+    ],
+    "valueSource": null
+  },
+  "item_orange_seed": {
+    "name": "Orange Seed",
+    "description": "",
+    "type": "material",
+    "sprite": "i_seed_orange",
+    "restoreAmount": 0,
+    "equipSlot": "",
+    "value": null,
+    "autoSyncId": true,
+    "id": "item_orange_seed",
+    "tags": [
+      "Seed"
+    ],
+    "valueSource": null
   }
 }

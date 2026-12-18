@@ -1493,6 +1493,46 @@
       "item_darkmetal_katana": {
         "status": "live",
         "tier": 3
+      },
+      "item_redberry_seed": {
+        "status": "live",
+        "tier": 0
+      },
+      "item_blackberry_seed": {
+        "status": "live",
+        "tier": 2
+      },
+      "item_blueberry_seed": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_strawberry_seed": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_watermelon_seed": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_pineapple_shoot": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_banana_seed": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_cherry_seed": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_lemon_seed": {
+        "status": "live",
+        "tier": 3
+      },
+      "item_orange_seed": {
+        "status": "live",
+        "tier": 3
       }
     },
     "tokens": {
@@ -1530,8 +1570,7 @@
       },
       "token_wheat_field": {
         "status": "live",
-        "tier": 0,
-        "note": "Tier inferred (ledger first fill, to confirm): built at Construction 1 from camp materials (oak, stone, copper ingots, seeds the camp has)."
+        "tier": 0
       },
       "token_windmill": {
         "status": "live",
@@ -1766,11 +1805,6 @@
         "status": "live",
         "tier": 0,
         "note": "Tier inferred (ledger first fill, to confirm): part of a camp node's cycle (oak sapling and stump; the Coast's shrimp state; the old wheat stages)."
-      },
-      "token_herb_garden": {
-        "status": "live",
-        "tier": 2,
-        "note": "Plane 2 (owner 2026-10-30, ledger fix pack): built from fir; grows Lavender."
       },
       "token_well": {
         "status": "live",
@@ -2227,6 +2261,66 @@
         "catalogueId": "counting_house",
         "status": "live",
         "tier": 0
+      },
+      "token_potato_field": {
+        "status": "live",
+        "tier": 0
+      },
+      "token_carrot_field": {
+        "status": "live",
+        "tier": 2
+      },
+      "token_onion_field": {
+        "status": "live",
+        "tier": 2
+      },
+      "token_garlic_field": {
+        "status": "live",
+        "tier": 3
+      },
+      "token_tomato_field": {
+        "status": "live",
+        "tier": 3
+      },
+      "token_emberroot_field": {
+        "status": "live",
+        "tier": 3
+      },
+      "token_voidcap_field": {
+        "status": "live",
+        "tier": 3
+      },
+      "token_mint_garden": {
+        "status": "live",
+        "tier": 2
+      },
+      "token_rose_garden": {
+        "status": "live",
+        "tier": 3
+      },
+      "token_mandrake_garden": {
+        "status": "live",
+        "tier": 3
+      },
+      "token_moonpetal_garden": {
+        "status": "live",
+        "tier": 3
+      },
+      "token_starflower_garden": {
+        "status": "live",
+        "tier": 3
+      },
+      "token_cherry_orchard": {
+        "status": "live",
+        "tier": 3
+      },
+      "token_lemon_orchard": {
+        "status": "live",
+        "tier": 3
+      },
+      "token_orange_orchard": {
+        "status": "live",
+        "tier": 3
       }
     },
     "recipes": {
@@ -2973,6 +3067,58 @@
         "status": "live",
         "tier": 3
       },
+      "recipe_plant_redberry_bush": {
+        "status": "live",
+        "tier": 0
+      },
+      "recipe_plant_blackberry_bush": {
+        "status": "live",
+        "tier": 2
+      },
+      "recipe_plant_blueberry_bush": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_strawberry_bush": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_watermelon_patch": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_pineapple_bush": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_banana_tree": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_coconut_grove": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_grapevine": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_cherry_orchard": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_lemon_orchard": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_orange_orchard": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_apple_orchard": {
+        "status": "live",
+        "tier": 0
+      },
       "recipe_muily2pb": {
         "status": "live",
         "tier": 0,
@@ -2984,25 +3130,6 @@
         "note": "Tier inferred (ledger first fill, to confirm): follows what it makes (token_cooking_pot, Starter Camp)."
       },
       "recipe_muily2pd": {
-        "status": "live",
-        "tier": 0
-      },
-      "recipe_muil1w5z": {
-        "status": "live",
-        "tier": 0,
-        "note": "Tier inferred (ledger first fill, to confirm): follows what it makes (token_wheat_field, Starter Camp)."
-      },
-      "recipe_muil1w60": {
-        "status": "live",
-        "tier": 0,
-        "note": "Tier inferred (ledger first fill, to confirm): follows what it makes (token_apple_orchard, Starter Camp)."
-      },
-      "recipe_build_herb_garden": {
-        "status": "live",
-        "tier": 2,
-        "note": "Plane 2 (owner 2026-10-30, ledger fix pack): the Herb Garden is built from fir, so Lavender grows in plane 2."
-      },
-      "recipe_build_oak_forest": {
         "status": "live",
         "tier": 0
       },
@@ -3065,10 +3192,6 @@
         "status": "live",
         "tier": 3
       },
-      "recipe_build_fir_forest": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_build_logging_camp": {
         "status": "live",
         "tier": 0
@@ -3087,11 +3210,6 @@
         "status": "live",
         "tier": 0,
         "note": "Tier inferred (ledger first fill, to confirm): follows what it makes (token_farmstead, Starter Camp)."
-      },
-      "recipe_build_grapevine": {
-        "status": "live",
-        "tier": 2,
-        "note": "Plane 2 (ledger fix pack): plant the Yellowstone grapevine at home from its seeds."
       },
       "recipe_build_wild_hive": {
         "status": "live",
@@ -3177,31 +3295,6 @@
         "status": "live",
         "tier": 2,
         "note": "Builds a creature camp from its banner (brief 330 W6)."
-      },
-      "recipe_build_birch_forest": {
-        "status": "live",
-        "tier": 3,
-        "note": "Plant a forest from its seedlings (brief 330 W6), as the Fir Forest."
-      },
-      "recipe_build_maple_forest": {
-        "status": "live",
-        "tier": 3,
-        "note": "Plant a forest from its seedlings (brief 330 W6), as the Fir Forest."
-      },
-      "recipe_build_mahogany_forest": {
-        "status": "live",
-        "tier": 3,
-        "note": "Plant a forest from its seedlings (brief 330 W6), as the Fir Forest."
-      },
-      "recipe_build_cedar_forest": {
-        "status": "live",
-        "tier": 3,
-        "note": "Plant a forest from its seedlings (brief 330 W6), as the Fir Forest."
-      },
-      "recipe_build_ebony_forest": {
-        "status": "live",
-        "tier": 3,
-        "note": "Plant a forest from its seedlings (brief 330 W6), as the Fir Forest."
       },
       "recipe_build_master_smithy": {
         "status": "live",
@@ -3509,6 +3602,34 @@
         "tier": 3
       },
       "recipe_bait_from_anglerfish": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_oak_forest": {
+        "status": "live",
+        "tier": 0
+      },
+      "recipe_plant_fir_forest": {
+        "status": "live",
+        "tier": 2
+      },
+      "recipe_plant_birch_forest": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_maple_forest": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_cedar_forest": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_mahogany_forest": {
+        "status": "live",
+        "tier": 3
+      },
+      "recipe_plant_ebony_forest": {
         "status": "live",
         "tier": 3
       }
@@ -8027,6 +8148,149 @@
         },
         "autoSyncId": true,
         "id": "item_beef_wellington"
+      },
+      "item_flax_seed": {
+        "name": "Flax Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 0,
+          "note": "Planted on Farmland at Farming 3.",
+          "skill": "farming",
+          "level": 3
+        },
+        "autoSyncId": true,
+        "id": "item_flax_seed"
+      },
+      "item_sage_seed": {
+        "name": "Sage Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Planted on Farmland at Farming 20.",
+          "skill": "farming",
+          "level": 20
+        },
+        "autoSyncId": true,
+        "id": "item_sage_seed"
+      },
+      "item_nightshade_seed": {
+        "name": "Nightshade Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Planted on Farmland at Farming 35.",
+          "skill": "farming",
+          "level": 35
+        },
+        "autoSyncId": true,
+        "id": "item_nightshade_seed"
+      },
+      "item_chamomile_seed": {
+        "name": "Chamomile Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 1,
+          "note": "Planted on Farmland at Farming 8.",
+          "skill": "farming",
+          "level": 8
+        },
+        "autoSyncId": true,
+        "id": "item_chamomile_seed"
+      },
+      "item_foxglove_seed": {
+        "name": "Foxglove Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Planted on Farmland at Farming 25.",
+          "skill": "farming",
+          "level": 25
+        },
+        "autoSyncId": true,
+        "id": "item_foxglove_seed"
+      },
+      "item_wolfsbane_seed": {
+        "name": "Wolfsbane Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Planted on Farmland at Farming 46.",
+          "skill": "farming",
+          "level": 46
+        },
+        "autoSyncId": true,
+        "id": "item_wolfsbane_seed"
+      },
+      "item_frostfern_seed": {
+        "name": "Frostfern Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Planted on Farmland at Farming 55.",
+          "skill": "farming",
+          "level": 55
+        },
+        "autoSyncId": true,
+        "id": "item_frostfern_seed"
+      },
+      "item_ghost_orchid_seed": {
+        "name": "Ghost Orchid Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Planted on Farmland at Farming 70.",
+          "skill": "farming",
+          "level": 70
+        },
+        "autoSyncId": true,
+        "id": "item_ghost_orchid_seed"
+      },
+      "item_dragons_tongue_seed": {
+        "name": "Dragon's Tongue Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Planted on Farmland at Farming 85.",
+          "skill": "farming",
+          "level": 85
+        },
+        "autoSyncId": true,
+        "id": "item_dragons_tongue_seed"
+      },
+      "item_coffee_seed": {
+        "name": "Coffee Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Planted on Farmland at Farming 28.",
+          "skill": "farming",
+          "level": 28
+        },
+        "autoSyncId": true,
+        "id": "item_coffee_seed"
+      },
+      "item_sarsaparilla_seed": {
+        "name": "Sarsaparilla Seed",
+        "type": "material",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Planted on Farmland at Farming 34.",
+          "skill": "farming",
+          "level": 34
+        },
+        "autoSyncId": true,
+        "id": "item_sarsaparilla_seed"
       }
     },
     "tokens": {
@@ -8785,6 +9049,171 @@
         },
         "autoSyncId": true,
         "id": "token_basalt_quarry"
+      },
+      "token_flax_field": {
+        "name": "Flax Field",
+        "plan": {
+          "status": "planned",
+          "tier": 0,
+          "note": "Farming 3; gives Flax; grown on Farmland.",
+          "skill": "farming",
+          "level": 3,
+          "gives": [
+            "item_flax"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_flax_field"
+      },
+      "token_sage_garden": {
+        "name": "Sage Garden",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 20; gives Sage; grown on Farmland.",
+          "skill": "farming",
+          "level": 20,
+          "gives": [
+            "item_sage"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_sage_garden"
+      },
+      "token_nightshade_garden": {
+        "name": "Nightshade Garden",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 35; gives Nightshade; grown on Farmland.",
+          "skill": "farming",
+          "level": 35,
+          "gives": [
+            "item_nightshade"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_nightshade_garden"
+      },
+      "token_chamomile_garden": {
+        "name": "Chamomile Garden",
+        "plan": {
+          "status": "planned",
+          "tier": 1,
+          "note": "Farming 8; gives Chamomile; grown on Farmland.",
+          "skill": "farming",
+          "level": 8,
+          "gives": [
+            "item_chamomile"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_chamomile_garden"
+      },
+      "token_foxglove_garden": {
+        "name": "Foxglove Garden",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 25; gives Foxglove; grown on Farmland.",
+          "skill": "farming",
+          "level": 25,
+          "gives": [
+            "item_foxglove"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_foxglove_garden"
+      },
+      "token_wolfsbane_garden": {
+        "name": "Wolfsbane Garden",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 46; gives Wolfsbane; grown on Farmland.",
+          "skill": "farming",
+          "level": 46,
+          "gives": [
+            "item_wolfsbane"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_wolfsbane_garden"
+      },
+      "token_frostfern_garden": {
+        "name": "Frostfern Garden",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 55; gives Frostfern; grown on Farmland.",
+          "skill": "farming",
+          "level": 55,
+          "gives": [
+            "item_frostfern"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_frostfern_garden"
+      },
+      "token_ghost_orchid_garden": {
+        "name": "Ghost Orchid Garden",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 70; gives Ghost Orchid; grown on Farmland.",
+          "skill": "farming",
+          "level": 70,
+          "gives": [
+            "item_ghost_orchid"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_ghost_orchid_garden"
+      },
+      "token_dragons_tongue_garden": {
+        "name": "Dragon's Tongue Garden",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 85; gives Dragon's Tongue; grown on Farmland.",
+          "skill": "farming",
+          "level": 85,
+          "gives": [
+            "item_dragons_tongue"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_dragons_tongue_garden"
+      },
+      "token_coffee_bush": {
+        "name": "Coffee Bush",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 28; gives Coffee; grown on Farmland.",
+          "skill": "farming",
+          "level": 28,
+          "gives": [
+            "item_coffee"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_coffee_bush"
+      },
+      "token_sarsaparilla_garden": {
+        "name": "Sarsaparilla Garden",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Farming 34; gives Sarsaparilla Root; grown on Farmland.",
+          "skill": "farming",
+          "level": 34,
+          "gives": [
+            "item_sarsaparilla_root"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "token_sarsaparilla_garden"
       }
     },
     "recipes": [
