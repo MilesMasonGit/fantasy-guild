@@ -54,6 +54,14 @@ c=cp(w['starterCamp'])
 for t in c['tokens']:
     if t['typeId']=='token_wheat_field': t['typeId']='token_farmland'
 put('edit','starterCamp','starterCamp','The camp starts with a Farmland in place of the Field',c)
+# Herbs are Farming's out in the world too
+wd=cp(w['world'])
+for l in wd['lines']:
+    if l['id']=='herbs': assert l['skill']=='alchemy';l['skill']='farming'
+for k in wd['kits']:
+    if 'alchemy' in k['work']: k['work']['farming']=k['work'].get('farming',0)+k['work'].pop('alchemy')
+wd['specialties']=[x for x in wd['specialties'] if x!='alchemy']
+put('edit','world','world','Herbs places ask for Farming, the skill that picks them; the Wetland counts its Alchemy hero as a second farmer; no place specialises in Alchemy',wd)
 # Planned ones, so their art is on the board
 def stub(kind,i,v,n):
     if i in(T if kind=='token' else I): return
