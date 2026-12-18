@@ -7,6 +7,17 @@ session" the content roadmap has waited on since 4 Nov. The content agent turns 
 entries and the CMS pack (T-663 for steal tables, T-706 for the roster). Levels, stats, drop
 amounts and chances are the ledger's; enemy kinds and styles follow brief 740.*
 
+## The owner's review (2026-12-18)
+
+The owner went through the enemies on the board, "cut a lot and gave feedback related to the dragon sets". Drafted on the board; nothing is in a pack yet.
+
+- **Kept** (Looks right or Needs Art): Cow, Sheep, Chicken, Small and Greater Slime, Thorn, Water, Wind and Fire Elemental, Wolf and Wolf Alpha, Goblin and Goblin Chief, Bee, Spider, Wraith, Void Beast, with their camps and maps. Salamander was left unmarked and stays.
+- **Cut**: Frog and Toxic Frog, Sulphur Lizard and Big Lizard, Fire Elemental Chief, Bandit, Boar, Spider Queen, Rock Golem, Harpy, Bog Witch, Blue Drake and Drake Matriarch, Treant, Naga, Griffin, Minotaur and Minotaur Lord, Troll, Basilisk, Lich, Kraken, Phoenix, with their camps and maps; and the items **Hide** ("Should just drop Leather") and **Lizard Scale**.
+- **Dragons** (owner's note): "Should be Young/Elder/Wyrm variants of the four dragon colors." Twelve dragons; scales "should be a drop from Red Dragon enemies" and so for each colour. Content agent's calls: Young four levels under the Elder, the Wyrm four over (Green 36/40/44, Blue 60/64/68, Red 74/78/82, Black 88/92/96); **one Dragon Lair per colour** sending all three ages, with a Lair Map like every camp; the old Elder Dragon and Drake Matriarch go. The owner has drawn young, grown and wings-up dragons in green, blue and red; black is a recolour. ⚠️ No camp sends more than one kind of enemy today, though the camp's list allows it: unchecked.
+- **What the cuts touch**: Leather is dropped by Cows and Wolves (its tanning recipe goes; Parchment and the Wolf Hood take Leather); Elixir of Nimbleness takes a Feather and Elixir of Brambles a Green Scale in place of Lizard Scale. The cut camps stand in the world tables (`data/world.json`) and in some tests and saved-game fixtures: the pack must take them out of the tables, and the director is told at the Sync.
+- **Open with the owner**: the Queen Bee is cut while her Hive and its map are kept. The Phoenix Nest Map and Troll Bridge Map were marked Needs Art while their enemies and camps are cut; proposed cut.
+- ⚠️ **Thin stretch**: between Fire Elemental (17) and the first dragon (36) only the Spider (20) remains, and between the Green Wyrm (44) and the Blue dragons (60) only the Salamander (54). Chicken, Spider, Wraith and Salamander have no camp yet. Not padded.
+
 ## Rulings (owner 2026-11-25)
 
 1. **Three regular camps and one boss per tier** above Copper: Iron, Silver, Mythril, Gold,
