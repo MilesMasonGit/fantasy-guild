@@ -50,6 +50,8 @@ The same track for nodes and enemies, each boost reading for both:
 | 25, 50, 75 (majors) | a bigger **Speed** step: work time on a node, swing time against that enemy |
 | 99 (major) | **a mastery-only find**: a rare drop found only on a fully mastered kind (Heartwood from Oak, a trophy from a Wolf), new items by the content agent |
 
+> **Amended by the owner, 2026-12-18 (content review):** the find at 99 is no new item. "One per kind, but this should be a 1% chance to find the item that allows building/creating the token/node. This means that fully researching a node will make it easy to duplicate it as many times as you want." And: "Science doesn't need it's own Items/Tokens, sort of like Crime." So a fully mastered Oak Tree now and then gives an Oak Seedling, a Copper Ore Vein its Prospecting Map, a Wheat Field its seed, an enemy its camp's map. Which item each kind gives, and the kinds with none yet: [content_science.md](content_science.md).
+
 Sizes are the balancer's (the small steps about +1 % each, owner's example),
 inside mastery's share of the boost budget (BALANCE_RULES section 5).
 
