@@ -1,5 +1,12 @@
 Status: approved 2026-11-04, amended 2026-11-21 (Planned entries staged 2026-11-26 in the `2026-11-26-planned-*` packs, T-305; the owner reviews and Syncs)
 
+## The owner's review (2026-12-18)
+
+- **Agreed, most need art**: the five wood bows, the five crossbows, the six metal arrows, the Repeating Crossbow, Dragon Bow, Void Crossbow and Starfall Bow, and the Fire, Piercing, Lightning, Ice, Holy and Explosive Arrows.
+- **Cut**: the Shortbow, Hunting Bow, Longbow, Ranger's Bow, Frost Bow, Golden Bow, Moon Bow, Storm Bow and Siege Crossbow; the Poison and Shadow Arrows.
+- **"We'll need to add crossbow bolts and gem-tipped bolts as well."** Drafted: Copper 6, Iron 26, Mythril 46, Adamantine 66 and Darkmetal 86 Bolts (the metal's Ingot and a Feather, one level after their crossbow), and Topaz 31, Ruby 37, Sapphire 47, Emerald 52, Amethyst 67 and Diamond 87 Bolts (a metal Bolt and the cut gem). Recipes, levels and the gems' elements are the content agent's suggestions. ⚠️ Needs a rule: a crossbow takes only Bolts, a bow only Arrows. The special arrows are then for bows only.
+- **Effects are reviewed later** (owner), with the capes'.
+
 ## Draft for review, 2026-12-16 (overnight)
 
 *Proposals only: nothing here is agreed until the owner judges each entry on the Guild Art Board. The drafts themselves are in the night's file for the board (21 new, 16 changed, none cut).*
@@ -99,7 +106,7 @@ Tiers follow the 20-level rule; woods and metals open at the ladder's amended le
 
 ## Planning agent's calls
 
-- **Crossbows fire the same arrows**, with no separate bolts, so ammo doesn't double. Their job is **slow and strong**, against the bow's faster shots; the ledger sets the numbers.
+- ⚠️ *Replaced 2026-12-18: crossbows shoot Bolts (see the review at the top).* **Crossbows fire the same arrows**, with no separate bolts, so ammo doesn't double. Their job is **slow and strong**, against the bow's faster shots; the ledger sets the numbers.
 - **The bow keeps its own damage type**, as combat has it; plain arrows add Stab. Which bow carries which type is for the magical variants. *Amended 2026-11-21: bows mostly add Stab; only a few special bows carry an element.*
 - **Silver on the Mahogany Bow, gold on the Ebony Bow.** The Silver Arrow uses Fir, the wood open at that level.
 
