@@ -15,7 +15,15 @@ Status: approved 2026-11-04 (Planned entries staged 2026-11-26 in the `2026-11-2
 ## The owner's review (from 2026-12-18)
 
 - **Four special pieces came over from Crafting** (owner, 2026-12-18: "Should be a Tailor item"): the Bandit Mask (35; Wool Cloth, Hard Leather), Archer's Gloves (41; Silk Cloth, Hard Leather), Feathered Hat (54; Silk Cloth, Feather) and Marksman's Coat (55; Silk Cloth, Studded Leather). Levels and cloth are the content agent's call: each takes an open Tailor level and keeps one leather part, as the Hunter's Cloak does. Their effects are unchanged and read in code only.
-- The 56 Planned entries, these four and the Tailor's Shop are the board's review group.
+- **First pass over Tailor** (owner, 2026-12-18), from verdicts on the first two tiers, "interpreted to reflect the rest":
+  - **"Linen items should be called Fine instead"**: Fine Hood, Fine Robe. The fabric stays Linen; the other tiers keep Wool, Silk, Moon and Void.
+  - **"We should have Gloves not grips"** and **"just have slippers instead of soft boots"**: one pair of Gloves and one of Slippers per tier, for both sets. The Grips and Soft Boots are cut.
+  - **The Hat and the Tunic are cut, and there are two sets after all** (multiple choice): Magic is Hood and Robe; Stealth is a Bandana and a Vest, the content agent's suggested names, in the Hat's and Tunic's places and under their ids. Seven pieces a tier: Bandana, Hood, Gloves, Slippers, Robe, Vest, Cape.
+  - **Canvas and Sack are cut**; Sail and Drapes go with them (content agent's reading: nothing builds with them).
+  - **"Tailor will have many capes, that can benefit different combat styles"**: six new ones drafted beside the Hunter's Cloak, Shadow Cloak and Mage's Mantle, which get an effect: Squire's 14, Apprentice's 16, Duelist's 36, Ranger's Cloak 56, Knight's 75, Assassin's Shroud 93. ⚠️ Every cape effect is new and unchecked against the fight rules; the owner reviews them before anything goes to the director.
+  - **"I want one cape as the level 99 recipe for each skill, just like in Runescape. This will have very powerful effects."** Sixteen drafted, one per skill, made by the skill itself from a Void Cape and its finest work (multiple choice). Faith, Summoning, Crime and Science name their second ingredient at their own reviews. Cooking, Smithing, Crafting and Fletching already hold another recipe at 99, which stays beside the cape. Open: capes for the four combat styles, which have no recipes.
+  - Open Tailor levels: 6, 8, 12, 13, 15, 17 to 19, 21, 22, 26, 28, 32, 34, 37 to 39, 42, 46, 48, 52, 57 to 62, 66, 68, 72, 74, 76 to 82, 86, 88, 92, 94 to 98.
+- The board's review group is "Tailor and the capes" (83 entries).
 
 ## The shape
 
