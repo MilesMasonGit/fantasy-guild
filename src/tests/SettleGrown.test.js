@@ -311,7 +311,8 @@ describe('⭐ every Token a place is made with has room round it', () => {
         expect(pairs).toBeGreaterThan(1000);
     });
 
-    it('the guard, neutered: laid with no room, Tokens of the same places stand directly beside each other', () => {
+    it('the guard, neutered: laid with no room, Tokens of the same places stand within the gap, some directly beside each other', () => {
+        let within = 0;
         let touching = 0;
         for (const cell of cellsOfRings(1, 2, 3)) {
             const plan = placePlan(cell.id);
@@ -324,9 +325,12 @@ describe('⭐ every Token a place is made with has room round it', () => {
                 laying.entries.push({ typeId, role, count, biome: biome === 'null' ? null : biome });
             }
             const bare = layout(laying, { ...layoutOptions(laying, plan.seed), room: null });
+            within += besides(bare.nodes, MAP_GAP).length;
             touching += besides(bare.nodes, 1).length;
         }
-        expect(touching).toBeGreaterThan(5);
+        // ⚠️ Pairs within the gap run to a hundred and more; pairs that touch are a handful and move with the content.
+        expect(within).toBeGreaterThan(100);
+        expect(touching).toBeGreaterThan(0);
     });
 
     it('⭐ Forests the map lays side by side all reach their allowance; laid with no room, the same Forests and camps fall short', () => {

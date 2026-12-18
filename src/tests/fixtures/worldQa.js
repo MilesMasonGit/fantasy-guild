@@ -110,13 +110,10 @@ export function installRingStars() {
     return { success: true, added: Object.keys(qa.stars).length };
 }
 
-/** The specialty each kit's fixture place takes: its own line's skill. */
-const FIXTURE_SPECIALTY = Object.freeze({ highland: 'mining', woodland: 'forestry', plains: 'farming', wetland: 'alchemy', riverside: 'fishing' });
-
 /**
  * A ring-1 place of kit `kitId` that is on no world map, for looking at a written mat: the line
  * that leans most to the kit as its own (every origin of its ring-1 table), one origin blended in
- * from another line and the kit's specialty. Its seed differs each time, so a second press writes another layout.
+ * from another line, and its line's skill as its specialty. Its seed differs each time, so a second press writes another layout.
  */
 export function fixtureCell(kitId, { ring = 1 } = {}) {
     const tables = worldTables();
@@ -130,7 +127,7 @@ export function fixtureCell(kitId, { ring = 1 } = {}) {
     return {
         id: `qa_${kitId}`, q: 0, r: 0, ring, tier: ring, wedge: line.id, wild: false,
         seed: seedFromText(`qa|${kitId}|${n}`),
-        origins, kit: kitId, specialty: FIXTURE_SPECIALTY[kitId] || line.skill,
+        origins, kit: kitId, specialty: line.skill,
         requires: { items: [], skills: [] }, payFrom: [], extreme: null
     };
 }
