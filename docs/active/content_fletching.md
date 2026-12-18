@@ -6,6 +6,8 @@ Status: approved 2026-11-04, amended 2026-11-21 (Planned entries staged 2026-11-
 - **Cut**: the Shortbow, Hunting Bow, Longbow, Ranger's Bow, Frost Bow, Golden Bow, Moon Bow, Storm Bow and Siege Crossbow; the Poison and Shadow Arrows.
 - **"We'll need to add crossbow bolts and gem-tipped bolts as well."** Drafted: Copper 6, Iron 26, Mythril 46, Adamantine 66 and Darkmetal 86 Bolts (the metal's Ingot and a Feather, one level after their crossbow), and Topaz 31, Ruby 37, Sapphire 47, Emerald 52, Amethyst 67 and Diamond 87 Bolts (a metal Bolt and the cut gem). Recipes, levels and the gems' elements are the content agent's suggestions. ⚠️ Needs a rule: a crossbow takes only Bolts, a bow only Arrows. The special arrows are then for bows only.
 - **Effects are reviewed later** (owner), with the capes'.
+- **The eleven Bolts are agreed** (owner, same day), all needing art.
+- **Faith and Summoning wait** (owner): Faith for the effects review, Summoning for the enemies list; Crime too, tied to enemy spawners.
 
 ## Draft for review, 2026-12-16 (overnight)
 
