@@ -12,6 +12,11 @@ Status: approved 2026-11-04 (Planned entries staged 2026-11-26 in the `2026-11-2
 - **Three tiers of fabric.**
 - **Hat, chest, gloves and boots per tier for each of Magic and Stealth, and "capes as well, we'll have various cloaks that can occupy that slot too."**
 
+## The owner's review (from 2026-12-18)
+
+- **Four special pieces came over from Crafting** (owner, 2026-12-18: "Should be a Tailor item"): the Bandit Mask (35; Wool Cloth, Hard Leather), Archer's Gloves (41; Silk Cloth, Hard Leather), Feathered Hat (54; Silk Cloth, Feather) and Marksman's Coat (55; Silk Cloth, Studded Leather). Levels and cloth are the content agent's call: each takes an open Tailor level and keeps one leather part, as the Hunter's Cloak does. Their effects are unchanged and read in code only.
+- The 56 Planned entries, these four and the Tailor's Shop are the board's review group.
+
 ## The shape
 
 - **Fabrics**: Linen from Flax (Farming), Wool Cloth from Wool, Silk Cloth from Silk. Tiers 4 and 5 are Silk with Motes, so Enchanting feeds the top of Tailor.

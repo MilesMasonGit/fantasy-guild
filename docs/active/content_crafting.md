@@ -1,5 +1,14 @@
 Status: approved 2026-11-04 (Planned entries staged 2026-11-26 in the `2026-11-26-planned-*` packs, T-305; the owner reviews and Syncs)
 
+## The second look (owner, 2026-12-18)
+
+- **Agreed**: the four Dragonscale sets, the Hard Leather names, the Wolf Hood and Trail Boots, Planks at the Sawmill, the Tallow Candle and Sage Incense. Most need art.
+- **To Tailor** ("Should be a Tailor item"): the Bandit Mask, Archer's Gloves, Feathered Hat and Marksman's Coat. See [content_tailor.md](content_tailor.md).
+- **Cut**: the Quiver and the Spiked Shield.
+- **The Oak Plank stays** (the cut was refused). Like the other Planks it is Forestry work at the Sawmill, so it is made once the Sawmill stands (Construction 20); the Counting House still takes Oak Wood. ⚠️ Its one use left is the Guild Hall star Woodpile: it needs a job.
+- **Dragonscale wears the scale pictures** (owner: "Should already have art for the dragonscales"): Green, Blue and Red Dragonscale use the green, blue and red scales, the same picture as the Scale each is made from. Black is to draw.
+- **Open Crafting levels now**: 17, 20, 35, 36, 40, 48, 49, 92, 93.
+
 ## The review (owner, 2026-12-17)
 
 *On the Guild Art Board for the owner's second look; nothing here is in a CMS pack yet.*
