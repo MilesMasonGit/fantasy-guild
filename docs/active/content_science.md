@@ -3,7 +3,7 @@ Status: superseded 2026-11-28 by concept_science_mastery.md (levels 1 to 99, one
 ## The owner's review (2026-12-18)
 
 - **Science needs no items or Tokens of its own**, "sort of like Crime" (owner). What it has: the Laboratory (needs its own picture; it wears the Alchemy Table's), the University, the four better Laboratories still to draft, and the Science Cape.
-- **The find at mastery 99** (owner): "One per kind, but this should be a 1% chance to find the item that allows building/creating the token/node. This means that fully researching a node will make it easy to duplicate it as many times as you want." No new items. Whether the 1 % is of each study or of each time the kind is worked is open (content agent reads it as: when working it).
+- **The find at mastery 99** (owner): "One per kind, but this should be a 1% chance to find the item that allows building/creating the token/node. This means that fully researching a node will make it easy to duplicate it as many times as you want." No new items. **Rolled when a hero works the kind** (owner, same day), not when it is studied: for an enemy, when it is defeated.
 - **What each kind gives** (read from the recipes on main): a vein its Prospecting Map; a tree its Seedling; a Field, garden, bush, grove or orchard tree its seed; an enemy the map or parts of its camp.
 - ⚠️ **Kinds with nothing that builds them today**: Quartz Deposit, Clay Deposit, Marble Vein, Basalt Vein, Giant Mushroom, Fishing Spot, Coral Reef, Oyster Bed, Shark Waters, and the Small Slime (its Slime Puddle has no recipe). Each needs a building item (a map, a spore) or goes without a find: for the owner at the Mining, Fishing and enemies passes. Event Tokens (comets, Geode, Fossil Bed) have no mastery.
 
