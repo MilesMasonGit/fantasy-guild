@@ -3498,16 +3498,23 @@
   "item_milk": {
     "name": "Milk",
     "description": "",
-    "type": "material",
+    "type": "drink",
     "sprite": "i_water",
     "restoreAmount": 0,
-    "equipSlot": "",
+    "equipSlot": "drink",
     "value": null,
     "valueSource": null,
     "autoSyncId": true,
     "id": "item_milk",
     "tags": [
+      "Drink",
       "Dairy"
+    ],
+    "effects": [
+      {
+        "effectId": "effect_milk_drink",
+        "scale": 1
+      }
     ]
   },
   "item_baked_potato": {
@@ -3614,7 +3621,7 @@
     ]
   },
   "item_cherry_cordial": {
-    "name": "Cherry Cordial",
+    "name": "Cherry Juice",
     "description": "",
     "type": "drink",
     "sprite": "i_apple_juice",
@@ -3861,7 +3868,7 @@
     "name": "Mead",
     "description": "",
     "type": "drink",
-    "sprite": "i_beer",
+    "sprite": "i_potion_wine_yellow",
     "restoreAmount": 0,
     "equipSlot": "drink",
     "value": 21,

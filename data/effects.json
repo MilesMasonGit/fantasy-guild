@@ -1268,32 +1268,6 @@
     "autoSyncId": true,
     "id": "effect_water_drink"
   },
-  "effect_orchard_hands": {
-    "name": "Orchard Hands",
-    "statements": [
-      {
-        "id": "stm_s8_orchard_hands",
-        "keyword": "provides",
-        "payload": {
-          "type": "YIELD",
-          "bucket": "percentage",
-          "value": 0.15,
-          "category": "farming"
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": null,
-        "when": null,
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_orchard_hands"
-  },
   "effect_apple_juice_drink": {
     "name": "Apple Juice Drink",
     "statements": [
@@ -1301,7 +1275,7 @@
         "id": "stm_s8_apple_juice_drink",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_orchard_hands",
+          "effectId": "effect_taming_draught",
           "scale": 1,
           "durationMs": 0,
           "forCycle": true,
@@ -1317,39 +1291,14 @@
         },
         "when": {
           "event": "WORK_START",
-          "scope": "self"
+          "scope": "self",
+          "skill": "farming"
         },
         "upkeep": null
       }
     ],
     "autoSyncId": true,
     "id": "effect_apple_juice_drink"
-  },
-  "effect_zest": {
-    "name": "Zest",
-    "statements": [
-      {
-        "id": "stm_s8_zest",
-        "keyword": "provides",
-        "payload": {
-          "type": "YIELD",
-          "bucket": "percentage",
-          "value": 0.2,
-          "category": "forestry"
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": null,
-        "when": null,
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_zest"
   },
   "effect_lemonade_drink": {
     "name": "Lemonade Drink",
@@ -1358,7 +1307,7 @@
         "id": "stm_s8_lemonade_drink",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_zest",
+          "effectId": "effect_construction_draught",
           "scale": 1,
           "durationMs": 0,
           "forCycle": true,
@@ -1374,38 +1323,14 @@
         },
         "when": {
           "event": "WORK_START",
-          "scope": "self"
+          "scope": "self",
+          "skill": "construction"
         },
         "upkeep": null
       }
     ],
     "autoSyncId": true,
     "id": "effect_lemonade_drink"
-  },
-  "effect_merry": {
-    "name": "Merry",
-    "statements": [
-      {
-        "id": "stm_s8_merry",
-        "keyword": "provides",
-        "payload": {
-          "type": "XP_BONUS",
-          "bucket": "percentage",
-          "value": 0.1
-        },
-        "chargeDelta": 0,
-        "to": {
-          "mode": "all",
-          "value": ""
-        },
-        "reach": "nearby",
-        "target": null,
-        "when": null,
-        "upkeep": null
-      }
-    ],
-    "autoSyncId": true,
-    "id": "effect_merry"
   },
   "effect_beer_drink": {
     "name": "Beer Drink",
@@ -1414,7 +1339,7 @@
         "id": "stm_s8_beer_drink",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_merry",
+          "effectId": "effect_mining_draught",
           "scale": 1,
           "durationMs": 0,
           "forCycle": true,
@@ -1430,7 +1355,8 @@
         },
         "when": {
           "event": "WORK_START",
-          "scope": "self"
+          "scope": "self",
+          "skill": "mining"
         },
         "upkeep": null
       }
@@ -2161,7 +2087,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.1,
+          "value": 0.05,
           "category": "forestry"
         },
         "chargeDelta": 0,
@@ -2202,7 +2128,8 @@
         },
         "when": {
           "event": "WORK_START",
-          "scope": "self"
+          "scope": "self",
+          "skill": "forestry"
         },
         "upkeep": null
       }
@@ -2219,7 +2146,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "cooking"
         },
         "chargeDelta": 0,
@@ -2245,7 +2172,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "melee"
         },
         "chargeDelta": 0,
@@ -2263,13 +2190,13 @@
     "id": "effect_melee_draught"
   },
   "effect_cherry_cordial_drink": {
-    "name": "Cherry Cordial Drink",
+    "name": "Cherry Juice Drink",
     "statements": [
       {
         "id": "stm_cherry_cordial_drink",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_melee_draught",
+          "effectId": "effect_cooking_draught",
           "scale": 1,
           "durationMs": 0,
           "forCycle": true,
@@ -2286,7 +2213,8 @@
         },
         "when": {
           "event": "WORK_START",
-          "scope": "self"
+          "scope": "self",
+          "skill": "cooking"
         },
         "upkeep": null
       }
@@ -2303,7 +2231,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "crafting"
         },
         "chargeDelta": 0,
@@ -2329,7 +2257,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "smithing"
         },
         "chargeDelta": 0,
@@ -2355,7 +2283,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "ranged"
         },
         "chargeDelta": 0,
@@ -2381,7 +2309,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "construction"
         },
         "chargeDelta": 0,
@@ -2407,7 +2335,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "magic"
         },
         "chargeDelta": 0,
@@ -2433,7 +2361,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "stealth"
         },
         "chargeDelta": 0,
@@ -2459,7 +2387,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "science"
         },
         "chargeDelta": 0,
@@ -2483,7 +2411,7 @@
         "id": "stm_orange_juice_drink",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_science_draught",
+          "effectId": "effect_fletching_draught",
           "scale": 1,
           "durationMs": 0,
           "forCycle": true,
@@ -2500,7 +2428,8 @@
         },
         "when": {
           "event": "WORK_START",
-          "scope": "self"
+          "scope": "self",
+          "skill": "fletching"
         },
         "upkeep": null
       }
@@ -2517,7 +2446,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "faith"
         },
         "chargeDelta": 0,
@@ -2541,7 +2470,7 @@
         "id": "stm_lavender_tea_drink",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_faith_draught",
+          "effectId": "effect_crafting_draught",
           "scale": 1,
           "durationMs": 0,
           "forCycle": true,
@@ -2558,7 +2487,8 @@
         },
         "when": {
           "event": "WORK_START",
-          "scope": "self"
+          "scope": "self",
+          "skill": "crafting"
         },
         "upkeep": null
       }
@@ -2575,7 +2505,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "enchanting"
         },
         "chargeDelta": 0,
@@ -2616,7 +2546,8 @@
         },
         "when": {
           "event": "WORK_START",
-          "scope": "self"
+          "scope": "self",
+          "skill": "enchanting"
         },
         "upkeep": null
       }
@@ -2633,7 +2564,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "crime"
         },
         "chargeDelta": 0,
@@ -2659,7 +2590,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "farming"
         },
         "chargeDelta": 0,
@@ -2683,11 +2614,11 @@
         "id": "stm_banana_smoothie_drink",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_taming_draught",
+          "effectId": "effect_ranged_draught",
           "scale": 1,
           "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
+          "chance": 100,
+          "forFight": true
         },
         "chargeDelta": 0,
         "to": {
@@ -2699,8 +2630,8 @@
           "role": "actor"
         },
         "when": {
-          "event": "WORK_START",
-          "scope": "self"
+          "event": "COMBAT_ENGAGED",
+          "scope": "nearby"
         },
         "upkeep": null
       }
@@ -2717,7 +2648,7 @@
         "payload": {
           "type": "XP_BONUS",
           "bucket": "percentage",
-          "value": 0.15,
+          "value": 0.05,
           "category": "summoning"
         },
         "chargeDelta": 0,
@@ -2758,7 +2689,8 @@
         },
         "when": {
           "event": "WORK_START",
-          "scope": "self"
+          "scope": "self",
+          "skill": "summoning"
         },
         "upkeep": null
       }
@@ -2773,7 +2705,7 @@
         "id": "stm_watermelon_cooler_drink",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_merry",
+          "effectId": "effect_crime_draught",
           "scale": 1,
           "durationMs": 0,
           "forCycle": true,
@@ -2790,7 +2722,8 @@
         },
         "when": {
           "event": "WORK_START",
-          "scope": "self"
+          "scope": "self",
+          "skill": "crime"
         },
         "upkeep": null
       }
@@ -2805,11 +2738,11 @@
         "id": "stm_mead_drink",
         "keyword": "applies",
         "payload": {
-          "effectId": "effect_merry",
+          "effectId": "effect_magic_draught",
           "scale": 1,
           "durationMs": 0,
-          "forCycle": true,
-          "chance": 100
+          "chance": 100,
+          "forFight": true
         },
         "chargeDelta": 0,
         "to": {
@@ -2821,8 +2754,8 @@
           "role": "actor"
         },
         "when": {
-          "event": "WORK_START",
-          "scope": "self"
+          "event": "COMBAT_ENGAGED",
+          "scope": "nearby"
         },
         "upkeep": null
       }
@@ -5585,5 +5518,89 @@
     ],
     "autoSyncId": true,
     "id": "effect_katana"
+  },
+  "effect_mining_draught": {
+    "name": "Mining Draught",
+    "statements": [
+      {
+        "id": "stm_mining_draught",
+        "keyword": "provides",
+        "payload": {
+          "type": "XP_BONUS",
+          "bucket": "percentage",
+          "value": 0.05,
+          "category": "mining"
+        },
+        "chargeDelta": 0,
+        "to": {
+          "mode": "all",
+          "value": ""
+        },
+        "reach": "nearby",
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_mining_draught"
+  },
+  "effect_fletching_draught": {
+    "name": "Fletching Draught",
+    "statements": [
+      {
+        "id": "stm_fletching_draught",
+        "keyword": "provides",
+        "payload": {
+          "type": "XP_BONUS",
+          "bucket": "percentage",
+          "value": 0.05,
+          "category": "fletching"
+        },
+        "chargeDelta": 0,
+        "to": {
+          "mode": "all",
+          "value": ""
+        },
+        "reach": "nearby",
+        "target": null,
+        "when": null,
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_fletching_draught"
+  },
+  "effect_milk_drink": {
+    "name": "Milk Drink",
+    "statements": [
+      {
+        "id": "stm_milk_drink",
+        "keyword": "applies",
+        "payload": {
+          "effectId": "effect_melee_draught",
+          "scale": 1,
+          "durationMs": 0,
+          "chance": 100,
+          "forFight": true
+        },
+        "chargeDelta": 0,
+        "to": {
+          "mode": "all",
+          "value": ""
+        },
+        "reach": "nearby",
+        "target": {
+          "role": "actor"
+        },
+        "when": {
+          "event": "COMBAT_ENGAGED",
+          "scope": "nearby"
+        },
+        "upkeep": null
+      }
+    ],
+    "autoSyncId": true,
+    "id": "effect_milk_drink"
   }
 }
