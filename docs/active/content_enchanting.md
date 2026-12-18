@@ -4,6 +4,13 @@ Status: approved 2026-11-04, amended 2026-11-21 (Planned entries staged 2026-11-
 
 *Part of session 7 of [concept_content_roadmap.md](concept_content_roadmap.md), brought forward by the owner. Planning agent's list from the owner's answers, 2026-11-04. Names and rough levels are decided here; damage, quantities, times and prices are the ledger's.*
 
+## The owner's review (2026-12-18)
+
+- **All agreed, all needing art** (owner: "mark all of those as needs art"): the Wands, Tomes, Staffs, Warded Chestplates, Enchanted jewellery, the Enchanter's Tower and the Enchanting Cape. The content agent set the Needs Art verdicts on the board at the owner's word.
+- **"We'll also need to add the motes, probably have Lesser, Greater, and Pure versions of them."** Eighteen Motes: the six planned ones become Lesser (ids kept), and a Greater and a Pure of each are drafted. Content agent's call for the pack: Lesser in the Novice and Adept tiers, Greater in Expert and Master, Pure in Grandmaster and the Enchanting Cape; each grade from a stronger Leyline.
+- ⚠️ **Still to draft**: the Leyline Tokens (now up to three grades of six). **For the balancer**: Enchanted jewellery opens at 43 to 77, below the plain pieces it is made from (50 to 91). **Against the 2 to 3 ingredient rule**: Staffs from the Adept tier take four or five; the owner left them.
+- **Effects are reviewed later**, with the capes' and bolts'.
+
 ## The owner's rulings (2026-11-04)
 
 - **Enchanting makes "tiered Wands and Staffs, as well as enchanting jewelry (made by crafting) and magic gear (made by Tailor)."** Space stays open for "other special weapons (such as a Flame Sword for Melee heroes)".
