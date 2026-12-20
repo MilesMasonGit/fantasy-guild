@@ -7,6 +7,46 @@ session" the content roadmap has waited on since 4 Nov. The content agent turns 
 entries and the CMS pack (T-663 for steal tables, T-706 for the roster). Levels, stats, drop
 amounts and chances are the ledger's; enemy kinds and styles follow brief 740.*
 
+## Enemy chains (2026-12-20, draft for the owner to cut)
+
+The owner: "take a deep dive into our whole item/token/enemy ecosystem, and develop a variety of tokens and enemies that have supply chains that cross multiple skills. Dream big, as we can always cut things that don't work later." And: an item dropped only by an early enemy is fine, since the player can always go back; crafting components for skills like Enchanting will often be enemy drops ("Ectoplasm might be used in Faith or Enchanting recipes").
+
+Drafted on the board by `.claude/skills/content/mk_enemy_chains.py` (review group "Enemy chains", 131 entries). Every enemy has a camp and a camp map. Nothing here is agreed.
+
+| Enemy (level), camp | Drops | Where the drops go |
+|---|---|---|
+| Chicken (2), Chicken Coop | Feather, Raw Chicken, Egg | Fletching, Cooking, Tailor, Alchemy (as planned) |
+| Restless Scarecrow (7), Old Field | Straw; Wheat, Flax and Chamomile Seed | Straw Hat (Tailor, helps Farming), Scarecrow (Construction, crops grow faster) |
+| Cave Bat (9), Bat Cave | Bat Wing, Guano | Night Eye Draught (Alchemy); Fertiliser (Crafting, for Farming); Black Powder |
+| Stag (11), Deer Glade | Antler, Game Meat, Leather, Sage Seed | Antler Charm (Crafting, for Ranged), Faith |
+| Skeleton (14), Old Graveyard | Bones, Skull, Nightshade Seed | Skull Candle (Crafting, a Faith offering), Dark Tome, a summon |
+| Giant Crab (16), Crab Rocks | Raw Crab, Crab Shell, Seaweed, Pearl | Crab Cakes (Cooking), Shell Shield (Crafting), two elixirs' Seaweed and Pearl |
+| Spider (20), Spider Nest | Silk, Venom | the Silk set (Tailor); Venom Arrow (Fletching), poisons (Alchemy) |
+| Bear (23), Bear Cave | Bear Pelt, Bear Claw, Game Meat, Honey, Sarsaparilla Seed | Fur Cloak (Tailor), Claw Necklace (Crafting) |
+| Viper (26), Snake Pit | Snakeskin, Venom, Egg, Foxglove Seed | Snakeskin Boots (Crafting) |
+| Sporeling (28), Mushroom Ring | Mushroom, Giant Spore, Glowcap | plants the Giant Mushroom (Forestry); Glow Lure (Fishing); Lantern Post (Construction) |
+| Mountain Ram (31), Ram's Ledge | Ram Horn, Wool, Milk | War Horn (Crafting, for a fighting party) |
+| Will-o'-Wisp (34), Marsh Lights | Wisp Light, Light Mote | Holy Arrow (Fletching), Spirit Lantern (Crafting), Greater Light Mote (Enchanting) |
+| Wraith (36), Haunted Ruin | Ectoplasm, Ghost Orchid Seed, Dark Mote | Ghostly Cloak (Tailor), Faith, Enchanting, Alchemy |
+| Mimic (44), Forgotten Chest | Old Key, a cut gem, Gold Ore | Strongbox (Construction, a bigger Bank; gives Oak Plank a job), the Crime Cape |
+| Imp (48), Brimstone Vent | Brimstone, Coffee Seed, Fire Mote | Black Powder (Alchemy: Guano, Charcoal, Brimstone) into Explosive Arrow (Fletching) and Blasting Charge (Crafting, for Mining) |
+| Gargoyle (50), Ruined Chapel | Stone Heart, Marble, Basalt | Guardian Statue (Construction), a summon |
+| Haunted Book (52), Lost Library | Arcane Page, Blank Book, Parchment | the high Tomes (Enchanting), Faith, the Science Cape |
+| Salamander (54), Lava Pool | Salamander Skin, Fire Mote | Smith's Gloves (Crafting, helps Smithing), Fireward |
+| Yeti (58), Ice Cave | Yeti Fur, Frost Shard, Frostfern Seed | Snow Cloak (Tailor), Ice Cream (Cooking), Ice Staffs and Ice Arrow |
+| Werewolf (66), Moonlit Clearing | Silver Fur, Moon Fang, Wolfsbane Seed | the Moon set (Tailor), Moon Fang Amulet (Crafting), Full Moon (Faith) |
+| Mammoth (72), Frozen Plain | Ivory, Mammoth Meat, Bones | Ivory Ring (Crafting), the Master Wand, Mammoth Roast (Cooking) |
+| Slimes | Slime Gel | Glue (Crafting) |
+| the four Elementals | their Lesser Mote, now and then | a second Mote source beside the Leyline |
+| Void Beast (85) | Void Essence, Voidcap Spores | the Void set, Pure Dark Mote, Crescent Moon |
+| the dragons | Dragon Bones; a rare Dragon Egg from Wyrms; Dragon's Tongue Seed from red and black | Dragon Skull Trophy (Construction), Faith, the Dragon Bow; the Egg calls a Summoned Dragon |
+
+- **Herb seeds get a source**: ten of the eleven sourceless seeds now drop from a fitting enemy (Mint Seed excepted: not checked).
+- **"Goes into" lines naming recipes that exist are proposals only**: no agreed recipe is changed yet. Changed in the drafts: Holy Arrow (takes Wisp Light; it had no recipe) and Explosive Arrow (Black Powder for Emberroot).
+- ⚠️ **Need a rule the game may not have**: Fertiliser and Blasting Charge (an item used on a crop or vein), the War Horn (a held item that helps the rest of the party). Effects wait for the effects review.
+- ⚠️ **Crafting has no free level left**, so its thirteen new pieces share levels with others; the balancer places them.
+- New summons suggested by the chains (Bat, Skeleton, Gargoyle, Dragon) replace the five lost to the cuts: for the Summoning review.
+
 ## Drops review (2026-12-20)
 
 The owner: "creating enemies based off drops we need to provide. Dragons are a good example, as they are the primary source of Dragonscales and Dragon Bones. Another example would be Chickens and Eggs." This is the list of items that need an enemy as their source, read from the board after the cuts; enemies are added from it next.
