@@ -7,6 +7,40 @@ session" the content roadmap has waited on since 4 Nov. The content agent turns 
 entries and the CMS pack (T-663 for steal tables, T-706 for the roster). Levels, stats, drop
 amounts and chances are the ledger's; enemy kinds and styles follow brief 740.*
 
+## Drops review (2026-12-20)
+
+The owner: "creating enemies based off drops we need to provide. Dragons are a good example, as they are the primary source of Dragonscales and Dragon Bones. Another example would be Chickens and Eggs." This is the list of items that need an enemy as their source, read from the board after the cuts; enemies are added from it next.
+
+**Needed, and no enemy in the game drops it yet**
+
+| Item | Who uses it | Planned source |
+|---|---|---|
+| Feather | 22 recipes, levels 3 to 89: every arrow and bolt, Feathered Hat, Apprentice's Cape, two elixirs, Fly Lure | Chicken (2), Planned, no camp |
+| Raw Chicken | Roast Chicken, Chicken Soup, Honey Chicken (Cooking 39 to 55) | Chicken |
+| Egg | Omelette, Carrot Cake, Pancakes (Cooking 9 to 46) | Chicken |
+| Silk | Silk Cloth (Tailor 40) and the eight Silk pieces | Spider (20), Planned, no camp |
+| Green, Blue, Red, Black Scale | the four Dragonscale sets, three elixirs, two blessings, the Dragon Bow | the twelve dragons, drafted |
+| Dragon Bones | nothing yet: a new item, the owner's | dragons |
+
+**Dropped today, but only by early enemies while recipes need it far later**
+
+| Item | Dropped by | Needed up to |
+|---|---|---|
+| Leather | Cow (1), Wolf (4) | Crafting 33 directly, then Hard and Studded Leather into the 40s |
+| Bones | Cow, Sheep, Goblin, Wolves, Void Beast | Wolf Hood 12, Elixir of Valor 18, the Composter |
+| Raw Beef | Cow (1) | Cooking and Alchemy to 88 |
+| Milk | Cow (1) | Cooking to 69 |
+| Game Meat | Wolf (4), Wolf Alpha (10) | Full Moon blessing at 70 |
+| Wool | Sheep (1) | Wool Cloth 15 to 20 |
+
+Honey and Beeswax Comb come from Bees and from farming, so they are covered.
+
+**Enemies kept whose own drop has no item or job**: Wraith (Ectoplasm), Salamander (Salamander Skin), Spider's second drop (Spider Fang). The Void Beast drops only Bones. Slimes, elementals and Goblins drop gathered goods, a second source, which is fine.
+
+**No source at all, though not an enemy's by nature**: the eleven herb seeds (Chamomile to Dragon's Tongue), Flax Seed, Coffee Seed, Seaweed. Enemy drops are one way to give seeds a source.
+
+⚠️ **Summoning**: five summons copy cut enemies (Frog, Treant, Rock Golem, Troll, Phoenix) and the Summoned Blue Dragon needs a place among the twelve; for the Summoning review.
+
 ## The owner's review (2026-12-18)
 
 The owner went through the enemies on the board, "cut a lot and gave feedback related to the dragon sets". Drafted on the board; nothing is in a pack yet.
