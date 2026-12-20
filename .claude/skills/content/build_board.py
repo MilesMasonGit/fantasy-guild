@@ -142,6 +142,20 @@ def apply_drafts(doc_, view, by_id, files, ship):
         v['needsArt'] = not free and (v['art'] in ('N', 'A') or not v.get('sprite'))
     view.extend(added.values())
     by_id.update(added)
+    # A new entry's ingredients and gifts are links on the other entries' cards too.
+    for v in added.values():
+        for x, _ in (v.get('recipes') or [{}])[0].get('inputs', []):
+            if x not in by_id:
+                sys.exit(f"build_board: draft {v['id']} is made with {x}, which is not on the board")
+            if v['id'] not in lst(by_id[x].get('uses')):
+                by_id[x]['uses'] = lst(by_id[x].get('uses')) + [v['id']]
+    for d in lst(doc_.get('drafts')):
+        if d['op'] != 'new' or not d.get('drops'):
+            continue
+        for x, chance in d['drops']:
+            if x in by_id and by_id[x]['cat'] == 'item' and not any(s['from'] == d['id'] for s in by_id[x].setdefault('from', [])):
+                by_id[x]['from'].append({'how': 'rare' if chance in ('rare', 'ultra') else 'drop' if d.get('type') == 'Enemy' else 'gather',
+                                         'from': d['id'], 'skill': d['skill'], 'level': d.get('level')})
     # Only now, since a look may start from another proposal.
     for v, ref in based:
         base = by_id[ref].get('sprite') if ref else None
@@ -567,6 +581,12 @@ def main():
                 v['adaptFrom'], v['adaptSprite'] = sid, ship(sid)
 
     drafts = read(doc('content_drafts.json')) if os.path.exists(doc('content_drafts.json')) else {}
+    # The supply chain overhaul's proposals are kept in a file of their own (mk_overhaul.py).
+    if os.path.exists(doc('content_drafts_overhaul.json')):
+        more = read(doc('content_drafts_overhaul.json'))
+        drafts.setdefault('drafts', []).extend(more['drafts'])
+        ids = lst((drafts.get('review') or {}).get('ids'))
+        drafts['review'] = dict(more['review'], ids=ids + [i for i in more['review']['ids'] if i not in set(ids)])
     apply_drafts(drafts, view, by_id, files, ship)
 
     names = {v['id']: v['name'] for v in view}

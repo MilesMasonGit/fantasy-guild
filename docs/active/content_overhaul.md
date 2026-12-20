@@ -1,0 +1,72 @@
+Status: draft (2026-12-20). Nothing here is agreed: it is a pile to cut from.
+
+# Supply chain overhaul
+
+The owner, 2026-12-20: "I want you to completely overhaul our supply chains, using our existing
+structure as the foundation. Invent new items/equipment/consumables, develop their inputs, expand the
+supply chains, create ultra-rare items that only drop 0.1% of the time from dangerous enemies, ensure
+that later stage items have complex and expensive supply chains. I want you to 10x our existing content.
+[...] Once we're done, we'll pair things down to what makes thematic sense, and reduce overcomplication."
+
+## What was made
+
+9,829 new entries, beside about 1,050 the game and the plan already had. All of them are proposals on
+the Guild Art Board, under the review group "Supply chain overhaul". None is in the catalogue, the CMS
+or a pack.
+
+They were written in three waves, each built on the one before, so a finished piece sits three or four
+steps from its source.
+
+| Wave | What | Entries |
+|---|---|---|
+| 1. Raw things | 148 enemies with their camps and drops; places to mine; trees and wild places; waters; plants and animal pens | 1,911 |
+| 2. Parts | Metal (347), stone, gems, glass and clay (322), wood, resin, paper and fuel (290), fibre, leather and dye (294), reagents and magic parts (296), kitchen staples (291) | 1,840 |
+| 3. Finished goods | Melee weapons (402), metal armour (423), tools (381), jewellery (397), leather and creature gear (381), Tailor (465), Fletching (376), Enchanting (406), Alchemy (403), meals (461), drinks, baking and feasts (417), Construction (421), Faith, Crime and Science (420), Summoning (380), special places (345) | 6,078 |
+
+- **0.1 % finds**: 141 items are a 0.1 % drop or find. Their cards carry a "Rarity" line. 827 other
+  entries are built on one of them, directly or through a part made from one.
+- **Depth**: counting only the new steps, 955 made things are one step from a raw thing, 1,402 two,
+  1,741 three, 1,314 four, 949 five and 1,500 six or more.
+- **Cost by level**: of the 7,861 entries that are made from something, 360 take one input, 2,209 two,
+  3,741 three, 1,252 four and 299 five or more. From level 60 up nearly every piece takes three to five,
+  and the best pieces at 90 and up are built from other finished or legendary parts.
+- **Special places** (new, the owner has not seen the idea): 60 places a guild opens with a key, map,
+  lure or expedition kit assembled from several skills' goods: dungeons, far places, festivals, trade
+  caravans, giant versions of existing creatures.
+
+## What is not checked
+
+- **Rules the game may not have**: 736 entries say so on their cards ("needs a rule"). The big groups:
+  keys that open places, lures that change what a camp sends, gear for summons and mounts, effects on
+  the whole party or guild, set bonuses, Bank room per kind of item, housing more heroes, transmuting
+  one material into another, heists that pay a treasure, treasure maps that place a cache. The owner
+  reviews new mechanics before anything goes to the director.
+- **Effects** were written one sentence each and not weighed against each other. The effects review
+  comes later (owner).
+- **Levels** are intended places only. A script raised any piece to the level of its dearest input, so
+  some sit later than they read. Levels and amounts are the balancer's.
+- **Overlap**: the fifteen wave 3 writers worked at once. Ids and names do not clash, but themes do:
+  jewellery turns up in five files, bags in three, banners and lanterns in two, fur hoods beside fur
+  capes. One owner per kind of thing is the first cut to make.
+- **Loose ends**:
+  - 29 of the 0.1 % finds from the special places are used by nothing yet (crowns and hearts meant as
+    trophies or for a later use).
+  - Raw Mutton names the Sheep and Dragon Tail names the young Blue, Red and Black Dragons as its source;
+    those entries already exist, so the drop is written on the item's card only.
+  - No enemy or pen gives pork or duck.
+  - Ballista parts (Fletching) have no building to go into.
+  - Collection Plate and Temple Gold Plate say they can be melted down; no recipe does it.
+
+## Where it lives
+
+- `docs/active/content_drafts_overhaul.json`: every proposal, one per line, each with a `part` field
+  naming the working file it came from (for example `goods_tailor`). The board builder reads it beside
+  `content_drafts.json`.
+- `.claude/skills/content/mk_overhaul.py` wrote that file from the working files. The working files and
+  the writers' own generator scripts were in a session scratchpad and are not kept; the proposals file
+  is the record.
+
+## Next
+
+The owner pares it down on the board, skill by skill, to what makes thematic sense. What survives goes
+into the catalogue and then into packs, one skill at a time, as before.
