@@ -36,6 +36,51 @@ body { margin: 0 } img { max-width: 100% }
   --ok: #5cc187; --change: #e2a640; --cut: #ee7066;
   --check-a: #222938; --check-b: #2a3243; --darkmetal: #8a83b0; color-scheme: dark }
 
+/* The pass: one entry at a time, what it is made from on its left, what it feeds on its right. */
+body[data-view="pass"] .wrap { max-width: 1680px }
+body[data-view="pass"] .top .sub, body[data-view="pass"] #proto { display: none }
+.pbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block: 8px }
+.pbar .pcount { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: auto }
+.pbar .pcount b { color: var(--ink) }
+.pass { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 12px; height: calc(100vh - 170px); min-height: 420px }
+.plist { overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface) }
+.prow { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; border: 0; border-left: 4px solid transparent; border-bottom: 1px solid var(--line);
+  background: transparent; color: var(--ink); padding: 5px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.prow small { color: var(--muted); margin-left: 6px }
+.prow.cur { background: var(--sunk); font-weight: 600 }
+.prow.v-ok, .pchip.v-ok { border-left-color: var(--ok) } .prow.v-change, .pchip.v-change { border-left-color: var(--change) } .prow.v-cut, .pchip.v-cut { border-left-color: var(--cut) }
+.prow.v-cut, .pchip.v-cut .pn { text-decoration: line-through; color: var(--muted) }
+.pmore { padding: 6px 8px; font-size: 12px; color: var(--muted) }
+.pfocus { overflow-y: auto; display: flex; flex-direction: column; gap: 10px }
+.pnav { display: flex; gap: 8px; align-items: center } .pnav .pos { font-family: var(--mono); font-size: 12px; color: var(--muted) }
+.pchain { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(300px, 1.25fr) minmax(190px, 1fr); gap: 12px; align-items: start }
+.pcol h4 { margin: 0 0 6px; font-family: var(--display); font-size: 15px; font-weight: 600 } .pcol h4 small { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 400 }
+.pcol .grp { margin-bottom: 14px } .pcol .none { color: var(--muted); font-size: 13px }
+.pcol.in { text-align: left } .arrowhint { font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 6px }
+.pchip { display: flex; align-items: stretch; border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 6px; background: var(--surface); margin-bottom: 4px; overflow: hidden }
+.pchip .pn { flex: 1; min-width: 0; text-align: left; font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--ink); padding: 4px 8px; cursor: pointer }
+.pchip .pn:hover { background: var(--sunk) } .pchip .pn small { display: block; color: var(--muted); font-size: 11px }
+.pchip .pq { font: inherit; font-size: 12px; width: 26px; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer }
+.pchip .pq:hover { background: var(--sunk); color: var(--ink) } .pchip .pq[aria-pressed="true"] { color: var(--surface) }
+.pchip .pq.k[aria-pressed="true"] { background: var(--ok) } .pchip .pq.x[aria-pressed="true"] { background: var(--cut) }
+.pchip .rare { color: var(--accent); font-weight: 600 }
+.pmid { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 14px; border-top: 5px solid var(--line) }
+.pmid.v-ok { border-top-color: var(--ok) } .pmid.v-change { border-top-color: var(--change) } .pmid.v-cut { border-top-color: var(--cut) }
+.pmid .head { display: grid; grid-template-columns: 68px 1fr; gap: 10px; align-items: center }
+.pmid h2 { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.1 } .pmid .meta { font-size: 12px; color: var(--muted) }
+.pmid .facts { margin: 10px 0; font-size: 13px; display: grid; gap: 4px } .pmid .why { color: var(--muted); font-style: italic }
+.pvs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px }
+.pvs button { font: inherit; font-weight: 600; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 9px 6px; cursor: pointer }
+.pvs button kbd { font-family: var(--mono); font-size: 11px; font-weight: 400; border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; margin-left: 4px; opacity: .7 }
+.pvs .k[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--surface) }
+.pvs .t[aria-pressed="true"] { background: var(--change); border-color: var(--change); color: var(--surface) }
+.pvs .x[aria-pressed="true"] { background: var(--cut); border-color: var(--cut); color: var(--surface) }
+#pnote { width: 100%; margin-top: 8px; font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); padding: 6px 8px; resize: vertical; min-height: 38px }
+.pwarn { margin-top: 10px; border: 1px solid var(--change); border-radius: 8px; padding: 8px 10px; font-size: 13px } .pwarn.cutbox { border-color: var(--cut) }
+.pwarn .names { color: var(--muted); margin: 4px 0 6px }
+.pkeys { font-size: 12px; color: var(--muted) } .pkeys kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px }
+@media (max-width: 1100px) { .pass { grid-template-columns: 1fr; height: auto } .plist { max-height: 220px } .pchain { grid-template-columns: 1fr } }
+
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45;
@@ -243,6 +288,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
   </header>
 
   <nav class="views" role="tablist" aria-label="Views" id="views">
+    <button role="tab" data-view="pass">Pass</button>
     <button role="tab" data-view="overview">Everything</button>
     <button role="tab" data-view="review">Review</button>
     <button role="tab" data-view="art">Art list</button>
@@ -732,12 +778,14 @@ function renderChrome() {
   document.querySelectorAll("#group button").forEach(b => b.setAttribute("aria-pressed", b.dataset.group === state.group));
   $("group").parentElement.querySelector("#groupLbl").hidden = $("group").hidden = state.view !== "review";
   $("hideDrawnWrap").hidden = state.view !== "art";
-  $("rail").hidden = state.view === "progress" || state.view === "comments";
+  $("rail").hidden = state.view === "progress" || state.view === "comments" || state.view === "pass";
+  $("tally").hidden = state.view === "pass"; document.body.dataset.view = state.view;
   paintCommentCount();
 }
 function render() {
   renderChrome(); renderTally(); renderOnly(); renderTabs();
-  if (state.view === "overview") renderOverview();
+  if (state.view === "pass") renderPass();
+  else if (state.view === "overview") renderOverview();
   else if (state.view === "review") renderReview();
   else if (state.view === "art") renderArt();
   else if (state.view === "comments") renderComments();
@@ -746,6 +794,7 @@ function render() {
 }
 /** After a save or a snapshot: repaint what is on screen without rebuilding the lists. */
 function repaint() {
+  if (state.view === "pass") paintPass(true);
   renderTally(); renderOnly(); renderTabs(); paintCommentCount();
   document.querySelectorAll("article.tile").forEach(el => {
     const e = state.byId[el.dataset.id]; if (!e) return;
@@ -920,10 +969,209 @@ async function toggleDrawn(id) {
   catch (err) { state.marks[id] = cur; repaint(); say("That mark wasn't saved: " + (err?.message || "try again"), "off"); }
 }
 
+// ---- the pass: keep, change theme or cut, one entry at a time, walking the chains ----------
+const PARTS = { enemies_low: "Enemies, early", enemies_mid: "Enemies, middle", enemies_high: "Enemies, late", mining: "Mining finds", forestry: "Forestry finds",
+  fishing: "Fishing finds", farming: "Farming finds", parts_metal: "Parts: metal", parts_stone: "Parts: stone, gems, glass", parts_wood: "Parts: wood, paper, fuel",
+  parts_fibre: "Parts: cloth, leather, dye", parts_reagents: "Parts: reagents, magic", parts_kitchen: "Parts: kitchen staples", goods_melee: "Melee weapons",
+  goods_armour: "Metal armour", goods_tools: "Tools", goods_jewellery: "Jewellery", goods_leather: "Leather and creature gear", goods_tailor: "Tailor goods",
+  goods_fletching: "Fletching goods", goods_enchanting: "Enchanting goods", goods_alchemy: "Alchemy goods", goods_meals: "Meals", goods_drinks_baking: "Drinks, baking, feasts",
+  goods_construction: "Buildings", goods_faith_crime_science: "Faith, Crime, Science", goods_summoning: "Summoning", goods_places: "Special places" };
+const PKINDS = { item: "Items", enemy: "Enemies", place: "Camps, nodes, waters", building: "Buildings", summon: "Summons", blessing: "Blessings" };
+const CHANCE = { common: "often", uncommon: "sometimes", rare: "rarely", ultra: "0.1 %" };
+const P = state.pass = { skill: "", part: "", kind: "", show: "todo", scope: "new", q: "", id: null, ix: 0, hist: [], rows: [], arm: "", givenBy: null };
+const pKind = e => e.cat === "blessing" ? "blessing" : e.cat === "building" || ["Shrine", "Station", "Boost"].includes(e.type) ? "building" : e.type === "Enemy" ? "enemy" : e.type === "Summon" ? "summon" : e.cat === "token" ? "place" : "item";
+const pV = e => { const v = verdictOf(e); return v === "art" ? "ok" : v };
+const isCut = id => { const e = state.byId[id]; return !!e && pV(e) === "cut" };
+const inputsOf = e => (e.recipes && e.recipes[0] ? e.recipes[0].inputs : []).map(x => x[0]);
+function sourcesOf(e) {
+  if (!P.givenBy) { P.givenBy = {}; for (const x of state.data) for (const g of x.gives || []) (P.givenBy[g] ||= []).push(x.id) }
+  return [...new Set([...(e.from || []).map(s => s.from), ...(P.givenBy[e.id] || [])])].filter(i => i && i !== e.id);
+}
+/** Why an entry that is not cut no longer stands: an ingredient, its only sources or its only uses were cut. */
+function hitBy(e) {
+  if (pV(e) === "cut") return [];
+  const out = [], lost = inputsOf(e).filter(isCut), src = sourcesOf(e);
+  if (lost.length) out.push("made with " + lost.map(nameOf).join(", ") + ", which you cut");
+  if (!inputsOf(e).length && src.length && src.every(isCut)) out.push("everything that gives it was cut");
+  if (e.type === "material" && (e.uses || []).length && e.uses.every(isCut)) out.push("everything made with it was cut");
+  return out;
+}
+/** What cutting an entry leaves behind: the things made with it, and the things only it used or gave. */
+function cutLeaves(e) {
+  const makers = (e.uses || []).filter(i => state.byId[i] && !isCut(i));
+  const alone = [...new Set([...inputsOf(e), ...(e.gives || [])])].filter(i => {
+    const x = state.byId[i]; if (!x || isCut(i) || x.draft?.op !== "new") return false;
+    const uses = (x.uses || []).filter(u => u !== e.id && !isCut(u)), src = sourcesOf(x).filter(u => u !== e.id && !isCut(u));
+    return (e.gives || []).includes(i) ? !src.length && !inputsOf(x).length : !uses.length && x.type === "material";
+  });
+  return { makers, alone };
+}
+function passScope(e) {
+  if (P.scope === "new" && e.draft?.op !== "new") return false;
+  if (P.scope === "old" && e.draft?.op === "new") return false;
+  if (P.skill && e.skill !== P.skill) return false;
+  if (P.part && e.part !== P.part) return false;
+  if (P.kind && pKind(e) !== P.kind) return false;
+  if (P.q && !e._q.includes(P.q)) return false;
+  return true;
+}
+function passRows() {
+  const scope = state.data.filter(passScope);
+  const c = { n: scope.length, ok: 0, change: 0, cut: 0 };
+  for (const e of scope) { const v = pV(e); if (v) c[v]++ }
+  P.counts = c;
+  const want = P.show;
+  P.rows = scope.filter(e => want === "all" || (want === "todo" ? !pV(e) : want === "hit" ? hitBy(e).length : pV(e) === want))
+    .sort((a, b) => a._skillIx - b._skillIx || byLevel(a, b) || byName(a, b));
+}
+function renderPass() {
+  const used = new Set(state.data.map(e => e.skill)), parts = [...new Set(state.data.map(e => e.part).filter(Boolean))];
+  const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(t)}</option>`;
+  $("main").innerHTML = `<div class="pbar">
+      <select data-pf="scope" aria-label="Which entries">${opt("new", "New ideas", P.scope)}${opt("old", "In the game or plan", P.scope)}${opt("all", "Everything", P.scope)}</select>
+      <select data-pf="skill" aria-label="Skill">${opt("", "All skills", P.skill)}${state.skills.filter(k => k.id && used.has(k.id)).map(k => opt(k.id, k.name, P.skill)).join("")}</select>
+      <select data-pf="part" aria-label="Chain part">${opt("", "All parts of the chain", P.part)}${Object.keys(PARTS).filter(k => parts.includes(k)).map(k => opt(k, PARTS[k], P.part)).join("")}</select>
+      <select data-pf="kind" aria-label="Kind">${opt("", "All kinds", P.kind)}${Object.entries(PKINDS).map(([k, t]) => opt(k, t, P.kind)).join("")}</select>
+      <select data-pf="show" aria-label="Show">${opt("todo", "Not decided yet", P.show)}${opt("all", "Decided or not", P.show)}${opt("ok", "Kept", P.show)}${opt("change", "Change theme", P.show)}${opt("cut", "Cut", P.show)}${opt("hit", "Broken by a cut", P.show)}</select>
+      <input type="search" data-pf="q" placeholder="Search names" aria-label="Search names" value="${esc(P.q)}">
+      <span id="pbulk"></span><span class="pcount" id="pcount"></span>
+    </div>
+    <div class="pass"><div class="plist" id="plist"></div><div class="pfocus" id="pfocus"></div></div>
+    <p class="pkeys"><kbd>K</kbd> keep · <kbd>T</kbd> change theme · <kbd>X</kbd> cut · <kbd>↓</kbd> <kbd>↑</kbd> next and previous · click anything on either side to walk the chain · <kbd>Backspace</kbd> back. The same key again takes a verdict off.</p>`;
+  paintPass();
+}
+function paintPass(keepNote) {
+  if (!$("plist")) return;
+  passRows();
+  const rows = P.rows, c = P.counts;
+  if (!P.id || !state.byId[P.id]) P.id = rows[0]?.id || null;
+  const at = rows.findIndex(e => e.id === P.id);
+  if (at >= 0) P.ix = at;
+  $("pcount").innerHTML = `<b>${c.ok + c.change + c.cut}</b> of ${c.n} decided · <b>${c.ok}</b> keep · <b>${c.change}</b> change · <b>${c.cut}</b> cut`;
+  $("pbulk").innerHTML = P.q && rows.length && rows.length <= 80 ? ["ok", "cut"].map(k => `<button class="btn ${k === "cut" ? "danger" : "quiet"}" data-pact="bulk" data-k="${k}" ${state.db ? "" : "disabled"}>${P.arm === k ? `Sure? Click again` : `${k === "ok" ? "Keep" : "Cut"} all ${rows.length} shown`}</button>`).join(" ") : "";
+  const from = Math.max(0, Math.min(P.ix - 150, rows.length - 500)), to = Math.min(rows.length, from + 500);
+  const keepScroll = $("plist").scrollTop;
+  $("plist").innerHTML = (from ? `<div class="pmore">${from} earlier…</div>` : "") + rows.slice(from, to).map(e => {
+    const v = pV(e);
+    return `<button class="prow${v ? " v-" + v : ""}${e.id === P.id ? " cur" : ""}" data-pgo="${esc(e.id)}" data-list="1">${esc(e.name)}<small>${e.level ?? ""} · ${esc(e.type || "")}</small></button>`;
+  }).join("") + (to < rows.length ? `<div class="pmore">${rows.length - to} more below: keep going and they load</div>` : "") + (rows.length ? "" : `<div class="pmore">Nothing here matches. Change the boxes above.</div>`);
+  $("plist").scrollTop = keepScroll;
+  const cur = $("plist").querySelector(".cur"); if (cur) cur.scrollIntoView({ block: "nearest" });
+  if (!(keepNote && document.activeElement && document.activeElement.id === "pnote")) paintFocus();
+}
+function chip(id, extra) {
+  const e = state.byId[id];
+  if (!e) return `<div class="pchip"><span class="pn">${esc(nameOf(id))}<small>not on the board</small></span></div>`;
+  const v = pV(e);
+  return `<div class="pchip${v ? " v-" + v : ""}" data-id="${esc(id)}"><button class="pn" data-pgo="${esc(id)}">${esc(e.name)}<small>${extra ? extra + " · " : ""}${esc(e.type || "")}${e.level != null ? " · Lv " + e.level : ""}${e.draft?.op === "new" ? "" : " · exists"}</small></button><button class="pq k" data-pv="ok" aria-pressed="${v === "ok"}" title="Keep" ${state.db ? "" : "disabled"}>✓</button><button class="pq x" data-pv="cut" aria-pressed="${v === "cut"}" title="Cut" ${state.db ? "" : "disabled"}>✕</button></div>`;
+}
+function chips(title, ids, extra) {
+  if (!ids.length) return "";
+  const cap = 60;
+  return `<div class="grp"><h4>${title} <small>${ids.length}</small></h4>${ids.slice(0, cap).map(i => chip(i, extra ? extra(i) : "")).join("")}${ids.length > cap ? `<div class="pmore">+${ids.length - cap} more</div>` : ""}</div>`;
+}
+function paintFocus() {
+  const box = $("pfocus"), e = state.byId[P.id];
+  if (!e) { box.innerHTML = `<p class="empty">Nothing to show. Change the boxes above.</p>`; return }
+  const v = pV(e), doc = verdictDoc(e), inList = P.rows.findIndex(x => x.id === e.id);
+  const made = inputsOf(e), src = sourcesOf(e), uses = (e.uses || []).filter(i => i !== e.id), gives = e.gives || [];
+  const chance = Object.fromEntries((e.drops || []).map(([i, c]) => [i, c]));
+  const facts = e.draft ? e.draft.changes.filter(c => !(c[0] === "Drops" && gives.length)).map(c => `<div>${changeLine(c)}</div>`).join("") : "";
+  const hit = hitBy(e), left = v === "cut" ? cutLeaves(e) : null;
+  const names = ids => ids.slice(0, 12).map(nameOf).map(esc).join(", ") + (ids.length > 12 ? ` and ${ids.length - 12} more` : "");
+  const leftBox = left && (left.makers.length || left.alone.length) ? `<div class="pwarn cutbox">
+      ${left.makers.length ? `<div><b>${left.makers.length} thing${left.makers.length === 1 ? " is" : "s are"} made with this</b> and would lose an ingredient.<div class="names">${names(left.makers)}</div><button class="btn danger" data-pact="many" data-ids="${esc(left.makers.join(","))}">Cut ${left.makers.length === 1 ? "it" : "them"} too</button></div>` : ""}
+      ${left.alone.length ? `<div style="margin-top:8px"><b>${left.alone.length} thing${left.alone.length === 1 ? "" : "s"} only this used or gave</b> would be left with nothing.<div class="names">${names(left.alone)}</div><button class="btn danger" data-pact="many" data-ids="${esc(left.alone.join(","))}">Cut ${left.alone.length === 1 ? "it" : "them"} too</button></div>` : ""}
+    </div>` : "";
+  box.innerHTML = `<div class="pnav">
+      <button class="btn quiet" data-pact="back" ${P.hist.length ? "" : "disabled"}>← Back${P.hist.length ? " to " + esc(nameOf(P.hist[P.hist.length - 1])) : ""}</button>
+      <button class="btn quiet" data-pact="prev">↑</button><button class="btn quiet" data-pact="next">↓ Next</button>
+      <span class="pos">${inList >= 0 ? `${inList + 1} of ${P.rows.length} in the list` : `not in the list on the left`}</span>
+    </div>
+    <div class="pchain">
+      <div class="pcol in"><div class="arrowhint">What goes into it</div>${chips("Made with", made)}${chips(pKind(e) === "enemy" ? "Sent by" : "Comes from", src)}${made.length || src.length ? "" : `<div class="none">Nothing on the board makes or gives this.</div>`}</div>
+      <div class="pmid${v ? " v-" + v : ""}" data-id="${esc(e.id)}">
+        <div class="head">${thumb(e)}<div><h2>${esc(e.name)}</h2><div class="meta">${esc([skillLine(e), (KIND_ONE[e.cat] || "") + (e.type ? ": " + e.type : ""), lvTxt(e), e.draft?.op === "new" ? "new idea" : e.inGame ? "in the game" : "in the plan", PARTS[e.part] || ""].filter(Boolean).join(" · "))}</div></div></div>
+        <div class="facts">${facts}${e.draft?.why ? `<div class="why">${esc(e.draft.why)}</div>` : ""}${e.draft?.needsRule ? ruleLine(e) : ""}</div>
+        <div class="pvs"><button class="k" data-pv="ok" aria-pressed="${v === "ok"}" ${state.db ? "" : "disabled"}>Keep <kbd>K</kbd></button><button class="t" data-pv="change" aria-pressed="${v === "change"}" ${state.db ? "" : "disabled"}>Change theme <kbd>T</kbd></button><button class="x" data-pv="cut" aria-pressed="${v === "cut"}" ${state.db ? "" : "disabled"}>Cut <kbd>X</kbd></button></div>
+        <textarea id="pnote" data-id="${esc(e.id)}" placeholder="What to change, or any note. Enter saves and moves on." ${state.db ? "" : "disabled"}>${esc(doc?.note || "")}</textarea>
+        ${hit.length ? `<div class="pwarn"><b>Broken by a cut:</b> ${esc(hit.join("; "))}.</div>` : ""}${leftBox}
+      </div>
+      <div class="pcol out"><div class="arrowhint">What it feeds</div>${chips(pKind(e) === "place" ? "Sends or gives" : pKind(e) === "enemy" ? "Drops" : "Gives", gives, i => chance[i] ? `<span class="${chance[i] === "ultra" ? "rare" : ""}">${CHANCE[chance[i]]}</span>` : "")}${chips("Used to make", uses)}${gives.length || uses.length ? "" : `<div class="none">Nothing on the board uses this: it is the end of its chain.</div>`}</div>
+    </div>`;
+}
+function passGo(id, fromList) {
+  if (!state.byId[id] || id === P.id) return;
+  if (fromList) P.hist = []; else { P.hist.push(P.id); if (P.hist.length > 60) P.hist.shift() }
+  P.id = id; P.arm = ""; paintPass(); $("pfocus").scrollTop = 0;
+}
+function passMove(d) {
+  const at = P.rows.findIndex(e => e.id === P.id);
+  const to = at >= 0 ? at + d : d > 0 ? Math.min(P.ix, P.rows.length - 1) : P.ix - 1;
+  const e = P.rows[Math.max(0, Math.min(P.rows.length - 1, to))];
+  if (e) { P.hist = []; P.id = e.id; P.arm = ""; paintPass(); $("pfocus").scrollTop = 0 }
+}
+function passSet(k, id = P.id) {
+  const e = state.byId[id]; if (!e || !state.db) return;
+  const verdict = pV(e) === k ? "" : k, main = id === P.id, ta = main ? $("pnote") : null;
+  const at = P.rows.findIndex(x => x.id === id);
+  const next = main && verdict && at >= 0 ? (P.rows[at + 1] || P.rows[at - 1]) : null;
+  clearTimeout(state.pending[id]); delete state.pending[id];
+  saveVerdict(id, { verdict, ...(ta ? { note: ta.value } : {}) });
+  if (!main) return;
+  if (verdict === "change") { paintFocus(); $("pnote")?.focus(); return }
+  const left = verdict === "cut" ? cutLeaves(e) : null;
+  if (left && (left.makers.length || left.alone.length)) { paintFocus(); return }
+  if (next && !P.hist.length) { P.id = next.id; paintPass(); $("pfocus").scrollTop = 0 }
+}
+async function passMany(ids, verdict) {
+  for (const id of ids) if (state.byId[id] && pV(state.byId[id]) !== verdict) await saveVerdict(id, { verdict });
+  paintPass();
+}
+function passClick(t) {
+  if (t.dataset.pgo) { passGo(t.dataset.pgo, !!t.dataset.list); return true }
+  if (t.dataset.pv) { passSet(t.dataset.pv, t.closest("[data-id]").dataset.id); return true }
+  const a = t.dataset.pact;
+  if (a === "back") { const id = P.hist.pop(); if (id) { P.id = id; paintPass() } return true }
+  if (a === "next" || a === "prev") { passMove(a === "next" ? 1 : -1); return true }
+  if (a === "many") { passMany(t.dataset.ids.split(","), "cut"); return true }
+  if (a === "bulk") { if (P.arm !== t.dataset.k) { P.arm = t.dataset.k; paintPass(true) } else { P.arm = ""; passMany(P.rows.map(e => e.id), t.dataset.k) } return true }
+  return false;
+}
+function passKey(ev) {
+  const el = ev.target, typing = el.matches && el.matches("input, textarea, select");
+  if (el.id === "pnote" && (ev.key === "Escape" || (ev.key === "Enter" && !ev.shiftKey))) {
+    ev.preventDefault(); const id = el.dataset.id; clearTimeout(state.pending[id]); delete state.pending[id];
+    saveVerdict(id, { note: el.value }); el.blur(); if (ev.key === "Enter") passMove(1); else paintPass(); return true;
+  }
+  if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return false;
+  const k = ev.key.toLowerCase();
+  if (k === "k") passSet("ok"); else if (k === "t") passSet("change"); else if (k === "x") passSet("cut");
+  else if (k === "arrowdown" || k === "j") passMove(1); else if (k === "arrowup") passMove(-1);
+  else if (k === "backspace") { const id = P.hist.pop(); if (id) { P.id = id; paintPass() } }
+  else return false;
+  ev.preventDefault(); return true;
+}
+let pfTimer = null;
+function passFilter(ev) {
+  const f = ev.target.dataset && ev.target.dataset.pf; if (!f) return;
+  const go = () => { P[f] = f === "q" ? ev.target.value.trim().toLowerCase() : ev.target.value; P.id = null; P.hist = []; P.arm = ""; paintPass() };
+  if (f === "q") { clearTimeout(pfTimer); pfTimer = setTimeout(go, 180) } else if (ev.type === "change") go();
+}
+document.addEventListener("change", passFilter);
+document.addEventListener("input", ev => {
+  passFilter(ev);
+  if (ev.target.id !== "pnote") return;
+  const id = ev.target.dataset.id;
+  clearTimeout(state.pending[id]);
+  state.pending[id] = setTimeout(() => { delete state.pending[id]; saveVerdict(id, { note: ev.target.value }) }, 700);
+});
+
 // ---- events ------------------------------------------------------------------------------
 document.addEventListener("click", ev => {
   const t = ev.target.closest("button, article.card, article.tile, .arow, tr[data-skill]");
   if (!t) return;
+  if (state.view === "pass" && passClick(t)) return;
   if (t.dataset.cact) { commentAction(t.dataset.cact, t.closest("[data-cid]")?.dataset.cid); return }
   if (t.dataset.all) { clearFilters(); state.tab = "*"; render(); toTop(); return }
   if (t.dataset.view) {
@@ -950,6 +1198,7 @@ document.addEventListener("click", ev => {
   if (t.matches("article.card, article.tile, .arow")) { state.open = t.dataset.id; renderDrawer(); $("drawer").scrollTop = 0 }
 });
 document.addEventListener("keydown", ev => {
+  if (state.view === "pass" && passKey(ev)) return;
   if (ev.key === "Escape" && state.open) { state.open = null; renderDrawer() }
   if (ev.key === "Enter" && ev.target.matches("article.card, article.tile, .arow")) { state.open = ev.target.dataset.id; renderDrawer() }
   if (ev.key === "Enter" && ev.target.matches("tr[data-skill]")) ev.target.click();
@@ -1018,6 +1267,7 @@ async function boot() {
   $("proto").innerHTML = `Built by the content agent from the CMS data on <span class="lv">main</span> (<span class="lv">data/</span> and the plan file's Planned entries); ask it to change an entry. Art codes come from its catalogue. “stand-in” is the art the game shows until the new art is drawn; “guess” sprites were matched by file name; “adapt” is a guess at the nearest drawn sprite. Descriptions are judged on the Wording Review page, not here.`;
   state.review = board.review || "";
   state.tab = "*";
+  if (location.hash === "#pass" || (!location.hash && state.data.some(e => e.part))) state.view = "pass";
   if (location.hash === "#in-review" && state.review) { state.view = "review"; state.quick = "review" }
   render();
 

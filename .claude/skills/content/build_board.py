@@ -115,6 +115,7 @@ def apply_drafts(doc_, view, by_id, files, ship):
             if d.get('madeWith'):
                 v['recipes'] = [{'id': '', 'name': '', 'skill': d['skill'], 'level': d.get('level'), 'planned': True,
                                  'inputs': [[i, None] for i in d['madeWith']], 'stations': [], 'context': [], 'kind': 'make'}]
+            v.update({k: d[k] for k in ('part', 'drops') if d.get(k)})
             added[eid] = v
         else:
             v = by_id[eid]

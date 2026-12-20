@@ -66,6 +66,20 @@ steps from its source.
   the writers' own generator scripts were in a session scratchpad and are not kept; the proposals file
   is the record.
 
+## The pass (how the owner pares it down)
+
+The Art Board opens on a **Pass** view (owner, 2026-12-20: keep, change theme or cut, seeing what feeds
+what). One entry sits in the middle; what it is made with and where it comes from are on its left, what
+it drops, gives and is used to make on its right. Clicking either side walks the chain.
+
+- **Keep** saves the verdict `ok`, **Change theme** saves `change` with the owner's note, **Cut** saves
+  `cut`, in the board's `verdicts` collection as before. Keys: K, T, X, arrows, Backspace to go back.
+- Cutting something that other things are made with, or that was the only use or source of something,
+  lists those and offers to cut them too. "Broken by a cut" in the Show box lists what a cut left
+  without an ingredient, a source or a use.
+- The boxes at the top narrow the list by skill, part of the chain, kind and verdict; a search of 80
+  entries or fewer can be kept or cut in one go.
+
 ## Next
 
 The owner pares it down on the board, skill by skill, to what makes thematic sense. What survives goes
