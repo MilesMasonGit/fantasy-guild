@@ -357,7 +357,7 @@ const settled = k => k === "ok" || k === "art";
 function verdictOf(e) {
   const v = verdictDoc(e);
   // A Looks right given before a proposal was made says nothing about the proposal.
-  if (v && e.draft && settled(kindOf(v)) && v.at && e.draft.at && v.at < e.draft.at) return "";
+  if (v && e.draft && (settled(kindOf(v)) || e.draft.op === "new") && v.at && e.draft.at && v.at < e.draft.at) return "";
   if (v) return v.handled && !settled(kindOf(v)) ? "" : kindOf(v);
   return markOf(e).locked ? "ok" : "";
 }
