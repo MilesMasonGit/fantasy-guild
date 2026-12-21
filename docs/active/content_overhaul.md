@@ -180,3 +180,33 @@ Rings help with work, amulets help in a fight, circlets help with magic; the gem
 - **Effects need the owner's review** before anything goes to the director; several may need rules the game lacks (dodging, healing on a hit, stronger magic by element).
 - **Found and stolen** (possessive names, cannot be made): Duelist's Ring from the Grand Champion, Pickpocket's Ring from the Thieves' Guild Vault, Summoner's Ring from the Tower Wizard, Ashen King's Ring from the Ashen King, Soldier's Medal from the Fallen Knight. Signet Ring stays a found ring with no recipe use.
 - Ring of Binding folded into Circlet of Binding.
+
+### Found jewellery (owner, 21 Dec: an even mix of theft and enemy drops, plus fishing treasure, and one or two ultra-rare trinkets from Forestry, perhaps in a bird nest)
+
+Found pieces cannot be made and carry a possessive name. The set, by level:
+
+| Level | Piece | Where |
+|---|---|---|
+| 1 | Magpie's Ring (ultra-rare) | Oak Tree, Forestry |
+| 12 | Goblin Chief's Necklace | Goblin Chief |
+| 15 | Gambler's Ring | Goblin Dice Den, theft |
+| 17 | Traveller's Ring | Buried Chest, Mining |
+| 27 | Smuggler's Earring | Smugglers' Cellar, theft |
+| 42 | Pharaoh's Amulet | Mummy |
+| 45 | Merchant's Ring | Smuggler's Cache, theft |
+| 48 | Barrow King's Arm Ring | Barrow Cache, theft |
+| 54 | Pickpocket's Ring | Thieves' Guild Vault, theft |
+| 63 | Summoner's Ring | Tower Wizard |
+| 65 | Djinn's Bracelet | Sand Djinn |
+| 67 | Berserker's Arm Ring | Hill Giant |
+| 72 | Captain's Earring | Pirate Cache, theft |
+| 72 | Mermaid's Pendant (ultra-rare) | Sunken Galleon, Fishing |
+| 73 | Soldier's Medal | Fallen Knight |
+| 79 | Paladin's Medal | Fallen Paladin |
+| 80 | Raven's Locket (ultra-rare) | Ebony Tree, Forestry |
+| 90 | Sea King's Circlet (ultra-rare) | Sunken Temple, Fishing |
+| 93 | Ashen King's Ring | The Ashen King |
+| 95 | Dwarf King's Ring (ultra-rare) | Dwarven Hoard, theft |
+| 98 | Duelist's Ring | Grand Champion |
+
+Open: no found piece between levels 28 and 41, and fishing has none before 72. Fang Pendant folded into Fang Amulet. The crafted charms and specialty pieces (Antler Charm, Sun Ring, Poison Ring, the archer's rings and the rest) are left as they are for the effects review.
