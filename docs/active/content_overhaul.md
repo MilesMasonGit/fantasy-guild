@@ -231,3 +231,13 @@ The owner's rules:
 - **Parts**: Nails, Gears, Ring Bands, Chains and Arrowheads (built or planned) stay, with Wire and Gold Leaf. Rivets, Blade Blanks, Hammer Heads, Brackets, Foil, Filigree, Armour Plate and Moonsilver Leaf are archived; their recipes use the ingot (Filigree's use Gold Wire).
 
 Carried out (45 entries archived): 14 Bronze weapons and armour pieces that copied other gear; Bronze tools and trinkets renamed to Copper (Felling Wedge, Smith's Hammer, Chisel, Mortar, Arm Ring, Brooch, Headband), Bronze Spear to Copper Spear; other things that used a Bronze Ingot now use Copper (below level 20) or Iron; Small Bronze Bell is Small Bell, Barrow Bronze is Barrow Iron, Bronze War Crown is Barrow War Crown. Star Core Blade is made with Sungold, Star Circle Plate with Moonsilver, the Paladin Gilt Bar with Gold. Iron War Pick moved to Adamantine. Open: Sungold has one use.
+
+## Topic pass 5: Stone (21 Dec)
+
+The owner's rules:
+
+- **Five building stones**: Stone 1, Sandstone 15, Granite 21, Marble 45, Basalt 85. Limestone is folded into plain Stone. Levels left where they were; the long gap between Marble and Basalt is still open.
+- **Each building stone makes a Block and nothing else** (Stone's is Cut Stone). Granite and Marble Columns archived; the buildings that used them take Blocks. The special late blocks (Rune, Sentinel Rune, Voidstone, Titan Stone) stay.
+- **Sharp stones**: Flint early (Flint Arrow, and a new Flint Knife), Obsidian later. Rainbow Obsidian folded into Obsidian. No in-between parts: Obsidian Edge, Magma Glass Edge, Obsidian Mirror Disc, Rainbow Obsidian Mirror and Sulphur Crystal Point archived. Chalk stays.
+- **Made materials**: Glass and Bricks. **No Cement and no Roof Tiles**, and one glass container, the **Glass Bottle** (Glass Vial folded in).
+- **Roof Tiles is in the game**, used by 30 buildings there: it carries a Cut mark on the board, and the two draft buildings already take Bricks. **Still to do as a change pack**: switch the 30 buildings to Bricks (Bricks is itself only a draft, so it must go in first) and check the game code for the Roof Tiles id before the Sync.
