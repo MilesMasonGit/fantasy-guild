@@ -316,3 +316,15 @@ Food and Drink is through its six sections. Still open: uses for Sugar, Cabbage 
 - **Dragon set**: Dragon Bones, Dragon Horn, Dragon Heart, Dragon Egg. Dragon Fang folded into Horn (Dragon Horn Dagger), Fossil Dragon Skull into Bones.
 - **Worked parts removed**: Ritual Horn, Royal Hunting Horn, Carved Bone and its blank, Carved Coral Heart, Rose Quartz Heart, Marble Dust, Dragon Tooth Point, and the three boss Essences; recipes take the raw part. Bramble Jelly and Seaweed Jelly archived. The three venom poisons (Sleeping, Fear, Stiffening) wait for the potions and effects review.
 - Names left behind by the folds, for a naming look later: Talon Pendant and Talons of the Sky Tyrant (made with Claw), Pixie Wings (made with Wing).
+
+## Topic pass 9: Magic resources (21 Dec)
+
+The owner: a few essential sets, plus a diverse array of unique or interesting items.
+
+- **Set 1, Motes**: six elements (Fire, Water, Wind, Nature, Light, Dark), each Lesser, Greater and Pure.
+- **Set 2, Focuses**: six element Focuses, each a cut gem and a Greater Mote (Ruby Fire, Sapphire Water, Topaz Wind, Emerald Nature, Diamond Light, Amethyst Dark). Four special Focuses on top: Moon, Sun and Star (Light Focus and Moon Tear, Sun Shard or Fallen Star Core) and Void (Dark Focus and Voidstone). Earth, Frost, Thunder, Dragon and Abyss Focus archived.
+- **Bound Essences removed**; recipes take the Greater Mote.
+- **Set 3, Cores**: Fire, Ice, Earth, Storm and Void Core, one per elemental family. Storm Core and Void Core have no use yet.
+- **Magic stones** are one plain item each, no cut, polished or charged versions: Glow Crystal, Blood Ruby, Storm Crystal, Shadow Quartz, Voidstone (Void Shard folded in), Moon Tear, Black Star Shard, Sun Shard, Star Glass, Fallen Star Core, Star Titan Moonstone.
+- **Curiosities stay unique**: Living Cinders, Never-Melt Ice, Bottled Lightning, Bottled Shadow, Djinn Smoke, First Spark and the like.
+- Also removed as in-between parts: Cedar Master Core, Everglow Core, Titan Bone Haft Core, Refined Void Essence.
