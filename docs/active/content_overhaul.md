@@ -138,3 +138,12 @@ The owner's gem rule: **six valuable gems** (Amethyst, Topaz, Ruby, Sapphire, Em
 - **Folded in**: Garnet into Rose Quartz, Peridot into Jade, Aquamarine into Turquoise, Moonstone and Opal into Quartz, Mother of Pearl into Pearl (the content agent's call). Gear made from them is renamed to fit; Garnet Rock, Moonstone Seam and Opal Field are archived.
 - **Magic stones** (Storm Crystal, Glow Crystal, Shadow Quartz, Moon Tear, Sun Shard, Void Shard, Voidstone, Black Star Shard and their cut forms) are their own type, reviewed later with motes and cores.
 - **Next in this topic**: the sets made from gems (rings, amulets, wands, bolts), then Wood and Metal.
+
+### Gem sets (21 Dec, owner approved the direction)
+
+Single-gem jewellery belongs to the six valuable gems, which already have their Silver and Gold rings and amulets, a staff line, a bolt and a focus each. Each low-value gem has a small set of things made in bulk instead: a **Wand** (gem and a wood), an **Orb** (an off-hand, gem and wire) and a **Bolt** (a metal bolt tipped with the gem).
+
+- **Archived, 15**: the low-value gem rings, lockets, earrings and bracelets (Silver Quartz Ring, Jade Bracelet, Rose Quartz Earrings and the like).
+- **New, 13**: a Wand for Turquoise, Pearl, Amber, Rose Quartz, Jade and Onyx; an Orb for Turquoise, Pearl, Amber, Jade and Onyx; a Jade Bolt and an Onyx Bolt. Quartz's wand is the plan's Adept Wand; Pearl has no bolt.
+- **Renamed**: Quartz Focus Crystal and Rose Quartz Focus are Orbs; Amber Arrow is Amber Bolt; Quartz Sabre (once Fire Opal Sabre) is Ember Sabre, made with a Mythril Ingot and a Fire Focus.
+- **Kept as they were**: charms and decorated gear that use a gem as one part (Turquoise Sky Charm, Jade Thumb Ring, Jade Cicada Charm, Forest King's Crown, Gold Cufflinks).
