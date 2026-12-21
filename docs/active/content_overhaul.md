@@ -308,3 +308,11 @@ Next sections: meat and fish, dairy and made ingredients, herbs and flowers, the
 - Also archived as growing nothing that is kept: Leek Field and Seed, Vanilla Vine and Seed, Jasmine Trellis and Seed, Bamboo Shoot.
 
 Food and Drink is through its six sections. Still open: uses for Sugar, Cabbage (one dish), Cloud Giant Beans, Black Rose, Salt (summoning and enchanting recipes); fishing spots for Herring, Cod and Squid; bushes and trees for Raspberry and Peach; the Cheese change pack (Milk alone).
+
+## Topic pass 8: Monster parts, Bone and horn (21 Dec)
+
+- **Shared parts**: nine and one Wing: Bones, Feather, Fang, Claw, Horn, Antler, Skull, Stinger, Venom, Wing (was Insect Wing; Bat Wing and Pixie Wing folded in). Talon folded into Claw, Rat Tail into Bones. Beak and Tentacle stay as the sea-monster pair.
+- **Signature parts**: one per monster; unused ones wait for a use. The Unicorn drops only its Horn; Demon Blood cut (the Archdemon keeps its Heart); Titan Blood folded into Titan Bone; Scorpion Shell into Stinger. Still without a use: Golden Scarab, Archdemon Heart, Gold Tooth, Golden Antler, Unicorn Horn.
+- **Dragon set**: Dragon Bones, Dragon Horn, Dragon Heart, Dragon Egg. Dragon Fang folded into Horn (Dragon Horn Dagger), Fossil Dragon Skull into Bones.
+- **Worked parts removed**: Ritual Horn, Royal Hunting Horn, Carved Bone and its blank, Carved Coral Heart, Rose Quartz Heart, Marble Dust, Dragon Tooth Point, and the three boss Essences; recipes take the raw part. Bramble Jelly and Seaweed Jelly archived. The three venom poisons (Sleeping, Fear, Stiffening) wait for the potions and effects review.
+- Names left behind by the folds, for a naming look later: Talon Pendant and Talons of the Sky Tyrant (made with Claw), Pixie Wings (made with Wing).
