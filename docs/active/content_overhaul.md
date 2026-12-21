@@ -298,3 +298,13 @@ Next sections: meat and fish, dairy and made ingredients, herbs and flowers, the
 - **Brews**: Beer, Wine and Mead only. Small Beer, Pale Ale, Herb Ale, Shandy and Grog archived.
 - **Teas**: Redberry, Lavender, Chamomile, Mint and Sage, plus Rose Tea (was Rose Petal Tea) and Ginseng Tea. Red Clover Tea and Frostfern Tea archived.
 - **Mixed drinks**: only those in the game or planned (Strawberry Milkshake, Banana Smoothie, Piña Colada). Warm Milk and Honey and Strawberry Daiquiri archived.
+
+### Food and Drink, part 6: herbs and flowers (21 Dec)
+
+- The sixteen herbs in the game or planned are untouched (Lavender 5 to Dragon's Tongue 85).
+- **New flowers**: Iris, Ginseng Root, Lotus Flower and Clover stay; Four-Leaf Clover and Thousand-Petal Lotus are the rare find from their patch. Water Lily (folded into Seaweed), Jasmine and May Blossom archived. Black Rose stays as a rare drop with no use yet.
+- **Extracts removed**: Lotus, Moonpetal and Starflower Extract; recipes take the flower.
+- **Farm animals as items are cut** (owner): Piglet, Pair of Doves, Koi Fry, Alpaca, Cloud Lamb, Golden Goose, Ember Beetle, Manure, and Dove Release. The Pig Sty, Dovecote and Fish Pond stay as buildings, built from their other materials, for the buildings review.
+- Also archived as growing nothing that is kept: Leek Field and Seed, Vanilla Vine and Seed, Jasmine Trellis and Seed, Bamboo Shoot.
+
+Food and Drink is through its six sections. Still open: uses for Sugar, Cabbage (one dish), Cloud Giant Beans, Black Rose, Salt (summoning and enchanting recipes); fishing spots for Herring, Cod and Squid; bushes and trees for Raspberry and Peach; the Cheese change pack (Milk alone).
