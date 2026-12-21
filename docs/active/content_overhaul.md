@@ -291,3 +291,10 @@ Next sections: meat and fish, dairy and made ingredients, herbs and flowers, the
 - **Fruit dishes**: a fruit gets a baked dish only if it has no drink. New: Peach Pie. Raspberry and Lime have no drink yet: the drinks section owes them one.
 - **Everyday dishes**: the bread twins are archived (Oatcakes, Crumpets, Scones, Milk Loaf, Summer Pudding). Crop dishes stay: Buttered Mash, Cabbage Soup, Corn on the Cob, Cornbread, Maple Candy, Ice Cream, Glowing Honey Cakes, and Mushroom Stew (was Fairy Ring Stew).
 - Left without a use: Sugar, Raspberry, Lime; Cloud Giant Beans only summon the giant.
+
+### Food and Drink, part 5: drinks (21 Dec)
+
+- **Fruit drinks**: a fruit gets a dish or a drink. New: Raspberry Juice (17) and Limeade (46). Blueberry Juice archived (Blueberry has its pie).
+- **Brews**: Beer, Wine and Mead only. Small Beer, Pale Ale, Herb Ale, Shandy and Grog archived.
+- **Teas**: Redberry, Lavender, Chamomile, Mint and Sage, plus Rose Tea (was Rose Petal Tea) and Ginseng Tea. Red Clover Tea and Frostfern Tea archived.
+- **Mixed drinks**: only those in the game or planned (Strawberry Milkshake, Banana Smoothie, Piña Colada). Warm Milk and Honey and Strawberry Daiquiri archived.
