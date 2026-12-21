@@ -257,3 +257,14 @@ Leftovers fixed the same day (owner: fix leftovers), each given a component of i
 - **Component added**: the Greenwood set and Ranger's Quiver take Moss; Scarlet Cap a Rose; Black Leather Mask and Executioner's Hood Charcoal; Picklock Gloves Copper Wire; Burglar's Roll Iron Wire; Loot Bag and Bowyer's Arm Wraps String; the Quilted Silk set Wool; Forge Gauntlets and Salamander Hood Hard Leather; Snakeskin Gloves, Python Quiver and Snakeskin Whip Leather; Wolf Banner a Fang.
 - **Now found**: Guard's Disguise (stolen from the Smuggler's Cache), Leather Eyepatch (Pirate Captain).
 - **Folded into a twin**: Greenleather Cap, Greenleather Vest and Ranger Bracers into the Greenwood set; Quiver Sling into Ranger's Quiver; Python Hood, Vest and Gloves into the Snakeskin set; Salamander Leather Hood into Salamander Hood.
+
+## Topic pass 7: Food and Drink, part 1: base ingredients (21 Dec)
+
+Food and Drink is taken in sections, base ingredients first (owner).
+
+- **Fruit**: all stay, the thirteen in the game plus Raspberry and Peach, and a new **Lime** with its Lime Tree (level 46, the content agent's placing). The owner: fruit gets more uses on later passes.
+- **Vegetables**: Potato, Wheat, Carrot, Onion, Garlic and Tomato from the game, plus **Cabbage moved to 25 and Corn to 35** to fill the empty stretch. Corn makes Corn on the Cob and Cornbread. Turnip is folded into Potato (Buttered Turnip Mash is Buttered Mash).
+- **Cooking crops**: Coffee Beans and Sugar Cane stay. **Hops is cut: beer-like drinks are made with Wheat.** Peppercorns, and the Molasses, Cane Wash and Cane Spirit steps, were not ruled on and are left for the cooked-dishes section.
+- **Mushrooms**: Mushroom, Glowcap, Truffle (was Black Truffle, a Pig Sty find) and Voidcap. Archived: Ink Cap, Glowing Toadstool, Death Cap, Fairy Ring Mushroom, White Truffle, with the patches, seeds and spores that only served a cut crop.
+
+Next sections: meat and fish, dairy and made ingredients, herbs and flowers, then cooked dishes and drinks.
