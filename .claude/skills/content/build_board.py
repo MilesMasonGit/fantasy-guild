@@ -127,6 +127,10 @@ def apply_drafts(doc_, view, by_id, files, ship):
         if 'basedOn' in d:
             v.pop('adaptSprite', None)
             based.append((v, d['basedOn']))
+        if d.get('needsRecipe'):
+            v['draft']['changes'].append(['Recipe', '', 'needs a new recipe: everything it was made with was cut (' + ', '.join(d.get('simpler', [])) + ')'])
+        elif d.get('simpler'):
+            v['draft']['changes'].append(['Recipe', '', 'simpler now: no longer needs ' + ', '.join(d['simpler'])])
         if d.get('needsRule'):
             v['draft']['needsRule'] = d['needsRule']
         if d.get('sprite'):

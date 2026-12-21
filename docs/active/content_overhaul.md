@@ -94,3 +94,13 @@ After the owner's first pass over about half the enemies (1,138 verdicts). The r
 - The board's Pass view has **By enemy** (`#enemies`): one enemy with its camp, map, drops and what is made straight from them; K or X keeps or cuts the whole enemy; an "Out of step" filter; a **Tidy up** button that marks every undecided entry that follows from a decided enemy.
 - Verdicts the content agent wrote (60, each noted "Tidy: ..." and flagged `tidy`): 39 camps and maps kept with a kept enemy, Goat Crag restored (the Wild Goat is kept), Empty Barracks cut (Haunted Armour is cut), and the camps and own drops of the three demons and the Great Yeti cut.
 - Left for the owner: about 360 undecided things made straight from cut enemies' drops (the Tidy up button); Antler, Grave Collar, Tourney Ribbon and Tourney Prize Purse are kept but only a cut enemy drops them; Honey Clearing (Great Grizzly) is built with a cut bait.
+
+## Thinning from the owner's first 40% (21 Dec)
+
+The owner had marked 3,922 of the 10,178 new ideas (1,043 kept, 27%) and asked for the rest to be thinned by the same taste, to about a quarter.
+
+- **How**: each undecided idea was scored by how the owner treated ideas like it (kind, skill, chain part, words in the name and effect, how many ingredients, whether an ingredient was cut). Tested against the owner's own marks, the score ranks a kept idea above a cut one 91% of the time. The best-scoring ideas stay, with whatever they need to be made.
+- **What the marks say**: kept most often are enemies with their drops and maps, raw finds from Mining, capes, focuses and essences, and goods made from one ingredient. Cut most often: food and drink (2% kept), buildings (3%), summons, tools, shields, extra woods and metals, and in-between parts (straps, handles, wire, glue).
+- **Recipes got simpler**: a kept thing no longer dies with a part the owner cut; the part leaves its recipe (744 recipes, shown on the entry as "simpler now"). A thing named after what was cut (a Crab Shell Cuirass) goes with it. 27 kept things lost every ingredient and need a new recipe (shown on the entry).
+- **Result**: 2,376 new ideas on the board (23%): the owner's 1,043 and 1,333 the agent suggests keeping, still undecided. 7,802 are off the board in `content_drafts_thinned.json` (2,879 the owner cut, 4,923 thinned), listed by skill and reason in `content_thinned.md`. Any can be brought back by name.
+- **Still open**: 29 things the owner kept have no source left (Antler, Chalk, Bat Guano, Raw Cod, Maple Sap and others); crops whose seed was cut went with the seed; the owner's notes on names (Sulphur, Glass, Sugar, Shadow Quartz, simpler cape names, Flint Bed as a fishing-style spot) are not yet carried out.
