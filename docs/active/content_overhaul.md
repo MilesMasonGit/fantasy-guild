@@ -104,3 +104,17 @@ The owner had marked 3,922 of the 10,178 new ideas (1,043 kept, 27%) and asked f
 - **Recipes got simpler**: a kept thing no longer dies with a part the owner cut; the part leaves its recipe (744 recipes, shown on the entry as "simpler now"). A thing named after what was cut (a Crab Shell Cuirass) goes with it. 27 kept things lost every ingredient and need a new recipe (shown on the entry).
 - **Result**: 2,376 new ideas on the board (23%): the owner's 1,043 and 1,333 the agent suggests keeping, still undecided. 7,802 are off the board in `content_drafts_thinned.json` (2,879 the owner cut, 4,923 thinned), listed by skill and reason in `content_thinned.md`. Any can be brought back by name.
 - **Still open**: 29 things the owner kept have no source left (Antler, Chalk, Bat Guano, Raw Cod, Maple Sap and others); crops whose seed was cut went with the seed; the owner's notes on names (Sulphur, Glass, Sugar, Shadow Quartz, simpler cape names, Flint Bed as a fishing-style spot) are not yet carried out.
+
+## Naming notes, new recipes and sources (21 Dec)
+
+The owner's notes from the first pass, carried out, and the loose ends of the thinning closed. All calls below are the content agent's simplest pick; none is locked.
+
+- **Merged**: Brimstone into Sulphur (the Imp now drops Sulphur), Smoky Quartz into Shadow Quartz, Bat Guano into Guano (the Cave Bat's drop).
+- **Renamed**: Green Glass to Glass (it makes Glass Bottles and Glass Vials), Cane Sugar to Sugar, Banner-Blessed Knight's Cape to Banner Cape, Quickstep Duelist's Cape to Quickstep Cape, Pixie Wing Cape to Pixie Wings.
+- **Flint Bed** is now a fishing-style spot worked with Mining and no tool. That is a new rule (`needsRule`), for the owner to review before it goes to the director.
+- **Chalk** drops from the Garden Gnome and is for Faith, Enchanting and Summoning; Fine Parchment is Parchment and Chalk.
+- **Tangled Net** stays cut: the plan already has Old Boot as the junk catch.
+- **Granite** is not in the game yet (only Stone, Basalt and Marble are); it stays a new idea from the Granite Quarry.
+- **27 new recipes** for kept things that had lost every ingredient, from things in the game or kept (shown on each entry as "new recipe"). Three were named after something cut and took a new name: Otter Skin Gloves to Fish Scale Gloves, Juniper Incense to Cedar Incense, Raven Quill to Black Quill. Rainbow Bait's effect moved from the cut Leprechaun to Rainbow Falls. The Wizard's Tower got a map, dropped by the Tower Wizard.
+- **28 new sources** for kept things whose place was cut, each hung on a kept or in-game place or enemy (Antler from the Dryad, sea fish from the Fishing Spot, Maple Sap and Golden Maple Leaf from the Maple Tree, Fireclay from the Clay Deposit, Gold Dust from Black Sand Beach, and so on; see each entry's "Comes from").
+- **Still open**: the Willow Tree is kept but its Willow Forest was cut, so nothing grows it yet.

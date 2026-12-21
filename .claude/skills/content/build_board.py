@@ -129,6 +129,8 @@ def apply_drafts(doc_, view, by_id, files, ship):
             based.append((v, d['basedOn']))
         if d.get('needsRecipe'):
             v['draft']['changes'].append(['Recipe', '', 'needs a new recipe: everything it was made with was cut (' + ', '.join(d.get('simpler', [])) + ')'])
+        elif d.get('newRecipe'):
+            v['draft']['changes'].append(['Recipe', '', 'new recipe: it was made with ' + ', '.join(d['newRecipe']) + ', all cut'])
         elif d.get('simpler'):
             v['draft']['changes'].append(['Recipe', '', 'simpler now: no longer needs ' + ', '.join(d['simpler'])])
         if d.get('needsRule'):
