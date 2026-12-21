@@ -980,7 +980,7 @@ const PARTS = { enemies_low: "Enemies, early", enemies_mid: "Enemies, middle", e
   goods_construction: "Buildings", goods_faith_crime_science: "Faith, Crime, Science", goods_summoning: "Summoning", goods_places: "Special places" };
 const PKINDS = { item: "Items", enemy: "Enemies", place: "Camps, nodes, waters", building: "Buildings", summon: "Summons", blessing: "Blessings" };
 const CHANCE = { common: "often", uncommon: "sometimes", rare: "rarely", ultra: "0.1 %" };
-const P = state.pass = { by: "entry", skill: "", part: "", kind: "", show: "todo", scope: "new", q: "", id: null, ix: 0, hist: [], rows: [], arm: "", givenBy: null, fam: null, frows: [] };
+const P = state.pass = { by: "entry", skill: "", part: "", kind: "", show: "todo", scope: "new", src: "hide", q: "", id: null, ix: 0, hist: [], rows: [], arm: "", givenBy: null, fam: null, frows: [] };
 const pKind = e => e.cat === "blessing" ? "blessing" : e.cat === "building" || ["Shrine", "Station", "Boost"].includes(e.type) ? "building" : e.type === "Enemy" ? "enemy" : e.type === "Summon" ? "summon" : e.cat === "token" ? "place" : "item";
 const pV = e => { const v = verdictOf(e); return v === "art" ? "ok" : v };
 const isCut = id => { const e = state.byId[id]; return !!e && pV(e) === "cut" };
@@ -1154,9 +1154,12 @@ async function famSet(k) {
   if (next && !stay) P.fam = next.key;
   paintPass(); if (!stay) $("pfocus").scrollTop = 0;
 }
+/** A place things are gathered from: a node, a fishing spot, a field. */
+const isSource = e => e.cat === "token" && ["Resource", "Fishing spot", "Leyline", "Farmland"].includes(e.type);
 function passScope(e) {
   if (P.scope === "new" && e.draft?.op !== "new") return false;
   if (P.scope === "old" && e.draft?.op === "new") return false;
+  if (P.src === "hide" && isSource(e)) return false;
   if (P.skill && e.skill !== P.skill) return false;
   if (P.part && e.part !== P.part) return false;
   if (P.kind && pKind(e) !== P.kind) return false;
@@ -1182,6 +1185,7 @@ function renderPass() {
       <select data-pf="part" aria-label="Chain part">${opt("", "All parts of the chain", P.part)}${Object.keys(PARTS).filter(k => parts.includes(k)).map(k => opt(k, PARTS[k], P.part)).join("")}</select>
       <select data-pf="kind" aria-label="Kind" ${P.by === "enemy" ? "hidden" : ""}>${opt("", "All kinds", P.kind)}${Object.entries(PKINDS).map(([k, t]) => opt(k, t, P.kind)).join("")}</select>
       <select data-pf="show" aria-label="Show">${opt("todo", "Not decided yet", P.show)}${opt("all", "Decided or not", P.show)}${opt("ok", "Kept", P.show)}${P.by === "enemy" ? "" : opt("change", "Change theme", P.show)}${opt("cut", "Cut", P.show)}${opt("hit", P.by === "enemy" ? "Out of step" : "Broken by a cut", P.show)}</select>
+      <select data-pf="src" aria-label="Sources">${opt("hide", "Sources hidden", P.src)}${opt("show", "Sources shown", P.src)}</select>
       <input type="search" data-pf="q" placeholder="Search names" aria-label="Search names" value="${esc(P.q)}">
       <span id="pbulk"></span><span class="pcount" id="pcount"></span>
     </div>
