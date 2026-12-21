@@ -1,4 +1,4 @@
-Status: draft (proposal for the owner, 21 Dec; nothing merged yet)
+Status: approved 2026-12-21 and carried out on the board (246 entries folded into 90, 44 of them new shared items)
 
 # Merge proposal: one common drop per kind, one special
 
@@ -92,3 +92,12 @@ Gear named after a merged part keeps its place and takes the common part as its 
 ## Not merges, noted for the next cut
 
 Made-part families that are mostly mine and undecided, where the owner has been cutting in-between parts: blade blanks (17), axe and hammer heads (10), cabochons (9), essences (17), plates (20). These are cuts rather than merges.
+
+## Carried out (21 Dec)
+
+The owner approved every group. 246 entries were folded into 90 shared ones (44 new, such as Fang, Claw, Pelt and Broken Crown); the folded entries sit in `content_drafts_thinned.json` marked "merged into ...". Every recipe and drop list that used a folded entry now uses the shared one.
+
+- **Left out**: Lizard Scale is already in the game, so folding it into Fish Scales needs a change pack; it stays for now.
+- **Gear renamed** to fit (31), for example Ghoul Claw Dagger to Claw Dagger, Goat Horn Helm to Horn Helm, Vampire Fang Pendant to Fang Pendant.
+- **Gear that kept its old name** because the plain name was taken, and is now a near twin of another entry, for the owner to cut one of each pair: Oyster Mushroom Spawn, Elder Black Dragon Horn Mount, Nightmare Eye Brooch, Devil Bone Cuirass, Fossil Bone Plate, Devil Bone Rod, Fossil Dragon Bone Plate.
+- **Still to look at**: the dragon items by colour (Green, Blue, Red, Black Dragon Horn Bow and the like) now share one Dragon Horn, so they differ in name only.
