@@ -241,3 +241,15 @@ The owner's rules:
 - **Sharp stones**: Flint early (Flint Arrow, and a new Flint Knife), Obsidian later. Rainbow Obsidian folded into Obsidian. No in-between parts: Obsidian Edge, Magma Glass Edge, Obsidian Mirror Disc, Rainbow Obsidian Mirror and Sulphur Crystal Point archived. Chalk stays.
 - **Made materials**: Glass and Bricks. **No Cement and no Roof Tiles**, and one glass container, the **Glass Bottle** (Glass Vial folded in).
 - **Roof Tiles is in the game**, used by 30 buildings there: it carries a Cut mark on the board, and the two draft buildings already take Bricks. **Still to do as a change pack**: switch the 30 buildings to Bricks (Bricks is itself only a draft, so it must go in first) and check the game code for the Roof Tiles id before the Sync.
+
+## Topic pass 6: Cloth and Leather (21 Dec)
+
+The owner's rules:
+
+- **Three main cloths**: Linen 2, Wool Cloth 20, Silk Cloth 40. No late plain tier; late cloth wearers use the special cloths.
+- **No dyed materials.** In the owner's words: items like a Violet Robe can have an interesting crafting component or just be found. Archived: Violet Silk, Sky Blue Silk, Forest Green Cloth, Scarlet Wool, Ranger Green Leather, Black Leather, Iris Dye. Their gear is made from the plain cloth or leather; the violet pieces take an Iris as their component. The plain Dye item is left (three uses).
+- **Special cloths**: those with three or more uses stay; near-twins are folded. Archived: Sun Cloth, Tapestry Cloth, Silk Fishing Line, Frost Wool, Frost Wool Cloth, Frost Silk (its things use Moon Cloth), Lotus Silk (its robes use Silk Cloth and a Thousand-Petal Lotus), Blood Velvet (into Shadow Silk), Quilted Silk (into Silk Cloth).
+- **Threads**: String, Silk Thread, Gold Thread and Silver Thread. Silk Cord, Silk Ribbon, Silk Rope and both Bowstrings archived; bows take String or Silk Thread.
+- **Monster skins are used directly**: Snakeskin, Salamander Skin, Storm Eel Skin, Pelt and Tentacle make their gear with no tanning step. Hide into Leather, and Scale into Dragonscale, are in the game and stay.
+
+Open: pieces whose only difference was the colour now share a recipe with a plain piece (Black Leather Mask is made of Leather alone; Salamander Hood and Salamander Leather Hood are the same); they need a component of their own, to become found, or to fold.
