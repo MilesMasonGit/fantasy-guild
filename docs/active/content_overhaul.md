@@ -275,3 +275,11 @@ Next sections: meat and fish, dairy and made ingredients, herbs and flowers, the
 - **Fish to catch**: the twelve in the game plus Herring, Cod and Squid, spread out: **Herring 15, Cod 20, Squid 70**. Each has its plain cooked dish (Herring, Cod, Squid). They have no fishing spot yet (sources pass).
 - **Cooked fish**: every food fish cooks into one plain dish with its own name. Tropical Fish, Stingray and Anglerfish stay non-food catches with special uses; Oyster is eaten raw.
 - **Sea extras**: Kelp folded into Seaweed (Seaweed Bundle Lure, Seaweed Ash); Golden Carp folded into Golden Koi (the Fish Pond raises Koi from Koi Fry; Golden Roe comes from Golden Koi). Sharkskin and Swordfish Bill removed. Fish Scales stay.
+
+### Food and Drink, part 3: dairy and made ingredients (21 Dec)
+
+- **Dairy**: Milk, Butter and Cheese, the three in the game. Cream folded into Milk; Clarified Butter, Dried Milk and White Sauce archived.
+- **Sweeteners**: Honey, Maple Syrup and Sugar. The Molasses, Cane Wash and Cane Spirit chain is archived.
+- **Salt is a summoning and enchanting component, not for food** (owner). Seasonings and preserves are cut; in the owner's words, herbs are used if a recipe needs one. Archived: the pepper chain with its vine and seed, Wine Vinegar, Dried Coconut, Coconut Oil, Sauerkraut, Pickled Herring, Redberry Jam.
+- **Bases**: Clear Spirit stays as the potion base. Brewer's Yeast, Roasted Coffee and Giant's Bean Flour archived; brews use Wheat and Water, and the draughts and dish use the beans directly.
+- **Cheese** is planned in the CMS as Milk and Salt: its card now proposes Milk alone, which needs a change pack. Salt's remaining uses are Cheese and Salt Solution, so it needs summoning and enchanting recipes.
