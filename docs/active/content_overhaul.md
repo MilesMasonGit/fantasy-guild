@@ -283,3 +283,11 @@ Next sections: meat and fish, dairy and made ingredients, herbs and flowers, the
 - **Salt is a summoning and enchanting component, not for food** (owner). Seasonings and preserves are cut; in the owner's words, herbs are used if a recipe needs one. Archived: the pepper chain with its vine and seed, Wine Vinegar, Dried Coconut, Coconut Oil, Sauerkraut, Pickled Herring, Redberry Jam.
 - **Bases**: Clear Spirit stays as the potion base. Brewer's Yeast, Roasted Coffee and Giant's Bean Flour archived; brews use Wheat and Water, and the draughts and dish use the beans directly.
 - **Cheese** is planned in the CMS as Milk and Salt: its card now proposes Milk alone, which needs a change pack. Salt's remaining uses are Cheese and Salt Solution, so it needs summoning and enchanting recipes.
+
+### Food and Drink, part 4: cooked dishes (21 Dec)
+
+- **Feasts are cut** (owner: a guild-wide feast is a hallucinated mechanic). Eight archived. Guildmaster's Feast, already Planned in the CMS as the top Cooking dish, stays as an ordinary dish; cutting it would need a change pack and the owner's word.
+- **Summons don't eat** (owner). The six summon treats are archived.
+- **Fruit dishes**: a fruit gets a baked dish only if it has no drink. New: Peach Pie. Raspberry and Lime have no drink yet: the drinks section owes them one.
+- **Everyday dishes**: the bread twins are archived (Oatcakes, Crumpets, Scones, Milk Loaf, Summer Pudding). Crop dishes stay: Buttered Mash, Cabbage Soup, Corn on the Cob, Cornbread, Maple Candy, Ice Cream, Glowing Honey Cakes, and Mushroom Stew (was Fairy Ring Stew).
+- Left without a use: Sugar, Raspberry, Lime; Cloud Giant Beans only summon the giant.
