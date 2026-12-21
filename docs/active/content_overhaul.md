@@ -209,4 +209,4 @@ Found pieces cannot be made and carry a possessive name. The set, by level:
 | 95 | Dwarf King's Ring (ultra-rare) | Dwarven Hoard, theft |
 | 98 | Duelist's Ring | Grand Champion |
 
-Open: no found piece between levels 28 and 41, and fishing has none before 72. Fang Pendant folded into Fang Amulet. The crafted charms and specialty pieces (Antler Charm, Sun Ring, Poison Ring, the archer's rings and the rest) are left as they are for the effects review.
+Gaps filled the same day (owner: fill the gaps): Sailor's Ring from the Harbour (Fishing 18), Gravekeeper's Ring from the Crypt Keeper (34), Islander's Necklace from the Warm Lagoon (Fishing 35); 24 found pieces in all. Fang Pendant folded into Fang Amulet. The crafted charms and specialty pieces (Antler Charm, Sun Ring, Poison Ring, the archer's rings and the rest) are left as they are for the effects review.
