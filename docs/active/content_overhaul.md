@@ -162,4 +162,21 @@ The owner's rules:
 
 Carried out so far: White Gold, Rose Gold, Moonsilver and Bronze jewellery archived with their bands and chains (12 entries; White Gold itself stays for the Paladin bar and boots); twelve base Circlets added, Silver and Gold for each valuable gem; Gold Headband merged into Gold Topaz Circlet; Moonsilver Diamond Ring kept as a late special item made straight from the ingot.
 
-Proposed, awaiting the owner: the grid of 36 enchanted names (rings for work, amulets for combat, circlets for magic), and which named pieces become found or stolen.
+### The enchanted grid (owner approved the shape, 21 Dec)
+
+Rings help with work, amulets help in a fight, circlets help with magic; the gem gives the flavour, and the Silver and Gold versions are different pieces. Silver circlets follow the element each gem has in the Focus recipes.
+
+| Gem | Silver Ring | Gold Ring | Silver Amulet | Gold Amulet | Silver Circlet | Gold Circlet |
+|---|---|---|---|---|---|---|
+| Ruby | Quick Hands | the Forge | Valour | Fury | Flame | Command |
+| Sapphire | Learning | the Tides | Warding | the Glacier | Frost | Wisdom |
+| Emerald | Growth | the Woods | Second Wind | Life | Thorns | Renewal |
+| Topaz | Prospecting | Wealth | the Keen Eye | Evasion | Storms | Insight |
+| Amethyst | Thrift | Shadows | Appetite | the Leech | Shadow | Binding |
+| Diamond | Fortune | Plenty | Brilliance | Protection | Light | Devotion |
+
+- The 24 planned Enchanted rings and amulets are renamed to these (their ids stay); 12 enchanted circlets are new. Each is made from its base piece and the gem's mote; **a themed third ingredient is still to pick**.
+- **Still to do as a change pack**: the rings and amulets in the game carry their effect on the base piece; by the owner's lifecycle the base does nothing until enchanted, so those effects move to the enchanted pieces.
+- **Effects need the owner's review** before anything goes to the director; several may need rules the game lacks (dodging, healing on a hit, stronger magic by element).
+- **Found and stolen** (possessive names, cannot be made): Duelist's Ring from the Grand Champion, Pickpocket's Ring from the Thieves' Guild Vault, Summoner's Ring from the Tower Wizard, Ashen King's Ring from the Ashen King, Soldier's Medal from the Fallen Knight. Signet Ring stays a found ring with no recipe use.
+- Ring of Binding folded into Circlet of Binding.
