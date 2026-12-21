@@ -1,4 +1,4 @@
-Status: draft (proposal for the owner, 21 Dec; nothing changed yet)
+Status: approved 2026-12-21 except the stone fold, and carried out on the board
 
 # Early drops pass: proposal
 
@@ -84,3 +84,7 @@ Status: draft (proposal for the owner, 21 Dec; nothing changed yet)
 | Dibber, Froe, Gardener's Trug, Billhook | cut: odd tools that double another |
 
 Left as they are, as common fantasy words: Halberd, Rapier, Sabre, Flail, Javelin, Buckler, Sceptre, Chalice, Monocle, Satchel, Tunic.
+
+## Carried out (21 Dec)
+
+The owner approved sections 1 to 4 **except the stone fold**: Limestone, Sandstone and Granite stay separate stones, with their blocks and Granite Column. Everything else was carried out: 141 listed entries cut, 51 more that were made of or for something cut (a Flannel Nightcap with no Flannel, the Tulip Bed, the Agate Bed and Malachite Seam, the Pedlar's Cart, and the Sandy Beach, whose only finds were cut), the folds (Pigment, one Dye, Flint, Sulphur, Clay, Bricks), every Cutting and Bulb to a Seed, the Willow Tree planted from its seedling, and 78 names changed to plain words. Recipes that used a cut part now use its base material and say so on the entry ("simpler now").
