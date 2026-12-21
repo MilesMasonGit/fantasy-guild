@@ -101,3 +101,7 @@ The owner approved every group. 246 entries were folded into 90 shared ones (44 
 - **Gear renamed** to fit (31), for example Ghoul Claw Dagger to Claw Dagger, Goat Horn Helm to Horn Helm, Vampire Fang Pendant to Fang Pendant.
 - **Gear that kept its old name** because the plain name was taken, and is now a near twin of another entry, for the owner to cut one of each pair: Oyster Mushroom Spawn, Elder Black Dragon Horn Mount, Nightmare Eye Brooch, Devil Bone Cuirass, Fossil Bone Plate, Devil Bone Rod, Fossil Dragon Bone Plate.
 - **Still to look at**: the dragon items by colour (Green, Blue, Red, Black Dragon Horn Bow and the like) now share one Dragon Horn, so they differ in name only.
+
+## Twins and dragon gear (21 Dec)
+
+The seven near-twins are folded into their plain-named twin (anything made from one now uses the twin). Dragon gear that differed by colour only is one item each: Dragon Horn Bow (was Green, Blue and Black), Wyrm Fang (Green and Black), Summoned Green Dragon (Young and Elder), Dragon Horn Helm, Dragon Fang Dagger. The dragonscale armour sets stay one per colour: each is made from its own colour of scale, and the Green and Red sets are already in the game.
