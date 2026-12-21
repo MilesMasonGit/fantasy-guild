@@ -220,3 +220,14 @@ The owner's rules:
 - **Specialty woods, each with one job**: Bamboo is the light early wood for traps and simple weapons (it now makes the Harvest Basket); Driftwood is the Fishing wood (Driftwood Fishing Rod added); Petrified Wood is a Mining find for a few stone-hard things (Petrified Club and Petrified Wood Shield added).
 - **No in-between parts**: arrows, bolts, bows and staffs are made straight from the wood. Archived: Birch and Cedar Arrow Shafts, Fletched Cedar Shafts, Oak Bolt Shafts, Ebony Staff Blank, Willow Stave, Yew Stave.
 - Moved off Willow, which is no longer an early wood: Boomerang and Horn Bow are made from Oak.
+
+## Topic pass 4: Metal (21 Dec)
+
+The owner's rules:
+
+- **Main metals**: Copper 1, Iron 20, Mythril 40, Adamantine 60, Darkmetal 80. Silver and Gold are the jewellery metals. **Bronze is cut.**
+- **Special metals**: Moonsilver and Sungold only, as components for late special items. Star Metal, Lodestone and White Gold are archived.
+- **Every main metal makes the core set** (pickaxe, woodaxe, sword, dagger, helmet, chestplate, shield, gloves, boots, arrow, crossbow, bolt) **plus two or three weapons of its own**: Copper Battleaxe, Kunai, Spear; Iron Cleaver, Mace, Halberd; Mythril Scimitar, Rapier, Shuriken; Adamantine Warhammer, Claws, War Pick; Darkmetal Chakram, Scythe, Katana.
+- **Parts**: Nails, Gears, Ring Bands, Chains and Arrowheads (built or planned) stay, with Wire and Gold Leaf. Rivets, Blade Blanks, Hammer Heads, Brackets, Foil, Filigree, Armour Plate and Moonsilver Leaf are archived; their recipes use the ingot (Filigree's use Gold Wire).
+
+Carried out (45 entries archived): 14 Bronze weapons and armour pieces that copied other gear; Bronze tools and trinkets renamed to Copper (Felling Wedge, Smith's Hammer, Chisel, Mortar, Arm Ring, Brooch, Headband), Bronze Spear to Copper Spear; other things that used a Bronze Ingot now use Copper (below level 20) or Iron; Small Bronze Bell is Small Bell, Barrow Bronze is Barrow Iron, Bronze War Crown is Barrow War Crown. Star Core Blade is made with Sungold, Star Circle Plate with Moonsilver, the Paladin Gilt Bar with Gold. Iron War Pick moved to Adamantine. Open: Sungold has one use.
