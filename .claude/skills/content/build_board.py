@@ -173,6 +173,54 @@ def apply_drafts(doc_, view, by_id, files, ship):
                 sys.exit(f"build_board: draft {v['id']} links to {ref}, which is not on the board")
 
 
+def families(view, by_id):
+    """Marks each enemy's family for the by-enemy pass: the camp that sends it, the map that builds the camp,
+    and the drops nothing else gives. An entry carries fam (the camp's id, or the enemy's when no camp sends it) and famRole."""
+    given = collections.defaultdict(set)
+    for v in view:
+        for g in lst(v.get('gives')):
+            given[g].add(v['id'])
+
+    def inputs(v):
+        return [x for r in lst(v.get('recipes')) for x, _ in r.get('inputs', []) if x in by_id]
+
+    def is_new(v):
+        return (v.get('draft') or {}).get('op') == 'new'
+
+    def join(v, key, role):
+        if 'fam' not in v:
+            v['fam'], v['famRole'] = key, role
+
+    groups = []
+    for camp in view:
+        enemies = [g for g in lst(camp.get('gives')) if by_id.get(g, {}).get('type') == 'Enemy'] if camp.get('type') == 'Spawner' else []
+        if enemies:
+            groups.append((camp['id'], camp, [by_id[x] for x in enemies]))
+    sent = {e['id'] for _, _, es in groups for e in es}
+    groups += [(v['id'], None, [v]) for v in view if v.get('type') == 'Enemy' and v['id'] not in sent]
+    for key, camp, enemies in groups:
+        maps = [by_id[x] for x in inputs(camp) if by_id[x]['name'].endswith(' Map')] if camp else []
+        for e in enemies:
+            join(e, key, 'enemy')
+        if camp:
+            join(camp, key, 'camp')
+        for m in maps:
+            join(m, key, 'map')
+            # A camp's map is a rare drop of its own enemy.
+            if not m.get('from') and not given[m['id']]:
+                m['from'] = [{'how': 'rare', 'from': e['id'], 'skill': e.get('skill', ''), 'level': e.get('level')} for e in enemies]
+        mine = {e['id'] for e in enemies}
+        for e in enemies:
+            for x in lst(e.get('gives')):
+                d = by_id.get(x)
+                # An item the game had before a proposed enemy is not that enemy's own, whatever the board knows of its sources.
+                older = d and not is_new(d) and is_new(e)
+                if d and d['cat'] == 'item' and 'fam' not in d and not d.get('recipes') and not older \
+                        and (given[x] | {s['from'] for s in lst(d.get('from'))}) <= mine:
+                    join(d, key, 'drop')
+    return len(groups)
+
+
 def show_as_proposed(by_id):
     """Cards read as they would be after the proposals: the new name, the new ingredients, and no link to
     an entry proposed as a cut. The card's change lines still say what the game has now."""
@@ -589,6 +637,7 @@ def main():
         ids = lst((drafts.get('review') or {}).get('ids'))
         drafts['review'] = dict(more['review'], ids=ids + [i for i in more['review']['ids'] if i not in set(ids)])
     apply_drafts(drafts, view, by_id, files, ship)
+    n_fams = families(view, by_id)
 
     names = {v['id']: v['name'] for v in view}
     for tid, d in tokens.items():
@@ -623,6 +672,7 @@ def main():
     print('under Cut skill:', ', '.join(f"{v['name']} ({v['id']}, was {v['wasSkill']})" for v in view if v.get('wasSkill')) or 'none')
     many = [f"{v['name']} ({len(v['recipes'])})" for v in view if len(v.get('recipes', [])) > 1]
     print(f"recipes attached {sum(len(v.get('recipes', [])) for v in view)}; entries with several: {', '.join(many) or 'none'}")
+    print(f"enemy families {n_fams}: {dict(c(v['famRole'] for v in view if v.get('fam')))}")
     print('files list:', os.path.join(out, 'files.json'))
 
 

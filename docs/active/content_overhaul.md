@@ -84,3 +84,13 @@ it drops, gives and is used to make on its right. Clicking either side walks the
 
 The owner pares it down on the board, skill by skill, to what makes thematic sense. What survives goes
 into the catalogue and then into packs, one skill at a time, as before.
+
+## Enemy tidy and the by-enemy view (21 Dec)
+
+After the owner's first pass over about half the enemies (1,138 verdicts). The rule, as the first enemies review set it: **one enemy, one camp that sends it, one map that builds the camp** (a dragon lair sends three ages; a special camp is built with a lure instead of a map). The camp and map follow the enemy's verdict.
+
+- `tidy_enemies.py` patches the two draft files: 86 camps that had no map got one; every proposed camp with a map is now built with it. Rat moved to the Sewer Grate (its Rat Hole was cut, the Rat King was cut) and Great Hare to the Rabbit Warren (Moonlit Warren and Wild Rabbit were cut): content agent's calls.
+- `build_board.py` marks each enemy's family (`fam`, `famRole`: enemy, camp, map, drop). A drop is the enemy's own when nothing else gives it.
+- The board's Pass view has **By enemy** (`#enemies`): one enemy with its camp, map, drops and what is made straight from them; K or X keeps or cuts the whole enemy; an "Out of step" filter; a **Tidy up** button that marks every undecided entry that follows from a decided enemy.
+- Verdicts the content agent wrote (60, each noted "Tidy: ..." and flagged `tidy`): 39 camps and maps kept with a kept enemy, Goat Crag restored (the Wild Goat is kept), Empty Barracks cut (Haunted Armour is cut), and the camps and own drops of the three demons and the Great Yeti cut.
+- Left for the owner: about 360 undecided things made straight from cut enemies' drops (the Tidy up button); Antler, Grave Collar, Tourney Ribbon and Tourney Prize Purse are kept but only a cut enemy drops them; Honey Clearing (Great Grizzly) is built with a cut bait.

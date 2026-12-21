@@ -78,6 +78,8 @@ body[data-view="pass"] .top .sub, body[data-view="pass"] #proto { display: none 
 #pnote { width: 100%; margin-top: 8px; font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); padding: 6px 8px; resize: vertical; min-height: 38px }
 .pwarn { margin-top: 10px; border: 1px solid var(--change); border-radius: 8px; padding: 8px 10px; font-size: 13px } .pwarn.cutbox { border-color: var(--cut) }
 .pwarn .names { color: var(--muted); margin: 4px 0 6px }
+.prow .flag { color: var(--change); font-weight: 700; margin-right: 5px }
+.pvs.two { grid-template-columns: 1fr 1fr } .pmid .grp { margin: 10px 0 0 } .pmid .grp h4 { margin: 0 0 6px; font-size: 13px }
 .pkeys { font-size: 12px; color: var(--muted) } .pkeys kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px }
 @media (max-width: 1100px) { .pass { grid-template-columns: 1fr; height: auto } .plist { max-height: 220px } .pchain { grid-template-columns: 1fr } }
 
@@ -978,7 +980,7 @@ const PARTS = { enemies_low: "Enemies, early", enemies_mid: "Enemies, middle", e
   goods_construction: "Buildings", goods_faith_crime_science: "Faith, Crime, Science", goods_summoning: "Summoning", goods_places: "Special places" };
 const PKINDS = { item: "Items", enemy: "Enemies", place: "Camps, nodes, waters", building: "Buildings", summon: "Summons", blessing: "Blessings" };
 const CHANCE = { common: "often", uncommon: "sometimes", rare: "rarely", ultra: "0.1 %" };
-const P = state.pass = { skill: "", part: "", kind: "", show: "todo", scope: "new", q: "", id: null, ix: 0, hist: [], rows: [], arm: "", givenBy: null };
+const P = state.pass = { by: "entry", skill: "", part: "", kind: "", show: "todo", scope: "new", q: "", id: null, ix: 0, hist: [], rows: [], arm: "", givenBy: null, fam: null, frows: [] };
 const pKind = e => e.cat === "blessing" ? "blessing" : e.cat === "building" || ["Shrine", "Station", "Boost"].includes(e.type) ? "building" : e.type === "Enemy" ? "enemy" : e.type === "Summon" ? "summon" : e.cat === "token" ? "place" : "item";
 const pV = e => { const v = verdictOf(e); return v === "art" ? "ok" : v };
 const isCut = id => { const e = state.byId[id]; return !!e && pV(e) === "cut" };
@@ -1006,6 +1008,152 @@ function cutLeaves(e) {
   });
   return { makers, alone };
 }
+// ---- the pass, by enemy: one enemy with its camp, the camp's map, its drops and what they make ----
+/** The families the board's data marks (fam, famRole): every enemy, with the camp that sends it. */
+function fams() {
+  if (P.fams) return P.fams;
+  const by = P.famBy = {};
+  for (const e of state.data) {
+    if (!e.fam) continue;
+    const f = by[e.fam] ||= { key: e.fam, enemies: [], camp: null, maps: [], drops: [] };
+    if (e.famRole === "enemy") f.enemies.push(e.id); else if (e.famRole === "camp") f.camp = e.id; else if (e.famRole === "map") f.maps.push(e.id); else f.drops.push(e.id);
+  }
+  return P.fams = Object.values(by).filter(f => f.enemies.length).map(f => {
+    const es = f.enemies.map(i => state.byId[i]).sort(byLevel);
+    f.enemies = es.map(e => e.id); f.level = es[0].level ?? 0; f.name = es.map(e => e.name).join(", ");
+    f.core = [...f.enemies, ...(f.camp ? [f.camp] : []), ...f.maps, ...f.drops];
+    const core = new Set(f.core);
+    f.shared = [...new Set(es.flatMap(e => e.gives || []))].filter(i => !core.has(i) && state.byId[i]);
+    f._q = f.core.map(i => state.byId[i]._q).join(" "); f.isNew = es.some(e => e.draft?.op === "new"); f.part = es[0].part || "";
+    return f;
+  }).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+}
+/** The new ideas made straight from what is this enemy's own: they lose an ingredient once it is gone. One step only, so a cut never runs down a long chain unseen. */
+function famFalls(f) {
+  if (f.falls) return f.falls;
+  const gone = new Set(f.core), out = [];
+  for (const id of f.core) for (const u of state.byId[id].uses || []) {
+    const x = state.byId[u];
+    // Another enemy's camp or drop is that enemy's to lose: it shows there as out of step.
+    if (x && !x.fam && !gone.has(u) && x.draft?.op === "new" && inputsOf(x).includes(id)) { gone.add(u); out.push(u) }
+  }
+  return f.falls = out;
+}
+/** Of those, the ones whose ingredient is really cut: a drop you kept still makes its things. */
+const famLost = f => famFalls(f).filter(u => inputsOf(state.byId[u]).some(i => f.core.includes(i) && isCut(i)));
+/** What follows from the enemies already decided and is not yet marked: a cut enemy's camp, map, own drops and what is made straight from them; a kept enemy's camp and map. Only entries with no verdict. */
+function famTidyList() {
+  const open = i => !pV(state.byId[i]), out = [];
+  for (const f of fams()) {
+    const st = famState(f), place = [...(f.camp ? [f.camp] : []), ...f.maps];
+    if (st === "cut") for (const i of [...place, ...f.drops, ...famLost(f)]) { if (open(i)) out.push([i, "cut", "Tidy: cut with " + f.name]) }
+    else if (st === "ok") for (const i of place) if (open(i)) out.push([i, "ok", "Tidy: kept with " + f.name]);
+  }
+  return out;
+}
+async function famTidy() {
+  const list = famTidyList(); P.arm = "";
+  for (let i = 0; i < list.length; i += 6) {
+    P.busy = `Tidying: ${i} of ${list.length}`;
+    await Promise.all(list.slice(i, i + 6).map(([id, verdict, note]) => saveVerdict(id, { verdict, note: (state.verdicts[id]?.note || "").trim() || note })));
+  }
+  P.busy = ""; paintPass();
+}
+const famKept = i => ["ok", "change"].includes(pV(state.byId[i]));
+function famState(f) {
+  const vs = f.enemies.map(i => pV(state.byId[i]));
+  return vs.every(v => v === "cut") ? "cut" : vs.every(v => v === "ok" || v === "change") ? "ok" : vs.every(v => !v) ? "" : "mixed";
+}
+/** Where an enemy's camp, map and drops no longer agree with what was decided for the enemy. */
+function famMess(f, st) {
+  const out = [], nm = ids => ids.map(nameOf).join(", "), place = [...(f.camp ? [f.camp] : []), ...f.maps], be = a => a.length === 1 ? "is" : "are";
+  if (st === "cut") {
+    const a = place.filter(i => !isCut(i)), d = f.drops.filter(i => !isCut(i));
+    if (a.length) out.push(`the enemy is cut but ${nm(a)} ${be(a)} not`);
+    if (d.length) out.push(`only this enemy drops ${nm(d)}, which ${be(d)} not cut`);
+    const m = famLost(f).filter(i => !pV(state.byId[i]));
+    if (m.length) out.push(`${m.length} thing${m.length === 1 ? "" : "s"} made straight from its cut drops ${be(m)} not decided`);
+  } else if (st === "ok") {
+    const a = place.filter(isCut), lost = f.camp ? inputsOf(state.byId[f.camp]).filter(i => !f.maps.includes(i) && isCut(i)) : [], all = [...f.drops, ...f.shared];
+    if (!f.camp) out.push("nothing sends this enemy: it has no camp");
+    if (a.length) out.push(`the enemy is kept but ${nm(a)} ${be(a)} cut`);
+    if (lost.length) out.push(`its camp is built with ${nm(lost)}, which you cut`);
+    if (all.length && all.every(isCut)) out.push("every one of its drops is cut");
+  }
+  return out;
+}
+function famRows() {
+  const scope = fams().filter(f => (P.scope === "all" || (P.scope === "new") === f.isNew) && (!P.part || f.part === P.part) && (!P.q || f._q.includes(P.q)));
+  const c = P.counts = { n: scope.length, ok: 0, cut: 0, mess: 0 };
+  for (const f of scope) {
+    f.state = famState(f); f.mess = famMess(f, f.state); f.todo = f.state !== "cut" && f.core.some(i => !pV(state.byId[i]));
+    if (f.state === "ok") c.ok++; else if (f.state === "cut") c.cut++;
+    if (f.mess.length) c.mess++;
+  }
+  const want = P.show;
+  P.rows = [];
+  P.frows = scope.filter(f => want === "todo" ? f.todo : want === "hit" ? f.mess.length : want === "ok" || want === "cut" ? f.state === want : true);
+}
+function paintFamPass(keepNote) {
+  famRows();
+  const rows = P.frows, c = P.counts;
+  if (!P.famBy[P.fam]) { P.fam = rows[0]?.key || null; P.id = null }
+  const at = rows.findIndex(f => f.key === P.fam);
+  if (at >= 0) P.ix = at;
+  $("pcount").innerHTML = `<b>${c.ok + c.cut}</b> of ${c.n} enemies decided · <b>${c.ok}</b> keep · <b>${c.cut}</b> cut · <b>${c.mess}</b> out of step`;
+  const tidy = P.busy ? 0 : famTidyList().length;
+  $("pbulk").innerHTML = P.busy ? `<span class="pcount">${esc(P.busy)}</span>` : tidy ? `<button class="btn ${P.arm === "tidy" ? "danger" : "quiet"}" data-pact="famtidy" title="A cut enemy's camp, map, own drops and what is made straight from them are cut; a kept enemy's camp and map are kept. Only entries you have not decided." ${state.db ? "" : "disabled"}>${P.arm === "tidy" ? "Sure? Click again" : `Tidy up: ${tidy} undecided entr${tidy === 1 ? "y follows its" : "ies follow their"} enemy`}</button>` : "";
+  const keepScroll = $("plist").scrollTop;
+  $("plist").innerHTML = rows.map(f => `<button class="prow${f.state === "ok" || f.state === "cut" ? " v-" + f.state : ""}${f.key === P.fam ? " cur" : ""}" data-pfam="${esc(f.key)}">${f.mess.length ? `<span class="flag" title="Out of step: ${esc(f.mess.join("; "))}">!</span>` : ""}${esc(f.name)}<small>${f.level} · ${esc(f.camp ? nameOf(f.camp) : "no camp")}</small></button>`).join("")
+    || `<div class="pmore">No enemy here matches. Change the boxes above.</div>`;
+  $("plist").scrollTop = keepScroll;
+  const cur = $("plist").querySelector(".cur"); if (cur) cur.scrollIntoView({ block: "nearest" });
+  if (keepNote && document.activeElement && document.activeElement.id === "pnote") return;
+  if (P.id && state.byId[P.id]) paintFocus(); else paintFam();
+}
+function paintFam() {
+  const box = $("pfocus"), f = P.famBy[P.fam];
+  if (!f) { box.innerHTML = `<p class="empty">No enemy to show. Change the boxes above.</p>`; return }
+  const st = famState(f), mess = famMess(f, st), falls = famFalls(f), es = f.enemies.map(i => state.byId[i]), camp = f.camp ? state.byId[f.camp] : null;
+  const built = camp ? inputsOf(camp).filter(i => !f.maps.includes(i)) : [], chance = {};
+  for (const e of es) for (const [i, ch] of e.drops || []) chance[i] = ch;
+  const odds = i => chance[i] ? `<span class="${chance[i] === "ultra" ? "rare" : ""}">${CHANCE[chance[i]]}</span>` : "";
+  const keptLeft = st === "cut" ? falls.filter(famKept) : [], at = P.frows.findIndex(x => x.key === f.key);
+  const whole = st === "cut" && !mess.length ? "cut" : st === "ok" && f.core.every(i => pV(state.byId[i])) && !mess.length ? "ok" : "";
+  const looks = es.map(e => { const l = (e.draft?.changes || []).find(c => c[0] === "Look"); return l ? `<div>${es.length > 1 ? `<b>${esc(e.name)}:</b> ` : ""}${esc(l[2])}</div>` : "" }).join("");
+  const names = ids => ids.slice(0, 12).map(nameOf).map(esc).join(", ") + (ids.length > 12 ? ` and ${ids.length - 12} more` : "");
+  box.innerHTML = `<div class="pnav">
+      <button class="btn quiet" data-pact="prev">↑</button><button class="btn quiet" data-pact="next">↓ Next</button>
+      <span class="pos">${at >= 0 ? `${at + 1} of ${P.frows.length} enemies in the list` : `not in the list on the left`}</span>
+    </div>
+    <div class="pchain">
+      <div class="pcol in"><div class="arrowhint">Where it comes from</div>${chips("Camp that sends it", camp ? [camp.id] : [])}${camp ? "" : `<div class="none">No camp sends this enemy.</div>`}${chips("Map that builds the camp", f.maps, () => "its enemy drops it, rarely")}${chips("The camp is also built with", built)}</div>
+      <div class="pmid${st === "ok" || st === "cut" ? " v-" + st : ""}">
+        <div class="head">${thumb(es[0])}<div><h2>${esc(f.name)}</h2><div class="meta">${esc(["Enemy", "Lv " + f.level, f.isNew ? "new idea" : "in the game or plan", PARTS[f.part] || "", st === "ok" ? "kept" : st === "cut" ? "cut" : st === "mixed" ? "some kept, some cut" : "not decided"].filter(Boolean).join(" · "))}</div></div></div>
+        <div class="facts">${looks}</div>
+        <div class="pvs two"><button class="k" data-pact="famok" aria-pressed="${whole === "ok"}" ${state.db ? "" : "disabled"}>Keep the whole enemy <kbd>K</kbd></button><button class="x" data-pact="famcut" aria-pressed="${whole === "cut"}" ${state.db ? "" : "disabled"}>${P.arm === "fam:" + f.key ? `Sure? ${f.core.length + falls.length} entries. Again to cut` : "Cut the whole enemy"} <kbd>X</kbd></button></div>
+        <p class="pkeys">Cut takes the enemy, its camp and map, the ${f.drops.length} drop${f.drops.length === 1 ? "" : "s"} only it gives and the ${falls.length} thing${falls.length === 1 ? "" : "s"} made with them. Keep keeps the enemy, camp and map, and any of its drops you have not decided. Click any entry to open it on its own.</p>
+        ${mess.length ? `<div class="pwarn"><b>Out of step:</b> ${esc(mess.join("; "))}.</div>` : ""}
+        ${keptLeft.length ? `<div class="pwarn cutbox"><b>${keptLeft.length} thing${keptLeft.length === 1 ? "" : "s"} you kept ${keptLeft.length === 1 ? "is" : "are"} made with its drops</b> and now lose${keptLeft.length === 1 ? "s" : ""} an ingredient.<div class="names">${names(keptLeft)}</div><button class="btn danger" data-pact="many" data-ids="${esc(keptLeft.join(","))}">Cut ${keptLeft.length === 1 ? "it" : "them"} too</button></div>` : ""}
+        ${chips(es.length > 1 ? "The enemies" : "The enemy itself", f.enemies)}
+      </div>
+      <div class="pcol out"><div class="arrowhint">What it gives</div>${chips("Drops only it gives", f.drops, odds)}${chips("Also drops", f.shared, odds)}${chips("Made straight from its drops", falls)}${f.drops.length || f.shared.length ? "" : `<div class="none">It drops nothing on the board.</div>`}</div>
+    </div>`;
+}
+async function famSet(k) {
+  const f = P.famBy[P.fam]; if (!f || !state.db) return;
+  const v = i => pV(state.byId[i]), place = [...f.enemies, ...(f.camp ? [f.camp] : []), ...f.maps];
+  const ids = k === "cut" ? [...f.core, ...famFalls(f).filter(i => !famKept(i))].filter(i => v(i) !== "cut") : [...place.filter(i => !famKept(i)), ...f.drops.filter(i => !v(i))];
+  const at = P.frows.findIndex(x => x.key === f.key), next = P.frows[at + 1] || P.frows[at - 1];
+  // A large cut asks twice.
+  if (k === "cut" && ids.length > 15 && P.arm !== "fam:" + f.key) { P.arm = "fam:" + f.key; paintFam(); return }
+  P.arm = "";
+  for (let i = 0; i < ids.length; i += 8) await Promise.all(ids.slice(i, i + 8).map(id => saveVerdict(id, { verdict: k })));
+  if (P.fam !== f.key || P.id) return;
+  const stay = k === "cut" && famFalls(f).some(famKept);
+  if (next && !stay) P.fam = next.key;
+  paintPass(); if (!stay) $("pfocus").scrollTop = 0;
+}
 function passScope(e) {
   if (P.scope === "new" && e.draft?.op !== "new") return false;
   if (P.scope === "old" && e.draft?.op === "new") return false;
@@ -1028,20 +1176,22 @@ function renderPass() {
   const used = new Set(state.data.map(e => e.skill)), parts = [...new Set(state.data.map(e => e.part).filter(Boolean))];
   const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(t)}</option>`;
   $("main").innerHTML = `<div class="pbar">
+      <select data-pf="by" aria-label="View">${opt("entry", "One entry at a time", P.by)}${opt("enemy", "By enemy", P.by)}</select>
       <select data-pf="scope" aria-label="Which entries">${opt("new", "New ideas", P.scope)}${opt("old", "In the game or plan", P.scope)}${opt("all", "Everything", P.scope)}</select>
-      <select data-pf="skill" aria-label="Skill">${opt("", "All skills", P.skill)}${state.skills.filter(k => k.id && used.has(k.id)).map(k => opt(k.id, k.name, P.skill)).join("")}</select>
+      <select data-pf="skill" aria-label="Skill" ${P.by === "enemy" ? "hidden" : ""}>${opt("", "All skills", P.skill)}${state.skills.filter(k => k.id && used.has(k.id)).map(k => opt(k.id, k.name, P.skill)).join("")}</select>
       <select data-pf="part" aria-label="Chain part">${opt("", "All parts of the chain", P.part)}${Object.keys(PARTS).filter(k => parts.includes(k)).map(k => opt(k, PARTS[k], P.part)).join("")}</select>
-      <select data-pf="kind" aria-label="Kind">${opt("", "All kinds", P.kind)}${Object.entries(PKINDS).map(([k, t]) => opt(k, t, P.kind)).join("")}</select>
-      <select data-pf="show" aria-label="Show">${opt("todo", "Not decided yet", P.show)}${opt("all", "Decided or not", P.show)}${opt("ok", "Kept", P.show)}${opt("change", "Change theme", P.show)}${opt("cut", "Cut", P.show)}${opt("hit", "Broken by a cut", P.show)}</select>
+      <select data-pf="kind" aria-label="Kind" ${P.by === "enemy" ? "hidden" : ""}>${opt("", "All kinds", P.kind)}${Object.entries(PKINDS).map(([k, t]) => opt(k, t, P.kind)).join("")}</select>
+      <select data-pf="show" aria-label="Show">${opt("todo", "Not decided yet", P.show)}${opt("all", "Decided or not", P.show)}${opt("ok", "Kept", P.show)}${P.by === "enemy" ? "" : opt("change", "Change theme", P.show)}${opt("cut", "Cut", P.show)}${opt("hit", P.by === "enemy" ? "Out of step" : "Broken by a cut", P.show)}</select>
       <input type="search" data-pf="q" placeholder="Search names" aria-label="Search names" value="${esc(P.q)}">
       <span id="pbulk"></span><span class="pcount" id="pcount"></span>
     </div>
     <div class="pass"><div class="plist" id="plist"></div><div class="pfocus" id="pfocus"></div></div>
-    <p class="pkeys"><kbd>K</kbd> keep · <kbd>T</kbd> change theme · <kbd>X</kbd> cut · <kbd>↓</kbd> <kbd>↑</kbd> next and previous · click anything on either side to walk the chain · <kbd>Backspace</kbd> back. The same key again takes a verdict off.</p>`;
+    <p class="pkeys"><kbd>K</kbd> keep · <kbd>T</kbd> change theme · <kbd>X</kbd> cut · <kbd>↓</kbd> <kbd>↑</kbd> next and previous · click anything on either side to walk the chain · <kbd>Backspace</kbd> back. The same key again takes a verdict off.${P.by === "enemy" ? " By enemy: <kbd>K</kbd> and <kbd>X</kbd> keep or cut the whole enemy with its camp, map and drops." : ""}</p>`;
   paintPass();
 }
 function paintPass(keepNote) {
   if (!$("plist")) return;
+  if (P.by === "enemy") return paintFamPass(keepNote);
   passRows();
   const rows = P.rows, c = P.counts;
   if (!P.id || !state.byId[P.id]) P.id = rows[0]?.id || null;
@@ -1084,7 +1234,7 @@ function paintFocus() {
       ${left.alone.length ? `<div style="margin-top:8px"><b>${left.alone.length} thing${left.alone.length === 1 ? "" : "s"} only this used or gave</b> would be left with nothing.<div class="names">${names(left.alone)}</div><button class="btn danger" data-pact="many" data-ids="${esc(left.alone.join(","))}">Cut ${left.alone.length === 1 ? "it" : "them"} too</button></div>` : ""}
     </div>` : "";
   box.innerHTML = `<div class="pnav">
-      <button class="btn quiet" data-pact="back" ${P.hist.length ? "" : "disabled"}>← Back${P.hist.length ? " to " + esc(nameOf(P.hist[P.hist.length - 1])) : ""}</button>
+      <button class="btn quiet" data-pact="back" ${P.hist.length ? "" : "disabled"}>← Back${P.hist.length ? " to " + esc(P.hist[P.hist.length - 1] ? nameOf(P.hist[P.hist.length - 1]) : "the enemy") : ""}</button>
       <button class="btn quiet" data-pact="prev">↑</button><button class="btn quiet" data-pact="next">↓ Next</button>
       <span class="pos">${inList >= 0 ? `${inList + 1} of ${P.rows.length} in the list` : `not in the list on the left`}</span>
     </div>
@@ -1106,6 +1256,12 @@ function passGo(id, fromList) {
   P.id = id; P.arm = ""; paintPass(); $("pfocus").scrollTop = 0;
 }
 function passMove(d) {
+  if (P.by === "enemy") {
+    const i = P.frows.findIndex(f => f.key === P.fam), j = i >= 0 ? i + d : d > 0 ? Math.min(P.ix, P.frows.length - 1) : P.ix - 1;
+    const f = P.frows[Math.max(0, Math.min(P.frows.length - 1, j))];
+    if (f) { P.fam = f.key; P.id = null; P.hist = []; P.arm = ""; paintPass(); $("pfocus").scrollTop = 0 }
+    return;
+  }
   const at = P.rows.findIndex(e => e.id === P.id);
   const to = at >= 0 ? at + d : d > 0 ? Math.min(P.ix, P.rows.length - 1) : P.ix - 1;
   const e = P.rows[Math.max(0, Math.min(P.rows.length - 1, to))];
@@ -1129,10 +1285,13 @@ async function passMany(ids, verdict) {
   paintPass();
 }
 function passClick(t) {
+  if (t.dataset.pfam) { P.fam = t.dataset.pfam; P.id = null; P.hist = []; P.arm = ""; paintPass(); $("pfocus").scrollTop = 0; return true }
   if (t.dataset.pgo) { passGo(t.dataset.pgo, !!t.dataset.list); return true }
   if (t.dataset.pv) { passSet(t.dataset.pv, t.closest("[data-id]").dataset.id); return true }
   const a = t.dataset.pact;
-  if (a === "back") { const id = P.hist.pop(); if (id) { P.id = id; paintPass() } return true }
+  if (a === "back") { if (P.hist.length) { P.id = P.hist.pop() || null; paintPass() } return true }
+  if (a === "famtidy") { if (P.arm !== "tidy") { P.arm = "tidy"; paintPass(true) } else famTidy(); return true }
+  if (a === "famok" || a === "famcut") { famSet(a === "famok" ? "ok" : "cut"); return true }
   if (a === "next" || a === "prev") { passMove(a === "next" ? 1 : -1); return true }
   if (a === "many") { passMany(t.dataset.ids.split(","), "cut"); return true }
   if (a === "bulk") { if (P.arm !== t.dataset.k) { P.arm = t.dataset.k; paintPass(true) } else { P.arm = ""; passMany(P.rows.map(e => e.id), t.dataset.k) } return true }
@@ -1145,17 +1304,21 @@ function passKey(ev) {
     saveVerdict(id, { note: el.value }); el.blur(); if (ev.key === "Enter") passMove(1); else paintPass(); return true;
   }
   if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return false;
-  const k = ev.key.toLowerCase();
-  if (k === "k") passSet("ok"); else if (k === "t") passSet("change"); else if (k === "x") passSet("cut");
+  const k = ev.key.toLowerCase(), whole = P.by === "enemy" && !P.id;
+  if (whole && "ktx".includes(k) && k.length === 1) { if (k !== "t") famSet(k === "k" ? "ok" : "cut") }
+  else if (k === "k") passSet("ok"); else if (k === "t") passSet("change"); else if (k === "x") passSet("cut");
   else if (k === "arrowdown" || k === "j") passMove(1); else if (k === "arrowup") passMove(-1);
-  else if (k === "backspace") { const id = P.hist.pop(); if (id) { P.id = id; paintPass() } }
+  else if (k === "backspace") { if (P.hist.length) { P.id = P.hist.pop() || null; paintPass() } }
   else return false;
   ev.preventDefault(); return true;
 }
 let pfTimer = null;
 function passFilter(ev) {
   const f = ev.target.dataset && ev.target.dataset.pf; if (!f) return;
-  const go = () => { P[f] = f === "q" ? ev.target.value.trim().toLowerCase() : ev.target.value; P.id = null; P.hist = []; P.arm = ""; paintPass() };
+  const go = () => {
+    P[f] = f === "q" ? ev.target.value.trim().toLowerCase() : ev.target.value; P.id = null; P.fam = null; P.hist = []; P.arm = "";
+    if (f === "by") { if (P.by === "enemy" && P.show === "change") P.show = "all"; renderPass() } else paintPass();
+  };
   if (f === "q") { clearTimeout(pfTimer); pfTimer = setTimeout(go, 180) } else if (ev.type === "change") go();
 }
 document.addEventListener("change", passFilter);
@@ -1267,7 +1430,8 @@ async function boot() {
   $("proto").innerHTML = `Built by the content agent from the CMS data on <span class="lv">main</span> (<span class="lv">data/</span> and the plan file's Planned entries); ask it to change an entry. Art codes come from its catalogue. “stand-in” is the art the game shows until the new art is drawn; “guess” sprites were matched by file name; “adapt” is a guess at the nearest drawn sprite. Descriptions are judged on the Wording Review page, not here.`;
   state.review = board.review || "";
   state.tab = "*";
-  if (location.hash === "#pass" || (!location.hash && state.data.some(e => e.part))) state.view = "pass";
+  if (location.hash === "#pass" || location.hash === "#enemies" || (!location.hash && state.data.some(e => e.part))) state.view = "pass";
+  if (location.hash === "#enemies") P.by = "enemy";
   if (location.hash === "#in-review" && state.review) { state.view = "review"; state.quick = "review" }
   render();
 
