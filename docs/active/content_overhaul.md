@@ -268,3 +268,10 @@ Food and Drink is taken in sections, base ingredients first (owner).
 - **Mushrooms**: Mushroom, Glowcap, Truffle (was Black Truffle, a Pig Sty find) and Voidcap. Archived: Ink Cap, Glowing Toadstool, Death Cap, Fairy Ring Mushroom, White Truffle, with the patches, seeds and spores that only served a cut crop.
 
 Next sections: meat and fish, dairy and made ingredients, herbs and flowers, then cooked dishes and drinks.
+
+### Food and Drink, part 2: meat and fish (21 Dec)
+
+- **Meat**: Raw Beef, Raw Chicken and Game Meat, and no more; **Egg comes from the Chicken Coop**. Pigs find truffles and give no pork. Polar Bear Fat and Bear Lard archived.
+- **Fish to catch**: the twelve in the game plus Herring, Cod and Squid, spread out: **Herring 15, Cod 20, Squid 70**. Each has its plain cooked dish (Herring, Cod, Squid). They have no fishing spot yet (sources pass).
+- **Cooked fish**: every food fish cooks into one plain dish with its own name. Tropical Fish, Stingray and Anglerfish stay non-food catches with special uses; Oyster is eaten raw.
+- **Sea extras**: Kelp folded into Seaweed (Seaweed Bundle Lure, Seaweed Ash); Golden Carp folded into Golden Koi (the Fish Pond raises Koi from Koi Fry; Golden Roe comes from Golden Koi). Sharkskin and Swordfish Bill removed. Fish Scales stay.
