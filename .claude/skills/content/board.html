@@ -304,7 +304,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
     <div class="row">
       <span class="lbl" id="groupLbl">Group by</span>
       <div class="seg" id="group" role="group" aria-labelledby="groupLbl">
-        <button data-group="skill">Skill</button><button data-group="rung">Rung</button><button data-group="kind">Kind</button><button data-group="verdict">Verdict</button>
+        <button data-group="skill">Skill</button><button data-group="rung">Rung</button><button data-group="kind">Kind</button><button data-group="mat">Material type</button><button data-group="verdict">Verdict</button>
       </div>
       <input type="search" id="q" placeholder="Search names" aria-label="Search names">
       <select id="fSkill" aria-label="Skill"><option value="">All skills</option></select>
@@ -398,6 +398,7 @@ const GROUPS = {
   skill: { key: e => e.skill, list: () => state.skills.map(s => s.id), label: k => skillLabel(k) },
   rung: { key: e => e.rung, list: () => state.rungs, label: k => k, swatch: true },
   kind: { key: e => e.cat, list: () => Object.keys(KINDS), label: k => KINDS[k] },
+  mat: { key: e => e.mat || "none", list: () => [...(state.mats || []), "none"], label: k => k === "none" ? "Not an item" : k },
   verdict: { key: e => verdictOf(e) || "none", list: () => ["none", "change", "cut", "art", "ok"], label: k => k === "none" ? "Not reviewed" : VERDICTS[k] }
 };
 const byLevel = (a, b) => (a.level ?? 999) - (b.level ?? 999);
@@ -407,6 +408,7 @@ const ORDER = {
   skill: (a, b) => byLevel(a, b) || a._catIx - b._catIx || byName(a, b),
   rung: (a, b) => byLevel(a, b) || bySkill(a, b) || byName(a, b),
   kind: (a, b) => bySkill(a, b) || byLevel(a, b) || byName(a, b),
+  mat: (a, b) => byLevel(a, b) || byName(a, b),
   verdict: (a, b) => bySkill(a, b) || byLevel(a, b) || byName(a, b)
 };
 
@@ -980,7 +982,7 @@ const PARTS = { enemies_low: "Enemies, early", enemies_mid: "Enemies, middle", e
   goods_construction: "Buildings", goods_faith_crime_science: "Faith, Crime, Science", goods_summoning: "Summoning", goods_places: "Special places" };
 const PKINDS = { item: "Items", enemy: "Enemies", place: "Camps, nodes, waters", building: "Buildings", summon: "Summons", blessing: "Blessings" };
 const CHANCE = { common: "often", uncommon: "sometimes", rare: "rarely", ultra: "0.1 %" };
-const P = state.pass = { by: "entry", skill: "", part: "", kind: "", show: "todo", scope: "new", src: "hide", q: "", id: null, ix: 0, hist: [], rows: [], arm: "", givenBy: null, fam: null, frows: [] };
+const P = state.pass = { by: "entry", skill: "", part: "", kind: "", show: "todo", scope: "all", src: "hide", mat: "", q: "", id: null, ix: 0, hist: [], rows: [], arm: "", givenBy: null, fam: null, frows: [] };
 const pKind = e => e.cat === "blessing" ? "blessing" : e.cat === "building" || ["Shrine", "Station", "Boost"].includes(e.type) ? "building" : e.type === "Enemy" ? "enemy" : e.type === "Summon" ? "summon" : e.cat === "token" ? "place" : "item";
 const pV = e => { const v = verdictOf(e); return v === "art" ? "ok" : v };
 const isCut = id => { const e = state.byId[id]; return !!e && pV(e) === "cut" };
@@ -1160,6 +1162,7 @@ function passScope(e) {
   if (P.scope === "new" && e.draft?.op !== "new") return false;
   if (P.scope === "old" && e.draft?.op === "new") return false;
   if (P.src === "hide" && isSource(e)) return false;
+  if (P.mat && e.mat !== P.mat) return false;
   if (P.skill && e.skill !== P.skill) return false;
   if (P.part && e.part !== P.part) return false;
   if (P.kind && pKind(e) !== P.kind) return false;
@@ -1173,7 +1176,7 @@ function passRows() {
   P.counts = c;
   const want = P.show;
   P.rows = scope.filter(e => want === "all" || (want === "todo" ? !pV(e) : want === "hit" ? hitBy(e).length : pV(e) === want))
-    .sort((a, b) => a._skillIx - b._skillIx || byLevel(a, b) || byName(a, b));
+    .sort((a, b) => (P.mat ? 0 : a._skillIx - b._skillIx) || byLevel(a, b) || byName(a, b));
 }
 function renderPass() {
   const used = new Set(state.data.map(e => e.skill)), parts = [...new Set(state.data.map(e => e.part).filter(Boolean))];
@@ -1185,6 +1188,7 @@ function renderPass() {
       <select data-pf="part" aria-label="Chain part">${opt("", "All parts of the chain", P.part)}${Object.keys(PARTS).filter(k => parts.includes(k)).map(k => opt(k, PARTS[k], P.part)).join("")}</select>
       <select data-pf="kind" aria-label="Kind" ${P.by === "enemy" ? "hidden" : ""}>${opt("", "All kinds", P.kind)}${Object.entries(PKINDS).map(([k, t]) => opt(k, t, P.kind)).join("")}</select>
       <select data-pf="show" aria-label="Show">${opt("todo", "Not decided yet", P.show)}${opt("all", "Decided or not", P.show)}${opt("ok", "Kept", P.show)}${P.by === "enemy" ? "" : opt("change", "Change theme", P.show)}${opt("cut", "Cut", P.show)}${opt("hit", P.by === "enemy" ? "Out of step" : "Broken by a cut", P.show)}</select>
+      <select data-pf="mat" aria-label="Material type" ${P.by === "enemy" ? "hidden" : ""}>${opt("", "All material types", P.mat)}${(state.mats || []).map(k => opt(k, k, P.mat)).join("")}</select>
       <select data-pf="src" aria-label="Sources">${opt("hide", "Sources hidden", P.src)}${opt("show", "Sources shown", P.src)}</select>
       <input type="search" data-pf="q" placeholder="Search names" aria-label="Search names" value="${esc(P.q)}">
       <span id="pbulk"></span><span class="pcount" id="pcount"></span>
@@ -1245,7 +1249,7 @@ function paintFocus() {
     <div class="pchain">
       <div class="pcol in"><div class="arrowhint">What goes into it</div>${chips("Made with", made)}${chips(pKind(e) === "enemy" ? "Sent by" : "Comes from", src)}${made.length || src.length ? "" : `<div class="none">Nothing on the board makes or gives this.</div>`}</div>
       <div class="pmid${v ? " v-" + v : ""}" data-id="${esc(e.id)}">
-        <div class="head">${thumb(e)}<div><h2>${esc(e.name)}</h2><div class="meta">${esc([skillLine(e), (KIND_ONE[e.cat] || "") + (e.type ? ": " + e.type : ""), lvTxt(e), e.draft?.op === "new" ? "new idea" : e.inGame ? "in the game" : "in the plan", PARTS[e.part] || ""].filter(Boolean).join(" · "))}</div></div></div>
+        <div class="head">${thumb(e)}<div><h2>${esc(e.name)}</h2><div class="meta">${esc([skillLine(e), (KIND_ONE[e.cat] || "") + (e.type ? ": " + e.type : ""), lvTxt(e), e.draft?.op === "new" ? "new idea" : e.inGame ? "in the game" : "in the plan", e.mat ? "type: " + e.mat + (e.tags && e.tags.length ? " (tags: " + e.tags.join(", ") + ")" : "") : "", PARTS[e.part] || ""].filter(Boolean).join(" · "))}</div></div></div>
         <div class="facts">${facts}${e.draft?.why ? `<div class="why">${esc(e.draft.why)}</div>` : ""}${e.draft?.needsRule ? ruleLine(e) : ""}</div>
         <div class="pvs"><button class="k" data-pv="ok" aria-pressed="${v === "ok"}" ${state.db ? "" : "disabled"}>Keep <kbd>K</kbd></button><button class="t" data-pv="change" aria-pressed="${v === "change"}" ${state.db ? "" : "disabled"}>Change theme <kbd>T</kbd></button><button class="x" data-pv="cut" aria-pressed="${v === "cut"}" ${state.db ? "" : "disabled"}>Cut <kbd>X</kbd></button></div>
         <textarea id="pnote" data-id="${esc(e.id)}" placeholder="What to change, or any note. Enter saves and moves on." ${state.db ? "" : "disabled"}>${esc(doc?.note || "")}</textarea>
@@ -1433,6 +1437,7 @@ async function boot() {
   $("fRung").insertAdjacentHTML("beforeend", board.rungs.map(r => `<option>${esc(r)}</option>`).join(""));
   $("proto").innerHTML = `Built by the content agent from the CMS data on <span class="lv">main</span> (<span class="lv">data/</span> and the plan file's Planned entries); ask it to change an entry. Art codes come from its catalogue. “stand-in” is the art the game shows until the new art is drawn; “guess” sprites were matched by file name; “adapt” is a guess at the nearest drawn sprite. Descriptions are judged on the Wording Review page, not here.`;
   state.review = board.review || "";
+  state.mats = board.mats || [];
   state.tab = "*";
   if (location.hash === "#pass" || location.hash === "#enemies" || (!location.hash && state.data.some(e => e.part))) state.view = "pass";
   if (location.hash === "#enemies") P.by = "enemy";

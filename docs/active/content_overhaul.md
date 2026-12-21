@@ -118,3 +118,12 @@ The owner's notes from the first pass, carried out, and the loose ends of the th
 - **27 new recipes** for kept things that had lost every ingredient, from things in the game or kept (shown on each entry as "new recipe"). Three were named after something cut and took a new name: Otter Skin Gloves to Fish Scale Gloves, Juniper Incense to Cedar Incense, Raven Quill to Black Quill. Rainbow Bait's effect moved from the cut Leprechaun to Rainbow Falls. The Wizard's Tower got a map, dropped by the Tower Wizard.
 - **28 new sources** for kept things whose place was cut, each hung on a kept or in-game place or enemy (Antler from the Dryad, sea fish from the Fishing Spot, Maple Sap and Golden Maple Leaf from the Maple Tree, Fireclay from the Clay Deposit, Gold Dust from Black Sand Beach, and so on; see each entry's "Comes from").
 - **Still open**: the Willow Tree is kept but its Willow Forest was cut, so nothing grows it yet.
+
+## Second pass and material types (21 Dec)
+
+The owner's second pass, by hand: Mining and Forestry items looked at one by one (65 kept, 14 cut, 3 renamed), and every Blessing, Summon and Building accepted for now. The owner's words on what the keeps mean: the kept items are "specialty" items, the result of a rare drop or of a recipe such as a potion, and may be trimmed later. Blessings and Summons are reviewed much later. Buildings need a theming rework as physical structures or places, done together. Some already-decided enemies were not showing and need a review.
+
+- **Carried out**: the 14 cuts and 5 things left with no ingredient (Gold Inlay, Gold Ink, Star Chart Sample, Star Rune Ink, Polished Ancient Amber); Bug in Amber is Amber Fossil, Volcanic Ash is Ash, Bleached Driftwood is the plan's Driftwood. Nothing else was trimmed: 1,383 new items, 102 enemies and 203 places carry no mark this round and wait for the topic passes.
+- **Sungold and Moonsilver** (owner): Sungold Ore from the Sungold Ore Vein (was Sun Ore Vein) and a Sungold Ingot, beside Moonsilver Ore and its ingot.
+- **Material types**: every item has one type (`item_types.py`: Wood, Plank and frame, Ore, Ingot, Metal part, Gem, Stone and earth, and so on) and game-style tags; in-game items keep their real tags. The board's Pass view filters by type and now starts on everything, in the game or new; the Review view groups by type. A draft may carry its own `mat` or `tags` to override the rules.
+- **Next**: topic passes with the owner, material types first (Wood, Gems, Metal), then enemy types and buildings.

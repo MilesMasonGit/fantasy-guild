@@ -20,6 +20,7 @@ import collections, glob, json, os, re, shutil, struct, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import catalogue as cat
+import item_types
 
 MATS = r'^(copper|iron|silver|mythril|gold|adamantine|darkmetal|oak|fir|birch|maple|cedar|mahogany|ebony|leather|linen|wool|silk)\s+'
 SKILL_REGISTRY = ('src', 'config', 'registries', 'skillRegistry.js')
@@ -116,6 +117,9 @@ def apply_drafts(doc_, view, by_id, files, ship):
                 v['recipes'] = [{'id': '', 'name': '', 'skill': d['skill'], 'level': d.get('level'), 'planned': True,
                                  'inputs': [[i, None] for i in d['madeWith']], 'stations': [], 'context': [], 'kind': 'make'}]
             v.update({k: d[k] for k in ('part', 'drops') if d.get(k)})
+            if d.get('cat') == 'item':
+                v['mat'] = d.get('mat') or item_types.item_type(d['name'], d.get('type'), lst(d.get('tags')), d['skill'] == 'farming')
+                v['tags'] = lst(d.get('tags')) or item_types.TAGS.get(v['mat'], [])
             added[eid] = v
         else:
             v = by_id[eid]
@@ -543,6 +547,9 @@ def main():
                      else type_words(eid, kind, d, status, catc),
              'skill': skill or '', 'level': level if isinstance(level, int) else None}
         v['rung'] = cat.rung(v['level'])
+        if catg == 'item':
+            v['tags'] = lst(d.get('tags'))
+            v['mat'] = item_types.item_type(v['name'], v['type'], v['tags'], skill == 'farming')
         if was:
             v['wasSkill'] = was.replace('_', ' ').title()
         if cid:
@@ -655,6 +662,7 @@ def main():
              'rungs': [n for _, n in reversed(cat.RUNGS)] + ['Unplaced'],
              'names': {k: n for k, n in names.items() if k not in by_id},
              'review': (drafts.get('review') or {}).get('name', ''),
+             'mats': item_types.ORDER,
              'entries': view}
     with open(os.path.join(out, 'board.json'), 'w', encoding='utf-8') as f:
         json.dump(board, f, ensure_ascii=False, separators=(',', ':'))
