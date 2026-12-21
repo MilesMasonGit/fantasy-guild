@@ -328,3 +328,15 @@ The owner: a few essential sets, plus a diverse array of unique or interesting i
 - **Magic stones** are one plain item each, no cut, polished or charged versions: Glow Crystal, Blood Ruby, Storm Crystal, Shadow Quartz, Voidstone (Void Shard folded in), Moon Tear, Black Star Shard, Sun Shard, Star Glass, Fallen Star Core, Star Titan Moonstone.
 - **Curiosities stay unique**: Living Cinders, Never-Melt Ice, Bottled Lightning, Bottled Shadow, Djinn Smoke, First Spark and the like.
 - Also removed as in-between parts: Cedar Master Core, Everglow Core, Titan Bone Haft Core, Refined Void Essence.
+
+## Topic pass 10: Enemies (started 21 Dec)
+
+The owner: enemies are the most art-heavy content because they are animated, so the list should be smaller and more refined, built on base bodies that are recoloured into variants.
+
+- **Recolour bases (16)**: Slime, Wolf, Goblin, Dragon, Skeleton, Ghost, Zombie, Rat, Bee, Imp, Knight, Wizard (art exists), Lizardman (the lizard becomes a lizardman, recoloured), and new bodies Bear, Snake and one big body for Giants and Golems.
+- **Elementals are unique, distinct sprites**, not recolours.
+- **Every boss is unique.**
+- Frog as an enemy is undecided. Spider was not picked as a base.
+- One-off enemies are all kept for now and reviewed after the variants.
+
+Next: the variants of each base.
