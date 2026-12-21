@@ -16,7 +16,7 @@ RULES = [
     ('Ore', r'\bore$|\bnugget$|gold dust|star metal$|\blodestone$'),
     ('Metal part', r'\b(wire|nails|chain|rivets|gears?|brackets|arrowheads|ring band|leaf|foil|thread|plate|sheet|bell|blade blank|axe head|hammer head|spearhead|filigree|inlay|steel|bar)s?$'),
     ('Ingot', r'\bingot$|^(white gold|rose gold|electrum)$'),
-    ('Gem', r'^(uncut|cut|polished) |\b(pearl|amber|quartz|crystal|garnet|opal|jade|lapis|turquoise|moonstone|onyx|peridot|aquamarine|ruby|sapphire|emerald|topaz|amethyst|diamond|diamond dust|moon tear|star shard|sun shard|void shard|voidstone|fossil|gem)s?$'),
+    ('Magic stone', r'^(uncut|cut|polished) |\b(pearl|amber|quartz|crystal|garnet|opal|jade|lapis|turquoise|moonstone|onyx|peridot|aquamarine|ruby|sapphire|emerald|topaz|amethyst|diamond|diamond dust|moon tear|star shard|sun shard|void shard|voidstone|fossil|gem)s?$'),
     ('Stone and earth', r'\b(stone|stones|marble|basalt|granite|limestone|sandstone|obsidian|block|column|bricks|flagstones|clay|sand|chalk|flint|sulphur|pigment|tar|cement|coal|salt|ash|glass|beads|bottle|vial|lens|prism)$'),
     ('Leather and hide', r'\b(leather|hide|pelt|fur|snakeskin|skin|dragonscale|scale|scales)$'),
     ('Cloth and thread', r'\b(cloth|linen|wool|silk|velvet|string|cord|rope|ribbon|bowstring|yarn|dye|felt|line)$'),
@@ -32,17 +32,25 @@ GAME = {'Wood': 'Wood', 'Plank': 'Plank and frame', 'Ore': 'Ore', 'Ingot': 'Ingo
         'Berry': 'Crop', 'Grain': 'Crop', 'Potion': 'Potion', 'Elixir': 'Potion', 'Drink': 'Food and drink', 'Cooked': 'Food and drink',
         'Food': 'Food and drink', 'Weapon': 'Weapon', 'Armour': 'Armour', 'Shield': 'Armour', 'Trinket': 'Trinket', 'Ring': 'Trinket',
         'Amulet': 'Trinket', 'Tool': 'Tool', 'Ammo': 'Ammo', 'Arrow': 'Ammo', 'Lure': 'Bait and lure', 'Bait': 'Bait and lure', 'Dairy': 'Cooking ingredient', 'Baking': 'Cooking ingredient'}
-GAME_ORDER = ['Lure', 'Bait', 'Dairy', 'Baking', 'Seed', 'Plank', 'Wood', 'Ore', 'Ingot', 'Gem', 'Stone', 'Meat', 'Fish', 'Seafood', 'Potion', 'Elixir', 'Ammo', 'Arrow', 'Weapon',
+GAME_ORDER = ['Lure', 'Bait', 'Dairy', 'Baking', 'Seed', 'Plank', 'Wood', 'Ore', 'Ingot', 'Stone', 'Meat', 'Fish', 'Seafood', 'Potion', 'Elixir', 'Ammo', 'Arrow', 'Weapon',
               'Shield', 'Armour', 'Ring', 'Amulet', 'Trinket', 'Tool', 'Herb', 'Fruit', 'Vegetable', 'Berry', 'Grain', 'Drink', 'Cooked', 'Food']
-ORDER = ['Wood', 'Plank and frame', 'Ore', 'Ingot', 'Metal part', 'Gem', 'Stone and earth', 'Leather and hide', 'Cloth and thread', 'Bone and horn',
+ORDER = ['Wood', 'Plank and frame', 'Ore', 'Ingot', 'Metal part', 'Valuable gem', 'Low-value gem', 'Magic stone', 'Stone and earth', 'Leather and hide', 'Cloth and thread', 'Bone and horn',
          'Monster part', 'Mote and essence', 'Paper and ink', 'Treasure', 'Crop', 'Seed', 'Meat', 'Fish', 'Cooking ingredient', 'Food and drink', 'Potion', 'Bait and lure', 'Offering', 'Map',
          'Weapon', 'Armour', 'Trinket', 'Tool', 'Ammo', 'Other material']
+
+
+# The owner's gem rule: six valuable gems for jewellery, used sparingly; low-value gems are one plain item each, used in bulk.
+LOW_GEMS = ('quartz', 'rose quartz', 'amber', 'jade', 'turquoise', 'onyx', 'pearl')
+VALUABLE = r'^(uncut |cut )(amethyst|topaz|ruby|sapphire|emerald|diamond)$|^diamond dust$'
 
 
 def item_type(name, kind, tags=(), farmed=False):
     """The one material type an item is listed under."""
     kind = (kind or '').lower()
     n = name.lower()
+    if n in LOW_GEMS: return 'Low-value gem'
+    if re.match(VALUABLE, n): return 'Valuable gem'
+    if n in ('black pearl', 'amber fossil', 'polished amber fossil', 'black coral', 'polished black coral'): return 'Treasure'
     for t in GAME_ORDER:
         if t in (tags or ()):
             return GAME[t]
@@ -65,7 +73,7 @@ def item_type(name, kind, tags=(), farmed=False):
 
 # The game-style tags a new idea would carry, by its material type.
 TAGS = {'Wood': ['Wood'], 'Plank and frame': ['Material', 'Plank'], 'Ore': ['Ore', 'Metal'], 'Ingot': ['Ingot', 'Metal'], 'Metal part': ['Material', 'Metal'],
-        'Gem': ['Gem'], 'Stone and earth': ['Stone'], 'Leather and hide': ['Material', 'Leather'], 'Cloth and thread': ['Material', 'Cloth'],
+        'Valuable gem': ['Gem'], 'Low-value gem': ['Gem', 'Material'], 'Magic stone': ['Material', 'Magic'], 'Stone and earth': ['Stone'], 'Leather and hide': ['Material', 'Leather'], 'Cloth and thread': ['Material', 'Cloth'],
         'Bone and horn': ['Material', 'Bone'], 'Monster part': ['Material', 'Monster'], 'Mote and essence': ['Material', 'Magic'],
         'Paper and ink': ['Material', 'Paper'], 'Treasure': ['Treasure'], 'Crop': ['Crop'], 'Seed': ['Seed'], 'Meat': ['Meat', 'Raw'], 'Fish': ['Fish', 'Raw'],
         'Cooking ingredient': ['Ingredient'], 'Food and drink': ['Food'], 'Potion': ['Potion'], 'Bait and lure': ['Lure'], 'Offering': ['Offering'],

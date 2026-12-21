@@ -127,3 +127,14 @@ The owner's second pass, by hand: Mining and Forestry items looked at one by one
 - **Sungold and Moonsilver** (owner): Sungold Ore from the Sungold Ore Vein (was Sun Ore Vein) and a Sungold Ingot, beside Moonsilver Ore and its ingot.
 - **Material types**: every item has one type (`item_types.py`: Wood, Plank and frame, Ore, Ingot, Metal part, Gem, Stone and earth, and so on) and game-style tags; in-game items keep their real tags. The board's Pass view filters by type and now starts on everything, in the game or new; the Review view groups by type. A draft may carry its own `mat` or `tags` to override the rules.
 - **Next**: topic passes with the owner, material types first (Wood, Gems, Metal), then enemy types and buildings.
+
+## Topic pass 1: Gems (21 Dec)
+
+How the topic passes run (owner): one area at a time, talked through together, starting from the base items and working out to the sets made from them; careful with cuts, since nothing that could fit the game should go.
+
+The owner's gem rule: **six valuable gems** (Amethyst, Topaz, Ruby, Sapphire, Emerald, Diamond), used sparingly for things like jewellery, and **low-value gems** that are easier to get and used up in bulk (100 Rose Quartz for a wand).
+
+- **Low-value gems, seven**: Quartz, Rose Quartz, Amber, Jade, Turquoise, Onyx, and Pearl (owner: Pearl is a low-value gem; Black Pearl stays an ultra-rare drop). One plain item each, no cutting step: Uncut and Cut belong to the valuable six only.
+- **Folded in**: Garnet into Rose Quartz, Peridot into Jade, Aquamarine into Turquoise, Moonstone and Opal into Quartz, Mother of Pearl into Pearl (the content agent's call). Gear made from them is renamed to fit; Garnet Rock, Moonstone Seam and Opal Field are archived.
+- **Magic stones** (Storm Crystal, Glow Crystal, Shadow Quartz, Moon Tear, Sun Shard, Void Shard, Voidstone, Black Star Shard and their cut forms) are their own type, reviewed later with motes and cores.
+- **Next in this topic**: the sets made from gems (rings, amulets, wands, bolts), then Wood and Metal.
