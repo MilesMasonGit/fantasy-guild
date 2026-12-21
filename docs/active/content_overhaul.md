@@ -147,3 +147,19 @@ Single-gem jewellery belongs to the six valuable gems, which already have their 
 - **New, 13**: a Wand for Turquoise, Pearl, Amber, Rose Quartz, Jade and Onyx; an Orb for Turquoise, Pearl, Amber, Jade and Onyx; a Jade Bolt and an Onyx Bolt. Quartz's wand is the plan's Adept Wand; Pearl has no bolt.
 - **Renamed**: Quartz Focus Crystal and Rose Quartz Focus are Orbs; Amber Arrow is Amber Bolt; Quartz Sabre (once Fire Opal Sabre) is Ember Sabre, made with a Mythril Ingot and a Fire Focus.
 - **Kept as they were**: charms and decorated gear that use a gem as one part (Turquoise Sky Charm, Jade Thumb Ring, Jade Cicada Charm, Forest King's Crown, Gold Cufflinks).
+
+## Topic pass 2: Jewellery (21 Dec)
+
+The owner's rules:
+
+- **Metals**: Silver and Gold only. Moonsilver and Sungold are crafting components for late-game special items, not jewellery metals.
+- **Shapes**: the base set is Rings, Amulets and Circlets. Other shapes (earrings and the like) can exist, but only as the theming of a special trinket.
+- **The base set**: six valuable gems, two metals, three shapes: 36 base pieces, and at least 36 unique enchanted pieces from them.
+- **Lifecycle**: make the base piece first, then enchant it with additional components to make it useful. A player-enchanted piece is named like **Ring of Wealth**.
+- **Found and stolen jewellery** is its own set with its own naming: **Duelist's Ring** is a rare ring stolen from a Champion's spawner.
+- **Early on**: charms from finds and monster parts, and jewellery can also start earlier than it does now.
+- Every piece needs an effect (the effects review comes later).
+
+Carried out so far: White Gold, Rose Gold, Moonsilver and Bronze jewellery archived with their bands and chains (12 entries; White Gold itself stays for the Paladin bar and boots); twelve base Circlets added, Silver and Gold for each valuable gem; Gold Headband merged into Gold Topaz Circlet; Moonsilver Diamond Ring kept as a late special item made straight from the ingot.
+
+Proposed, awaiting the owner: the grid of 36 enchanted names (rings for work, amulets for combat, circlets for magic), and which named pieces become found or stolen.
