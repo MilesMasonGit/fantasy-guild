@@ -210,3 +210,13 @@ Found pieces cannot be made and carry a possessive name. The set, by level:
 | 98 | Duelist's Ring | Grand Champion |
 
 Gaps filled the same day (owner: fill the gaps): Sailor's Ring from the Harbour (Fishing 18), Gravekeeper's Ring from the Crypt Keeper (34), Islander's Necklace from the Warm Lagoon (Fishing 35); 24 found pieces in all. Fang Pendant folded into Fang Amulet. The crafted charms and specialty pieces (Antler Charm, Sun Ring, Poison Ring, the archer's rings and the rest) are left as they are for the effects review.
+
+## Topic pass 3: Wood (21 Dec)
+
+The owner's rules:
+
+- **Nine main woods**: the seven in the game (Oak 1, Fir 20, Birch 30, Maple 40, Cedar 50, Mahogany 60, Ebony 80) plus **Yew and Willow as mid-to-late woods**; the content agent may change the levels at which woods become available. Placed for now at Yew 45 and Willow 70 (the content agent's call).
+- **Every main wood makes a Plank and a Bow**, nothing more as a fixed set. Added: Yew Plank, Yew Bow, Willow Plank, Birch Bow; Willow Short Bow became the Willow Bow.
+- **Specialty woods, each with one job**: Bamboo is the light early wood for traps and simple weapons (it now makes the Harvest Basket); Driftwood is the Fishing wood (Driftwood Fishing Rod added); Petrified Wood is a Mining find for a few stone-hard things (Petrified Club and Petrified Wood Shield added).
+- **No in-between parts**: arrows, bolts, bows and staffs are made straight from the wood. Archived: Birch and Cedar Arrow Shafts, Fletched Cedar Shafts, Oak Bolt Shafts, Ebony Staff Blank, Willow Stave, Yew Stave.
+- Moved off Willow, which is no longer an early wood: Boomerang and Horn Bow are made from Oak.
