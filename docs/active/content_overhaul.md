@@ -360,7 +360,8 @@ Each enemy's card on the board now has a **Body** line naming its base, and reco
 | Lizardman | Sulphur Lizardman 16, Lizardman Brute 24, Salamander 54, Great Salamander 57 |
 | Bear (new body) | Bear 23, Great Grizzly 28, Polar Bear 58 |
 | Snake (new body) | Viper 26, Jungle Python 54, Storm Eel 62 |
-| Giant or Golem (new body) | Gargoyle 50, Frost Ogre 59, Hill Giant 67, Ancient Sentinel 69, Cloud Giant 70, Storm Giant 76, Fire Giant 80, Temple Warden 83 |
+| Giant (new body) | Hill Giant 67, Fire Giant 80 |
+| Golem (new body) | **Stone Golem 10, Sandstone Golem 18**, Granite Golem 30, Marble Golem 50, Ancient Sentinel 69, Temple Warden 83, **Basalt Golem 86** |
 
 Bold = the nine new recolours. They drop shared parts already in the plan; their camps are left for the sources pass.
 
@@ -368,4 +369,12 @@ Bold = the nine new recolours. They drop shared parts already in the plan; their
 
 **Still cut from the 18 Dec review:** Queen Bee, Basilisk, Naga, Rock Golem, Troll, Lich, Fire Elemental Chief, Minotaur and Minotaur Lord.
 
-Still open: trimming the crowded Giant or Golem body; Minotaur and Minotaur Lord (cut on 18 Dec); Frog; then the one-off enemies.
+### Giants and golems (owner, 21 Dec)
+
+Owner: "Probably will just have one or two giants, and the golems should correspond to the Stone types." Answers: giants Hill and Fire; all five golems; fold Gargoyle and keep Sentinel and Warden as golem recolours; two bodies (a giant body and a golem body).
+
+- **Giants:** Hill Giant and Fire Giant. Frost Ogre, Cloud Giant and Storm Giant are archived with their camps and maps. Cloud Giant's harp moves to the Hill Giant as Giant's Harp (it makes the Giant's Song blessing). Cloud Giant Beans, Summoned Cloud Giant and Storm Giant Glass are archived.
+- **Golems:** one per stone, each dropping its stone. Stone Golem, Sandstone Golem and Basalt Golem are new. Granite Golem is the planned Rock Golem (cut on 18 Dec) brought back under a new name at its level 30. Marble Golem is the Gargoyle renamed, keeping its Ruined Chapel and Stone Heart; Summoned Gargoyle becomes Summoned Marble Golem.
+- Ancient Sentinel (rune-carved) and Temple Warden (bronze) are golem recolours and keep their items.
+
+Still open: Frog; then the one-off enemies.
