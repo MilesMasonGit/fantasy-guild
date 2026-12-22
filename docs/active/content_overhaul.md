@@ -511,3 +511,18 @@ Answers: special wands "Five, one per element"; enchanted weapons "Nine: one fir
 - **Enchanted weapons kept (9):** Flaming Iron Sword, Ember Maple Bow, Shadow Mythril Dagger, Cursed Iron Cleaver, Featherweight Mythril Rapier, Shadowfang Adamantine Claws, Stormcut Darkmetal Chakram, Ashen King's Greatsword Rekindled, Starlit Darkmetal Katana. Archived: Burning Mythril Sword, Hellfire Darkmetal Sword, Shadow Ebony Bow.
 
 Weapons pass closed: 202 weapons at the start, 162 now.
+
+## Topic pass 14: Trinkets and off-hands
+
+Taken in three rounds: off-hands, then crafted rings, amulets and monster-part jewellery, then bags, kits and archer gear. Settled by earlier rules and left alone: the gem Orbs, the Circlets, the found rings and amulets, the jobless-part trinkets.
+
+### Off-hands (owner, 21 Dec)
+
+Answers: instruments "Six"; banners and lanterns "Four"; books "Eight"; the rest "Ten". 59 off-hands down to 35.
+
+- **Horns and instruments kept:** Hunting Horn, Lute, Conch Horn, Shaman's Drum, Harp, Leviathan Horn. Archived: War Horn, Powder Horn, Fiddle, Herd Bell, Hand Bell, Snake Rattle.
+- **Banners and lanterns kept:** Wolf Banner, Guild Banner, Skull Lantern, Spirit Lantern. Archived: Bear Banner, Bone Banner, Black Flag, Salamander Lantern.
+- **Books kept:** Apprentice's Primer, Restored Spellbook, Star Tome, Sun Tome, Warlock's Black Tome; Hymn Book, Guild Cookbook, Black Book. Archived: Water Tome, Wind Tome, Prospector's Notebook, Bestiary of the Deep, Void Notes, Dragon Treatise.
+- **The rest kept:** Copper, Gold and Moonsilver Sceptres, Bone Rod, Crystal Focusing Lens, Mirror of the Frozen Heart, Offering Bowl, Communion Cup, Dragon Horn Relic, Bone Dice Cup. Archived: Warding Rod, Crystal Pendulum, Mote Prism, Moon Tear Lens, Gold Incense Burner, Dark Chalice, Silk Leash, Petrified Wood Shield.
+- **In-between parts left with nothing to make, archived:** Silver Braid, Salamander Essence, Void Sample.
+- Down to one use: Blood Ruby (Crimson Arbalest), Petrified Wood (Petrified Club), Dragon Sample (Woken Fossil Dragon), Crystal Prism (Sun Shard Prism).
