@@ -388,3 +388,15 @@ Answers: recolours "Only the close fits"; goats, horses and mimics "Keep as six 
 The roster after this pass: 131 enemies; 81 are recolours of 17 bodies, 50 have their own sprite (9 elementals, 10 bosses, 31 one-offs).
 
 Frog and Toxic Frog stay cut for now (owner, 21 Dec: "Keep Frog cut for now"). Enemies pass closed.
+
+## Topic pass 11: Enemy drops (21 Dec)
+
+Owner's answers: ordinary enemies keep "One part, plus one rare find"; bosses and Titans "Two each"; unused parts "Keep only sole signatures"; long names "Shorten them".
+
+- **Rule:** an ordinary enemy has at most one part of its own, plus at most one rare wearable find. A boss or Titan has at most two trophies. An unused part stays only when it is its enemy's sole part. Found jewellery (rings, amulets, medals) sits outside the count; it belongs to the jewellery pass.
+- **Folded into the enemy's kept part (20), recipes repointed:** Rotting Flesh and Plague Mask into Plague Vial; Blood Chalice into Blood Ruby; Djinn Smoke into Djinn's Lamp; Burning Mane and Hellfire Horseshoe into Nightmare Hoof; Sentinel Rubble and Sentinel Eye into Rune Plate; Paladin Gilt and Hammer Head into Paladin's Relic; Fire Giant Tongs, Giant's Beard and Hammer of the Mountain Forge into Anvil Chip; Death Knight Soul Jar and Reins of the Ghost Steed into Death Knight Plate; Leviathan Spine into Leviathan Scale; Star Titan Starsteel into Titan Moonstone; Bottled Constellation into First Spark; Last Titan Stone into Titan Bone; Hand of the Last Titan into Heart of the World.
+- **Archived, nothing used them (16):** Grave Collar, Golden Scarab, Sunken Compass, Cursed Doubloon, Pirate Tricorn, Living Coral, Mimic Tongue Leather, Hill Giant Belt, Void Horror Brain, Archdemon Heart, Bone Dragon Soul Gem, Magma Titan Fist, Eye of the Storm Titan, Sceptre of Endless Winter, Void King Sigil, Undying Champion Scar.
+- **Renamed:** Rune Plate, Paladin's Relic, Anvil Chip, Fire Gland, Titan Moonstone, Frost Queen's Tear, Frost Queen's Mirror.
+- **Hand fixes:** Fire Thread is Silk Thread and a Greater Fire Mote; Fireproof Cloth is Fire Thread and a Greater Fire Mote.
+- **Sole parts still waiting for a job:** Black Coffin Nails, Elemental Silt, Ghost Wax, Infernal Brand, Fire Gland, Unicorn Horn, Tidecaller Conch, Endless Coin Purse, Black Rose, Golden Antler, Molten Heart of the Titan, Crown of the Four Winds, Crown of Nothing, Star Seed, Heart of the Star Gate.
+- Odd names left by the folds, for a later look: Leviathan Spine Harpoon Head, Fire Giant Hammer Head, Titan Stone Block (now made from Titan Bone), Rotten Meat Lure (now made from Plague Vial), Watchtower Lens (now made from Rune Plate).
