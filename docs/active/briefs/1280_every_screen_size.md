@@ -24,6 +24,20 @@
 7. **One screenshot page, then build** (owner's way): for each screen of the game, before and after at each size, with any layout choices offered as picks. The owner picks; only the picks are built; then one eye-check.
 8. **It keeps checking itself** (owner's standing rule, 2026-12-14): the size checks become a script (T-1077), run at the merge gate, so a later change that breaks a size is caught without the owner.
 
+## More rulings (owner interview with the director, 2026-12-21)
+
+9. **A small window is for full play, just smaller**: everything the big window can do stays reachable, some of it one click further away.
+10. **Tall small windows (half-screen, half a laptop): panels open below the mat**, in the room the mat leaves free. The whole mat stays visible and things are dragged up onto it. One panel at a time: clicking a Token puts its card in that place, and closing the card brings the shop or inventory back where it was.
+11. **Low, wide windows (the laptops): a slim side panel** over one edge of the mat, narrower than today; the rest of the mat stays in view.
+12. **Show less, same text size**: text never shrinks. Labels become icons, and details move to hover or a second click.
+13. **The hero bar in small mode: one row, figure and health only**, all 8 heroes always visible, the name on hover.
+14. **Everything is open in small mode**: locked UI decisions (`ui_rework_list.md`, `UI_STYLE.md`) do not bind it, looks and interactions included. **The big window keeps every locked decision.** This replaces the stop before changing a locked UI decision for small mode only; departures are named on the pick page.
+15. **On 2560 x 1440 the art goes to 3x**, although Tokens then stand about a fifth closer together than on the owner's screen; the overlap is accepted.
+16. **An interface size setting**: automatic by default, with a few whole steps a player can choose instead.
+17. **The smallest window is 680 x 640**, not 680 x 720: a 1366 x 768 laptop has about 700 px left under its title bar and taskbar, and a 1920 x 1080 one at 150 % about 655. The size camera covers 680 x 640. Wherever this brief says 680 x 720, read 680 x 640.
+18. **The pick page shows the director's one best design for most screens**, with two or three alternatives only where the choice changes how the game feels.
+19. **As many subagents as the work needs** (this replaces the two-at-once limit for these two briefs). Suites, builds for the gate and benches still run one at a time.
+
 ## Every screen to cover
 
 The mat (with the top bar, dock, nav orbs and hero bubbles), the Token card and drawers, the hero panel, the inventory and shop, the Atlas, the Guild Hall and its star map, the Encyclopedia, Settings, the title and landing screen with Load and New game, the away summary, Limes's lessons, fights, banners and notifications. The director adds any it finds.

@@ -26,6 +26,13 @@
 3. **No pickup fade** (T-1071): the Token is fully solid the moment it is picked up.
 4. **Walking heroes: investigate first** (T-1072). The owner thinks the darkness is the contrast change from moving between screen pixels, not darker art. Measure, then fix the cause; if the fix changes how a walking hero looks, show the owner a screenshot or short clip pick first (the owner's way: pick, then build only that one).
 
+## After the measuring (owner interview with the director, 2026-12-21)
+
+- **R1 is done** (`docs/active/research/walk_flicker_2026-12-21.md`, branch `fix/1270-walk-flicker`). The stepping is **not** the cause: at the owner's size the art is drawn at exactly 2 screen pixels per art pixel, and no hero pixel changed colour or width in 777 walking frames. The 1.6 above is wrong.
+- The owner compares a walker with **the same hero standing idle**, so it is the walk drawings: darker than the idle ones by 3.0 % (wizard), 2.4 % (ranger), 1.3 % (rogue) and 1.0 % (fighter) on average, up to 7.4 % in the wizard's darkest frame. The recruit's are brighter.
+- **W1 is no longer code.** It becomes a touch-up list for the owner: per hero, the darkest walk frames, which colours grew against the idle frames, and pictures. The owner draws; nothing is recoloured by script.
+- T-1079: a tick that comes early can leave a walker between pixels for about 100 ms. Small, not the darkness.
+
 ## Read first
 
 - `CLAUDE.md`, `docs/reference/TESTING.md`, `docs/reference/ARCHITECTURE.md` (section 5, drawing), brief 1080 and brief 550 with its diagnosis (`docs/active/research/sprite_sharpness_2026-11-08.md`), `bench/crisp.mjs`.
