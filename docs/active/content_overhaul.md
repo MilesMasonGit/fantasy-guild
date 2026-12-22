@@ -387,4 +387,4 @@ Answers: recolours "Only the close fits"; goats, horses and mimics "Keep as six 
 
 The roster after this pass: 131 enemies; 81 are recolours of 17 bodies, 50 have their own sprite (9 elementals, 10 bosses, 31 one-offs).
 
-Still open: Frog as an enemy.
+Frog and Toxic Frog stay cut for now (owner, 21 Dec: "Keep Frog cut for now"). Enemies pass closed.
