@@ -489,3 +489,14 @@ Answers: element arrows "Six, one per type"; trick arrows "Four"; part arrows "Y
 - **Later special bows** ("Six: drop the demon twin"): Dragon Horn, Salamander, Flight, Archdemon, Dragon and Starfall Bows stay; Warlock Horn Bow archived.
 - **Special crossbows** ("Four: drop the Bamboo Crossbow"): Repeating Crossbow, Crimson Arbalest, Void Crossbow, First Light Arbalest stay.
 - Nightmare Glue (an in-between part of the Nightmare Hoof) had only the Warlock Horn Bow left to make, so it is archived too.
+
+### Special melee weapons (owner, 21 Dec)
+
+Answers: odd shapes "Six, by the metal rule"; part weapons "One per part"; gem weapons "Eight". 21 archived.
+
+- **Odd shapes kept:** Flint Knife, Leather Bullwhip, Bamboo Fighting Staff, Copper Spear, Silver Spear, Adamantine War Pick. Archived: Nail Club, Many-Eyed Sabre, Iron Halberd, Bloodwood Reaper.
+- **One weapon per monster part:** Raptor Claw Sickle (Claw), Stinger Spear (Stinger), Death Knight Greatsword, Harpoon of the Deep (Leviathan), plus the singles Frost Fang Dagger, Snakeskin Whip, Beak Hook, Wyrm Fang, Petrified Club, Dragon Bone Polearm, Hill Giant Maul, Dragon Horn Dagger. Archived: Claw Dagger, Ember Claw Dagger, Bone Devil Barbed Spear, Death Knight Flail, Leviathan Spine Spear.
+- **Gem and material weapons kept:** Bell Mace, Wisp-Light Sword, Rose Quartz Mace, Jade-Hilt Sword, Ember Core Warhammer, Black Glass Sword, Star Core Blade, First Light Sword. Archived: Obsidian Knife, Amber Pommel Sword, Flash Pommel Sword, Ember Sabre.
+- **In-between parts removed:** Claw Blade, Barbed Spear Head, Giant Knuckle Maul Head (the Maul is Bones and Adamantine), Dragon Bone Ash, Coral Spear Head (the Javelin is a Broken Blade and Iron), Polished Amber Fossil, Flash Powder, Fire Giant Hammer Head.
+- **Amber Fossil** lost its only use, so by the jobless-parts rule it is now a trinket: the old bug in the amber brings a little luck.
+- Summoner staffs untouched: Bone Sceptre, Titan Caller's Staff. Beast Heart is down to one use (Frost Fang Dagger).
