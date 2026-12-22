@@ -339,4 +339,31 @@ The owner: enemies are the most art-heavy content because they are animated, so 
 - Frog as an enemy is undecided. Spider was not picked as a base.
 - One-off enemies are all kept for now and reviewed after the variants.
 
-Next: the variants of each base.
+### Variants (owner approved the table, 21 Dec)
+
+Each enemy's card on the board now has a **Body** line naming its base, and recolours of a body that is already drawn are marked as art to adapt, not new art.
+
+| Base | Variants |
+|---|---|
+| Slime | Small Slime 1, Greater Slime 8, **Blue Slime 20, Purple Slime 35, Red Slime 50, Gold Slime 65, Black Slime 85** |
+| Wolf | Wolf 4, Wolf Alpha 10, Frost Wolf 39, Werewolf 66 |
+| Goblin | Goblin 5, Goblin Chief 12, **Hobgoblin 30** |
+| Dragon | Green, Blue, Red, Black; each Young, Elder and Wyrm |
+| Skeleton | Skeleton 14, Crypt Keeper 34, Revenant 57 |
+| Ghost | Mist Sprite 17, Will-o'-Wisp 34, Wraith 36, Shade 50, Drowned Sailor 50 |
+| Zombie | Ghoul 34, Mummy 42, Plague Zombie 45 |
+| Rat | Rat 1, **Giant Rat 12, Plague Rat 45** |
+| Bee | Bee 6, **Hornet 30** |
+| Imp | Imp 48, Ember Fiend 48, Chain Devil 54, Bone Devil 61 |
+| Knight | Clockwork Knight 52, Pirate Captain 52, Fallen Knight 73, Fallen Paladin 79, Death Knight 84 |
+| Wizard | Vampire 62, Tower Wizard 63, Vampire Count 72, Demon Warlock 77 |
+| Lizardman | Salamander 54, Great Salamander 57 |
+| Bear (new body) | Bear 23, Great Grizzly 28, Polar Bear 58 |
+| Snake (new body) | Viper 26, Jungle Python 54, Storm Eel 62 |
+| Giant or Golem (new body) | Gargoyle 50, Frost Ogre 59, Hill Giant 67, Ancient Sentinel 69, Cloud Giant 70, Storm Giant 76, Fire Giant 80, Temple Warden 83 |
+
+Bold = the nine new recolours. They drop shared parts already in the plan; their camps are left for the sources pass.
+
+**Left cut, waiting on the owner:** ten enemies in the approved table carry the owner's cut from the 18 Dec enemies review, so they were not brought back: Queen Bee, Sulphur Lizard, Big Lizard, Basilisk, Bandit, Bog Witch, Naga, Rock Golem, Troll, Lich. (Fire Elemental Chief is cut too.) Without the two lizards and Basilisk the Lizardman body has only the two salamanders.
+
+Still open: trimming the crowded Giant or Golem body; Minotaur and Minotaur Lord (cut on 18 Dec); Frog; then the one-off enemies.
