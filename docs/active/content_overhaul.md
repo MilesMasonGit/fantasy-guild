@@ -377,4 +377,14 @@ Owner: "Probably will just have one or two giants, and the golems should corresp
 - **Golems:** one per stone, each dropping its stone. Stone Golem, Sandstone Golem and Basalt Golem are new. Granite Golem is the planned Rock Golem (cut on 18 Dec) brought back under a new name at its level 30. Marble Golem is the Gargoyle renamed, keeping its Ruined Chapel and Stone Heart; Summoned Gargoyle becomes Summoned Marble Golem.
 - Ancient Sentinel (rune-carved) and Temple Warden (bronze) are golem recolours and keep their items.
 
-Still open: Frog; then the one-off enemies.
+### One-off enemies (owner, 21 Dec)
+
+Answers: recolours "Only the close fits"; goats, horses and mimics "Keep as six sprites"; Titans "Three unique sprites"; the plain four "Archive all four".
+
+- **Now recolours:** Fishfolk Raider and Fishfolk Tidecaller (Lizardman body), Sand Djinn (Ghost), Archdemon (Imp), Magma Brute (Golem).
+- **Archived with their camps and maps (12 entries):** Firefly Swarm, Giant Dragonfly, Giant Moth, Abyss Watcher. No item lost its only source.
+- **Own sprite, kept (31):** Cow, Sheep, Chicken, Pixie, Garden Gnome, Cave Bat, Great Hare, Wild Goat, Spider, Giant Snail, Dryad, Sporeling, Giant Jellyfish, Changeling, Mountain Ram, Desert Scorpion, Mimic, Haunted Book, Haunted Chandelier, Giant Octopus, Unicorn, Golden Mimic, Nightmare, Thunderbird, White Hart, Void Beast, Frost Titan, Magma Titan, Void Horror, Storm Titan, Bone Dragon.
+
+The roster after this pass: 131 enemies; 81 are recolours of 17 bodies, 50 have their own sprite (9 elementals, 10 bosses, 31 one-offs).
+
+Still open: Frog as an enemy.
