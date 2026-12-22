@@ -421,3 +421,15 @@ Owner: "I don't want full sets from monster parts. There should be a few special
 - **Kept, one each:** Wolf Hood, Frost Wolf Hood, Bear Paw Gloves, Polar Bear Coat, Snakeskin Boots, Salamander Coat, Smith's Gloves (job gear), Ember Fiend Gauntlets, Storm Eel Vest, Skull Mask, Bone Buckler, Dragon Bone Helm, Barrow Helm, Death Knight Helm.
 - **Archived (22):** Bone Chest, Bone Gauntlets, Bone Bracers; Snakeskin Vest, Gloves, Hood; Frost Wolf Coat, Mittens, Cloak; Bear Head Hood; Polar Bear Hood; Salamander Hood; Forge Gauntlets; Storm Eel Boots, Hood; Dragon Bone Gauntlets, Chest; Barrow War Crown, Bracers; Death Knight Boots, Chest, Gauntlets.
 - Left for their own rounds: the demon pieces (Hoof Boots, Horn Helm, Wing Cape: three different parts, one piece each), the Sky Tyrant's three pieces, the two Death Knight capes, Wolf-Snout Helm.
+
+### Tailor outfits and element robes (owner, 21 Dec)
+
+Answers: special cloths "One piece per cloth"; element robes "One per element, six in all"; job and costume clothes "One per skill or style, cut costumes to a few". 62 pieces archived.
+
+- **One piece per special cloth:** Waxed Rain Hat, Greenwood Hood, Ball Gown (Satin), Velvet Jacket, Quilted Silk Jacket, Brocade Coat, Wizard Hat (Silk and Iris), Cat Burglar Suit (Shadow Silk), Shroud Robe, Fireproof Coat, Cloud Linen Tunic. Singles kept: Royal Slippers, Frost Gloves, Moonlit Veil.
+- **Element robes, one each at the top tier:** Inferno (Fire), Ocean (Water), Tempest (Wind), Wildwood (Nature), Radiant (Light), Shroud (Dark).
+- **Work pieces kept:** Gardener's Apron and Beekeeper's Veil (Farming), Smith's Apron, Laboratory Coat (Science), Foreman's Coat, Healer's Robe (Faith), Summoner's Robe, Enchanter's Sleeves, Bowyer's Arm Wraps (Fletching), Guard's Disguise (Crime). Style pieces: Marksman's Coat (Ranged), Wizard Hat (Magic), Bandit Mask (Stealth).
+- **Costumes kept:** Jester's Motley, Golden Koi Kimono, Jewelled Turban.
+- Also kept as monster or rare-drop pieces: Changeling Veil, Plague Doctor Hood, Drowned Captain's Coat, Robe of the Still Mind.
+- Archived with their base piece: the enchanted Windborne Archer's Gloves and Windcatcher Feathered Hat. Beast Tamer's Coat went because Taming is cut.
+- Every special cloth still has at least one use.
