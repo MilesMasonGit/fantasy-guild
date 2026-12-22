@@ -536,3 +536,15 @@ Answers: part jewellery "One per part"; gem pieces "One per gem"; lucky and plai
 - **Lucky and plain pieces kept:** Lucky Rabbit's Foot, Clover Charm, Pixie Dust Charm, Golden Maple Brooch, Lucky Doubloon, Little Bell Earrings, Giant's Belt. Archived: Lucky Penny Pendant, Lucky Iron Ring, Copper Brooch, Copper Arm Ring, Needle Brooch, Silver Bell Anklet, Moonsilver Bracelet.
 - **Near-twins archived:** Champion's Buckle, Paladin Relic Medal, Changeling Mirror Charm, Moonsilver Collar, Prayer Shawl, Silk Cravat.
 - **In-between parts:** Rose Quartz Beads archived (nothing left to make); Bone Beads removed, the Bone Prayer Beads are made straight from Bones and String. Paladin Gilt Bar is down to one use (Redeemed Paladin).
+
+### Bags, archer gear and dice (owner, 21 Dec)
+
+Answers: bags "Eleven, one per job"; archer gear "Six"; dice "Weighted Bone Dice only". 15 archived.
+
+- **Bags and kits kept:** Potter's Kit, Harvest Basket, Bait Pouch, Miner's Satchel, Mote Pouch, Map Case, Loot Bag, Alchemist's Satchel, Burglar's Roll, Specimen Kit, Explorer's Pack. Archived: Belt Pouch, Silk Coin Purse, Courier's Satchel, Scroll Case, Specimen Satchel.
+- **Archer gear kept:** Leather Quiver, Ranger's Quiver, Moon Cloth Quiver, Leather Bracer, Storm Eel Bracer, Spotter's Monocle. Archived: Python Quiver, Studded Bracer, Bone, Horn and Jade Thumb Rings, Topaz and Ruby Archer's Rings.
+- **Dice:** Weighted Bone Dice stays. Archived: Giant's Dice, Bone Dice Cup, Giant Bone Dice Blanks.
+
+Trinkets and off-hands pass closed: 283 at the start, 214 now (145 trinkets, 34 off-hands, 19 rings, 16 amulets).
+
+Next: potions, elixirs and poisons; tools; camps and nodes; "Other material" leftovers.
