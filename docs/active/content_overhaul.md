@@ -548,3 +548,16 @@ Answers: bags "Eleven, one per job"; archer gear "Six"; dice "Weighted Bone Dice
 Trinkets and off-hands pass closed: 283 at the start, 214 now (145 trinkets, 34 off-hands, 19 rings, 16 amulets).
 
 Next: potions, elixirs and poisons; tools; camps and nodes; "Other material" leftovers.
+
+## Topic pass 15: Potions, elixirs and poisons (owner, 21 Dec)
+
+Left for the effects review: the 39 potions already live or planned, and the six trophy elixirs (Golden Koi, Death Knight's, Ashen Crown, Champion's Laurel, Idol's Gold, Black Ink).
+
+Answers: lures "Six"; new weapon poisons "None"; skill and rest draughts "Four"; combat draughts and flasks "Eight". 21 archived.
+
+- **Camp lures kept** (a new mechanic, for the owner's review): Blood Bait, Honey Trap, Grave Dirt Lure, Ember Lure, Brimstone Incense Burner, and the fishing Rainbow Bait. Archived: Glow Jar Lure, Saucer of Milk, Fly Bait, Rotten Meat Lure, Seaweed Bundle Lure.
+- **Weapon poisons:** only the three planned ones (Creeping, Numbing, Corrosive). Archived: Sleeping Venom, Weakening Poison, Fear Venom, Stiffening Venom, Spreading Plague, Forgetting Draught.
+- **Skill and rest draughts kept:** Dyer's Eye, Note-Taker's, Silver Tongue Tonic, Night Shift. Archived: Fine Fingers, Heartwood, Gill, Second Wind, Wake.
+- **Combat draughts and flasks kept:** Brawler's Tonic, Spellwell, Bubble Shield, Vanishing, Sixth Sense, Piercing Shot, Fire Flask, Cleansing Mist Flask. Archived: Night Eye, Deepwater, Shrinking, Storm Rod.
+- Ginseng Draught (an in-between part with no use) archived. Untouched: Rustproof Wax, Mould Wash, Silkening Bath.
+- Open: Lost Elixir of Life (an ultra-rare find) has no use. Down to one use: Bottled Shadow (Vanishing Draught), Grave Dust (Grave Dirt Lure). Venom now goes into the Venom Arrow and Stinger Spear only.
