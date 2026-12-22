@@ -355,15 +355,17 @@ Each enemy's card on the board now has a **Body** line naming its base, and reco
 | Rat | Rat 1, **Giant Rat 12, Plague Rat 45** |
 | Bee | Bee 6, **Hornet 30** |
 | Imp | Imp 48, Ember Fiend 48, Chain Devil 54, Bone Devil 61 |
-| Knight | Clockwork Knight 52, Pirate Captain 52, Fallen Knight 73, Fallen Paladin 79, Death Knight 84 |
-| Wizard | Vampire 62, Tower Wizard 63, Vampire Count 72, Demon Warlock 77 |
-| Lizardman | Salamander 54, Great Salamander 57 |
+| Knight | Bandit 22, Clockwork Knight 52, Pirate Captain 52, Fallen Knight 73, Fallen Paladin 79, Death Knight 84 |
+| Wizard | Bog Witch 39, Vampire 62, Tower Wizard 63, Vampire Count 72, Demon Warlock 77 |
+| Lizardman | Sulphur Lizardman 16, Lizardman Brute 24, Salamander 54, Great Salamander 57 |
 | Bear (new body) | Bear 23, Great Grizzly 28, Polar Bear 58 |
 | Snake (new body) | Viper 26, Jungle Python 54, Storm Eel 62 |
 | Giant or Golem (new body) | Gargoyle 50, Frost Ogre 59, Hill Giant 67, Ancient Sentinel 69, Cloud Giant 70, Storm Giant 76, Fire Giant 80, Temple Warden 83 |
 
 Bold = the nine new recolours. They drop shared parts already in the plan; their camps are left for the sources pass.
 
-**Left cut, waiting on the owner:** ten enemies in the approved table carry the owner's cut from the 18 Dec enemies review, so they were not brought back: Queen Bee, Sulphur Lizard, Big Lizard, Basilisk, Bandit, Bog Witch, Naga, Rock Golem, Troll, Lich. (Fire Elemental Chief is cut too.) Without the two lizards and Basilisk the Lizardman body has only the two salamanders.
+**Brought back (owner, 21 Dec: "Bring back the four"):** Sulphur Lizard (proposed name Sulphur Lizardman, 16), Big Lizard (proposed name Lizardman Brute, 24), Bandit 22 (Knight body) and Bog Witch 39 (Wizard body). With the lizards came their camps, their maps and Lizard Scale. The two renames are of live entries, so they go in a change pack. Bandit and Bog Witch have no drops or camp yet (sources pass); Bog Witch was planned as a boss and is now an ordinary Wizard recolour.
+
+**Still cut from the 18 Dec review:** Queen Bee, Basilisk, Naga, Rock Golem, Troll, Lich, Fire Elemental Chief, Minotaur and Minotaur Lord.
 
 Still open: trimming the crowded Giant or Golem body; Minotaur and Minotaur Lord (cut on 18 Dec); Frog; then the one-off enemies.
