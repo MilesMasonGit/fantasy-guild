@@ -451,3 +451,14 @@ Answers: style capes "One per style"; trophy capes "Yes, apply them". The skill-
 - **Style capes, one each:** Traveller's Cloak 13 (any style), Hunter's Cloak 33 (Ranged), Shadow Cloak 53 (Stealth), Mage's Mantle 73 (Magic), Knight's Cape 75 (Melee). Archived: Squire's Cape, Duelist's Cape, Berserker's Cape, Ranger's Cloak, Apprentice's Cape, Battle Mage Cape, Assassin's Shroud, and the enchanted Quickstep Cape and Leafshade Ranger's Cloak that were made from two of them.
 - **Material and trophy capes kept:** Pixie Wings, Fur Cloak, Feather Cape, Cloud Cape, Royal Cape, Dragonlord's Cape, Demon Wing Cape. Archived: Velvet Cape, Shroud Cape, Death Rider's Cloak, Death Knight's Cape, Archdemon's Cape, Carnival Cape.
 - Banner Cape (enchanted from the Knight's Cape) waits for the enchanted round.
+
+### Enchanted armour (owner, 21 Dec)
+
+Answers: Warded Chestplates "Keep the five"; one-offs "The eight made from base armour".
+
+- **Warded Chestplates:** one per metal stays as Enchanting's armour base set. Their Mote now steps up: Copper and Iron a Lesser Nature Mote, Mythril and Adamantine a Greater, Darkmetal a Pure (the three changed ones are planned entries, so this joins the Enchanting change pack).
+- **Kept (8):** Swift Leather Boots, Nimble Leather Gloves, Ember-Warded Hard Chest, Featherstep Silk Slippers, Frostgrip Adamantine Plate Gloves, Lifebound Blue Dragonscale Chest, Burning Darkmetal Plate Gloves, Dread Darkmetal Helmet.
+- **Archived (3):** Moonlit Wolf Hood, Steady-Aim Marksman's Coat, Banner Cape: enchanted versions of pieces that are already special.
+- **Rule:** enchanting improves base armour, never a special piece.
+
+Armour pass closed, apart from the 16 skill capes, which the owner has not decided.
