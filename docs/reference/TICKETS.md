@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1069**
+**Next free number: T-1073**
 
 ---
 
@@ -442,6 +442,10 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1066 | P1 | built 2026-12-17 (on `main`) | *For: director.* **The check refuses a Farmland that only grows things.** `lifecycleAudit.js` (about line 396) wants a Construction recipe for every Foundation sold at the Shop, and does not count planting recipes (`plant`), so the Farmland pack is blocked with that one reason (`foundation.kind` on `token_farmland`). Count a planting recipe of any skill. Also look at: the world's herbs line says Alchemy, while its Token, the Lavender Garden, becomes Farming work with that pack (`cellMat.js:161` sets heroes by the line's skill). | content agent 2026-12-17 |
 | T-1067 | P3 | open | *For: writer.* **The Guidebook and Limes still describe the old Field and Herb Garden.** The Guidebook's Fields topic and `src/systems/quests/limesText.js` (about line 44) speak of building a Field or a Herb Garden; since the Farmland pack a player buys Farmland, picks what to plant, and it grows ([concept_farmland_lifecycle.md](../active/concept_farmland_lifecycle.md)). After the Farmland pack is Synced. | director 2026-12-17 |
 | T-1068 | P3 | open | *For: director.* **Retire the old Field code**: `Fields.js` and the `field` and `herb_garden` station kinds, once no content holds a Field (after the Farmland pack is Synced and older saves are carried over). | director 2026-12-17 |
+| T-1069 | P2 | open (brief 1270 D1) | *For: director.* **A carried Token is drawn crisp** (owner 2026-12-21): the drag overlay stands on whole device pixels (`pickupFlight.js` adds an unrounded offset) and off its own compositor layer (`will-change-transform` on the overlay's wrapper in `DndKit.jsx`), so it draws the same pixels as on the mat. Finishes T-851's drag-ghost part. | owner 2026-12-21 |
+| T-1070 | P3 | open (brief 1270 D2) | *For: director.* **A carried Token keeps its mat animation** (owner 2026-12-21): an enemy's idle sheet, a tree's sway, a Foundation's bob, every stepped motion, from the same clocks and continuing its cycle; today the sheet animates on the board only. | owner 2026-12-21 |
+| T-1071 | P4 | open (brief 1270 D1) | *For: director.* **No pickup fade** (owner 2026-12-21): drop the 60 % to full opacity fade on the drag overlay; the Token is solid at once. | owner 2026-12-21 |
+| T-1072 | P2 | open (brief 1270 R1, W1) | *For: director.* **Walking heroes look darker** (owner 2026-12-21; the owner reads it as a contrast flicker from moving screen pixel to screen pixel, not darker art): measure first, art and stepping, at the owner's maximised window and 125 %; then fix by the finding, with a pick page first if the walker's look changes. | owner 2026-12-21 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
