@@ -526,3 +526,13 @@ Answers: instruments "Six"; banners and lanterns "Four"; books "Eight"; the rest
 - **The rest kept:** Copper, Gold and Moonsilver Sceptres, Bone Rod, Crystal Focusing Lens, Mirror of the Frozen Heart, Offering Bowl, Communion Cup, Dragon Horn Relic, Bone Dice Cup. Archived: Warding Rod, Crystal Pendulum, Mote Prism, Moon Tear Lens, Gold Incense Burner, Dark Chalice, Silk Leash, Petrified Wood Shield.
 - **In-between parts left with nothing to make, archived:** Silver Braid, Salamander Essence, Void Sample.
 - Down to one use: Blood Ruby (Crimson Arbalest), Petrified Wood (Petrified Club), Dragon Sample (Woken Fossil Dragon), Crystal Prism (Sun Shard Prism).
+
+### Crafted rings, amulets and jewellery (owner, 21 Dec)
+
+Answers: part jewellery "One per part"; gem pieces "One per gem"; lucky and plain pieces "Seven"; special pieces "Fifteen". 31 archived.
+
+- **One piece of jewellery per monster part:** Bone Ring (Bones), Claw Necklace (Claw), Fang Amulet (Fang), Dragon Bone Shoulder Guards, Demon Horn Ring. Archived: Carved Bone Hairpin, Bone Lockpicks, Carved Bone Bracelet, Bone Whistle, Bone Amulet, Bone Shoulder Guards, Claw Charm, Ember Claw Charm, Claw Bracers, Talon Pendant, Pack Leader Bracers, Dragon Bone Neck Ring, Fossil Dragon Shoulder Guards, Warlock Horn Ring. The ten single-part pieces stay.
+- **One per gem:** Jade Cicada Charm, Rose Quartz Pendant. Archived: Jade Belt Hook, Jade Hairpin, Rose Quartz Bracelet, Rose Quartz Prayer String.
+- **Lucky and plain pieces kept:** Lucky Rabbit's Foot, Clover Charm, Pixie Dust Charm, Golden Maple Brooch, Lucky Doubloon, Little Bell Earrings, Giant's Belt. Archived: Lucky Penny Pendant, Lucky Iron Ring, Copper Brooch, Copper Arm Ring, Needle Brooch, Silver Bell Anklet, Moonsilver Bracelet.
+- **Near-twins archived:** Champion's Buckle, Paladin Relic Medal, Changeling Mirror Charm, Moonsilver Collar, Prayer Shawl, Silk Cravat.
+- **In-between parts:** Rose Quartz Beads archived (nothing left to make); Bone Beads removed, the Bone Prayer Beads are made straight from Bones and String. Paladin Gilt Bar is down to one use (Redeemed Paladin).
