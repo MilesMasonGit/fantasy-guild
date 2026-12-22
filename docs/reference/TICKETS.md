@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1078**
+**Next free number: T-1081**
 
 ---
 
@@ -452,6 +452,7 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1076 | P2 | open (brief 1280) | *For: director.* **Display scaling of 100, 125 and 150 % stays crisp at every size** (owner 2026-12-21), by brief 1080's device-pixel rules. | owner 2026-12-21 |
 | T-1077 | P2 | open (brief 1280 S0, S3) | *For: director.* **The size camera**: a script that screenshots every screen at every size and scaling and checks nothing is cut off, overlapping or off the pixel grid; run first on today's game, then on every merge. | owner 2026-12-21 |
 | T-1079 | P4 | open | *For: director.* **A walker can stand between pixels for a moment**: a tick that comes early (91 ms) ends the glide one jump short, and the next one then runs off the pixel grid for about 100 ms (0.2 to 5 % of walking frames, 100 % scaling only). Glide from where the box really stands. | brief 1270 R1, 2026-12-21 |
+| T-1080 | P2 | open | *For: director.* **An item another hero refuses comes off its owner**: with hero A's panel open, drag a worn item from A's slot onto a hero on the hero bar who cannot take it (level too low, or already carries one). They say they can't equip it, and A's item goes to the Bank anyway. `DockHeroFigure`'s `onDrop` answers `false` on a refusal, which counts as a miss; the mat's own path (`itemOnHero.js`) answers `DROP_REFUSED`. Fix it the same way, with a test. | brief 1280 S1, 2026-12-22 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
