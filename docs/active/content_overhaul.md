@@ -488,3 +488,4 @@ Answers: element arrows "Six, one per type"; trick arrows "Four"; part arrows "Y
 - **Early special bows** ("Horn Bow and Driftwood Bow"): archived Thorn Bow, Bamboo Bow, Bone-Backed Bow.
 - **Later special bows** ("Six: drop the demon twin"): Dragon Horn, Salamander, Flight, Archdemon, Dragon and Starfall Bows stay; Warlock Horn Bow archived.
 - **Special crossbows** ("Four: drop the Bamboo Crossbow"): Repeating Crossbow, Crimson Arbalest, Void Crossbow, First Light Arbalest stay.
+- Nightmare Glue (an in-between part of the Nightmare Hoof) had only the Warlock Horn Bow left to make, so it is archived too.
