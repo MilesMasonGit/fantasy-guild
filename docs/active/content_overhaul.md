@@ -500,3 +500,14 @@ Answers: odd shapes "Six, by the metal rule"; part weapons "One per part"; gem w
 - **In-between parts removed:** Claw Blade, Barbed Spear Head, Giant Knuckle Maul Head (the Maul is Bones and Adamantine), Dragon Bone Ash, Coral Spear Head (the Javelin is a Broken Blade and Iron), Polished Amber Fossil, Flash Powder, Fire Giant Hammer Head.
 - **Amber Fossil** lost its only use, so by the jobless-parts rule it is now a trinket: the old bug in the amber brings a little luck.
 - Summoner staffs untouched: Bone Sceptre, Titan Caller's Staff. Beast Heart is down to one use (Frost Fang Dagger).
+
+### Wands, top staffs and enchanted weapons (owner, 21 Dec)
+
+Answers: special wands "Five, one per element"; enchanted weapons "Nine: one fire sword, one shadow bow".
+
+- **Gem wands** stay (Turquoise, Pearl, Amber, Rose Quartz, Jade, Onyx), by the gem rule.
+- **Special wands, one per element:** Cedar Master (Nature), Ghostwood (Dark), Moonwood (Light), Emberwood (Fire), Stormwood (Electric). Archived: Heartwood Wand, Wand of Nightfall.
+- **Top staffs** stay: Grandmaster Dark, Grandmaster Light, Staff of the Black Wood, Staff of Nothing.
+- **Enchanted weapons kept (9):** Flaming Iron Sword, Ember Maple Bow, Shadow Mythril Dagger, Cursed Iron Cleaver, Featherweight Mythril Rapier, Shadowfang Adamantine Claws, Stormcut Darkmetal Chakram, Ashen King's Greatsword Rekindled, Starlit Darkmetal Katana. Archived: Burning Mythril Sword, Hellfire Darkmetal Sword, Shadow Ebony Bow.
+
+Weapons pass closed: 202 weapons at the start, 162 now.
