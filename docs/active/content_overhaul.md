@@ -572,3 +572,14 @@ Owner: "I want these to be primarily sourced through smithing, we don't really n
 - **Archived enchanted tools (3):** Glowing Copper Pickaxe, Deep-Calling Master Rod, Shock Mythril Harpoon.
 - Leviathan Spine Harpoon Head (in-between) removed; the Harpoon of the Deep is made straight from Leviathan Scale.
 - Note: the three fishing rods and the Trap are made in Crafting, not Smithing; left as they are.
+
+## Topic pass 17: Camps, fishing spots and nodes (owner, 21 Dec)
+
+Left alone: the enemy camps (one per kept enemy; missing camps wait for the sources pass), Leylines, Shrines, farm plots.
+
+Answers: hollow nodes "Archive all nine"; doubled treasure sites "Fold the two closest".
+
+- **Archived, nothing of their own left:** Hidden Oasis, Glowing Bay (Fishing); Fish Pond, Mushroom Log (Farming); Fairy Ring (Forestry); Lapis Seam, Crystal Dunes, Deep Amber Seam, Lava Tube (Mining). The last five were kept by hand on 18 Dec, before their special finds were cut.
+- **Folded:** Smugglers' Cellar into the Smuggler's Cache (which now also gives the Smugglers' Ledger and Smuggler's Earring); Dwarven Ruin into the Dwarven Hoard (same Lost Dwarven Hammer).
+- Kept as pairs: Ancient Barrow and Barrow Cache; Treasure Isle and Pirate Cache.
+- Down to one use: Torch (Buried Chest), Mushroom Spores (Mushroom Bed), Torn Map Scrap (Lost Mine).
