@@ -472,3 +472,12 @@ Armour pass closed, apart from the 16 skill capes, which the owner has not decid
 - **Copper and Iron Bow and Wand** (owner: "Cut them"): already marked to leave the game when the Fletching bows and Enchanting wands arrive (November ruling); nothing else in the plan is made from them. For the director at that time: three test files mention them (CombatGear.test.js, the render golden fixture, one save-bank fixture).
 
 Next: special weapons (arrows; bows and crossbows; thrown; melee; wands; enchanted).
+
+### Special arrows and thrown weapons (owner, 21 Dec)
+
+Answers: element arrows "Six, one per type"; trick arrows "Four"; part arrows "Yes" (one piece per part); thrown "Six, keep the blowpipe as well."
+
+- **Element arrows, one per damage type** (matching the six gem bolts): Fire, Venom (Poison), Lightning (Electric), Ice, Devil Barb (Dark), Holy (Light). Archived: Magma Glass Arrow, Frost Fang Arrow.
+- **Trick arrows:** Piercing, Sleep, Explosive, Gold-Fletched. Archived: Broadhead, Flash.
+- **Stone and part arrows:** Bone Arrow (now made straight from Bones), Flint Arrow, Nightmare Arrow. Archived: Bone Bolt, Bone Arrowheads, Scorpion Arrow.
+- **Thrown:** Leather Sling, Boomerang, Bamboo Blowpipe, Chain Bola, Coral Javelin, Harpoon of the Deep. Archived: Sling Stones, Silk Bola. The blowpipe has no darts in the plan yet.
