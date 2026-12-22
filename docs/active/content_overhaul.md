@@ -433,3 +433,13 @@ Answers: special cloths "One piece per cloth"; element robes "One per element, s
 - Also kept as monster or rare-drop pieces: Changeling Veil, Plague Doctor Hood, Drowned Captain's Coat, Robe of the Still Mind.
 - Archived with their base piece: the enchanted Windborne Archer's Gloves and Windcatcher Feathered Hat. Beast Tamer's Coat went because Taming is cut.
 - Every special cloth still has at least one use.
+
+### Helms, crowns and masks (owner, 21 Dec)
+
+Answers: horned helms "One per part"; masks "Three more"; crowns "Four"; odd ones "Drop the two twins". 14 archived.
+
+- **Horned helms, one per part:** Horn Helm, Antler Helm, Dragon Horn Helm, Demon Horn Helm. Archived: Spiral Ram Helm, Stag Crown, Crown Helm of the Forest, Dragon Slayer Hat, Warlock Horn Helm, Wolf-Snout Helm.
+- **Masks:** Skull Mask, Bandit Mask, Executioner's Hood, Bone Devil Mask, Death Mask. Archived: Black Leather Mask, Ghoul Mask.
+- **Crowns:** Flower Crown, Gilded Laurel Wreath, Forest King's Crown, Crown of the Night Sky. Archived: Copper Headband, Forest Lord Mask, Thorn Crown, Sky Tyrant Circlet (the Sky Tyrant keeps its Winged Helm and Talons, two pieces).
+- **Odd ones kept:** Hunter's Goggles, Bell Helm, Leather Eyepatch, Vampire Hunter's Hat, Winged Helm of the Sky Tyrant. Archived: Beekeeper's Helm, Vampire Hunter's Coat.
+- Dryad Bark now has one use (Forest King's Crown); every other part keeps several.
