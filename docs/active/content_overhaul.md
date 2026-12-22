@@ -412,3 +412,12 @@ Owner's answers: ordinary enemies keep "One part, plus one rare find"; bosses an
 - **Both cloth sets stay** (owner, asked again because the first question left out the 18 Dec ruling): Magic is Hood and Robe, Stealth is Bandana and Vest, with shared Gloves and Slippers. Six pieces a tier.
 
 Next: the special pieces (about 235): tailor outfits, monster-part sets, helms and headwear, capes, enchanted versions.
+
+### Monster-part armour (owner, 21 Dec)
+
+Owner: "I don't want full sets from monster parts. There should be a few special items that can be crafted, not whole sets. For example, a Wolf's Head Hood that is made from Wolf Fur, not a full Wolf Fur set."
+
+- **Rule:** a monster part makes one special armour piece, never a set.
+- **Kept, one each:** Wolf Hood, Frost Wolf Hood, Bear Paw Gloves, Polar Bear Coat, Snakeskin Boots, Salamander Coat, Smith's Gloves (job gear), Ember Fiend Gauntlets, Storm Eel Vest, Skull Mask, Bone Buckler, Dragon Bone Helm, Barrow Helm, Death Knight Helm.
+- **Archived (22):** Bone Chest, Bone Gauntlets, Bone Bracers; Snakeskin Vest, Gloves, Hood; Frost Wolf Coat, Mittens, Cloak; Bear Head Hood; Polar Bear Hood; Salamander Hood; Forge Gauntlets; Storm Eel Boots, Hood; Dragon Bone Gauntlets, Chest; Barrow War Crown, Bracers; Death Knight Boots, Chest, Gauntlets.
+- Left for their own rounds: the demon pieces (Hoof Boots, Horn Helm, Wing Cape: three different parts, one piece each), the Sky Tyrant's three pieces, the two Death Knight capes, Wolf-Snout Helm.
