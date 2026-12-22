@@ -462,3 +462,13 @@ Answers: Warded Chestplates "Keep the five"; one-offs "The eight made from base 
 - **Rule:** enchanting improves base armour, never a special piece.
 
 Armour pass closed, apart from the 16 skill capes, which the owner has not decided.
+
+## Topic pass 13: Weapons, base sets (21 Dec)
+
+- **Metal melee** (Smithing): a Dagger and Sword per metal plus two or three signature weapons, as settled in the metal pass. Unchanged.
+- **Bows** one per wood (nine), **Crossbows** one per metal (five), **Wands** in five ranks. Unchanged.
+- **Staffs** (owner: "Three ladders, plus two top staffs"): Fire, Ice and Electric keep five ranks each; Grandmaster Dark Staff and Grandmaster Light Staff stay as late specials. Archived: Novice Light, Poison, Water and Dark Staffs. Other damage types come from a Wand and a Tome.
+- **Gem bolts** (owner: "only high-value gems, maybe one low value gem - quartz bolt"): Topaz, Ruby, Sapphire, Emerald, Amethyst, Diamond and Quartz Bolts stay. Archived: Rose Quartz, Turquoise, Amber, Jade and Onyx Bolts. **This amends the gem pass:** a low-value gem's set is now a Wand and an Orb, not a Bolt (Quartz excepted).
+- **Copper and Iron Bow and Wand** (owner: "Cut them"): already marked to leave the game when the Fletching bows and Enchanting wands arrive (November ruling); nothing else in the plan is made from them. For the director at that time: three test files mention them (CombatGear.test.js, the render golden fixture, one save-bank fixture).
+
+Next: special weapons (arrows; bows and crossbows; thrown; melee; wands; enchanted).
