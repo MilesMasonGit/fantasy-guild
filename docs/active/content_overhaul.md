@@ -402,3 +402,13 @@ Owner's answers: ordinary enemies keep "One part, plus one rare find"; bosses an
 - Odd names left by the folds, for a later look: Leviathan Spine Harpoon Head, Fire Giant Hammer Head, Titan Stone Block (now made from Titan Bone), Rotten Meat Lure (now made from Plague Vial), Watchtower Lens (now made from Rune Plate).
 
 **Jobless parts become trinkets (owner, 21 Dec):** "If something "needs a job" then it should just be a trinket with a special effect." Sixteen enemy drops that nothing was made from are now trinkets a hero wears, each with one plain effect (the effects are first drafts for the effects review): Black Coffin Nails, Elemental Silt, Ghost Wax, Infernal Brand, Fire Gland, Unicorn Horn, Tidecaller Conch, Endless Coin Purse, Gold Tooth, Black Rose, Golden Antler, Molten Heart of the Titan, Crown of the Four Winds, Crown of Nothing, Star Seed, Heart of the Star Gate. Not converted: Signet Ring and Storm Core (shared drops; Storm Core is one of the five Cores), Lizard Scale (live), and the five herb seeds enemies drop (they are for planting; the sources pass).
+
+## Topic pass 12: Armour, base sets (21 Dec)
+
+- **Metal:** five tiers (Copper, Iron, Mythril, Adamantine, Darkmetal), five pieces each: Helmet, Chestplate, Shield, Plate Gloves, Plate Boots. Unchanged.
+- **Leather:** three tiers (Leather, Hard Leather, Studded), five pieces each. Unchanged.
+- **Dragonscale:** owner kept "All four colours" (Green, Blue, Red, Black), five pieces each.
+- **Cloth:** owner kept five tiers (Fine, Wool, Silk, Moon, Void). The plain **Cape leaves the base set** (owner: "Four, no Cape"); capes are special pieces only. The five base Capes are cut and the Tailor Cape is made from the Void Robe instead.
+- **Both cloth sets stay** (owner, asked again because the first question left out the 18 Dec ruling): Magic is Hood and Robe, Stealth is Bandana and Vest, with shared Gloves and Slippers. Six pieces a tier.
+
+Next: the special pieces (about 235): tailor outfits, monster-part sets, helms and headwear, capes, enchanted versions.
