@@ -561,3 +561,14 @@ Answers: lures "Six"; new weapon poisons "None"; skill and rest draughts "Four";
 - **Combat draughts and flasks kept:** Brawler's Tonic, Spellwell, Bubble Shield, Vanishing, Sixth Sense, Piercing Shot, Fire Flask, Cleansing Mist Flask. Archived: Night Eye, Deepwater, Shrinking, Storm Rod.
 - Ginseng Draught (an in-between part with no use) archived. Untouched: Rustproof Wax, Mould Wash, Silkening Bath.
 - Open: Lost Elixir of Life (an ultra-rare find) has no use. Down to one use: Bottled Shadow (Vanishing Draught), Grave Dust (Grave Dirt Lure). Venom now goes into the Venom Arrow and Stinger Spear only.
+
+## Topic pass 16: Tools (owner, 21 Dec)
+
+Owner: "I want these to be primarily sourced through smithing, we don't really need special themed tools." Then: one-off smithed tools "Archive all five"; enchanted tools "Archive all three". 30 archived; no new tool drafts remain.
+
+- **Tools are the 17 in the game:** Woodaxe and Pickaxe in Copper, Iron, Mythril, Adamantine and Darkmetal; Mythril, Adamantine and Darkmetal Harpoons; Fishing Rod, Fine Fishing Rod, Master Rod; the Trap; Rusty Pickaxe and Rusty Woodaxe.
+- **Archived themed tools (22):** Drop Spindle, Hand Net, Weaving Shuttle, Measuring Rod, Darning Mushroom, Crayfish Trap, Crabbing Line, Leather Bellows, Fletching Jig, Bee Smoker, Bamboo Steamer, Driftwood Fishing Rod, Lobster Pot, Glass Cloche, Obsidian Fish Knife, Maple Shuttle, Venom Milking Glass, Marble Mortar, Silk Grapnel, Silk Pavilion, Lava Rod, Leviathan Gaff.
+- **Archived one-off smithed tools (5):** Copper Smith's Hammer, Copper Chisel, Copper Felling Wedge, Copper Mortar, Oven Rake.
+- **Archived enchanted tools (3):** Glowing Copper Pickaxe, Deep-Calling Master Rod, Shock Mythril Harpoon.
+- Leviathan Spine Harpoon Head (in-between) removed; the Harpoon of the Deep is made straight from Leviathan Scale.
+- Note: the three fishing rods and the Trap are made in Crafting, not Smithing; left as they are.
