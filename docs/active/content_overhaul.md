@@ -443,3 +443,11 @@ Answers: horned helms "One per part"; masks "Three more"; crowns "Four"; odd one
 - **Crowns:** Flower Crown, Gilded Laurel Wreath, Forest King's Crown, Crown of the Night Sky. Archived: Copper Headband, Forest Lord Mask, Thorn Crown, Sky Tyrant Circlet (the Sky Tyrant keeps its Winged Helm and Talons, two pieces).
 - **Odd ones kept:** Hunter's Goggles, Bell Helm, Leather Eyepatch, Vampire Hunter's Hat, Winged Helm of the Sky Tyrant. Archived: Beekeeper's Helm, Vampire Hunter's Coat.
 - Dryad Bark now has one use (Forest King's Crown); every other part keeps several.
+
+### Capes (owner, 21 Dec)
+
+Answers: style capes "One per style"; trophy capes "Yes, apply them". The skill-capes question was skipped, so the 16 level 99 skill capes are untouched and undecided. 15 archived.
+
+- **Style capes, one each:** Traveller's Cloak 13 (any style), Hunter's Cloak 33 (Ranged), Shadow Cloak 53 (Stealth), Mage's Mantle 73 (Magic), Knight's Cape 75 (Melee). Archived: Squire's Cape, Duelist's Cape, Berserker's Cape, Ranger's Cloak, Apprentice's Cape, Battle Mage Cape, Assassin's Shroud, and the enchanted Quickstep Cape and Leafshade Ranger's Cloak that were made from two of them.
+- **Material and trophy capes kept:** Pixie Wings, Fur Cloak, Feather Cape, Cloud Cape, Royal Cape, Dragonlord's Cape, Demon Wing Cape. Archived: Velvet Cape, Shroud Cape, Death Rider's Cloak, Death Knight's Cape, Archdemon's Cape, Carnival Cape.
+- Banner Cape (enchanted from the Knight's Cape) waits for the enchanted round.
