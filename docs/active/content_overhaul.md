@@ -481,3 +481,10 @@ Answers: element arrows "Six, one per type"; trick arrows "Four"; part arrows "Y
 - **Trick arrows:** Piercing, Sleep, Explosive, Gold-Fletched. Archived: Broadhead, Flash.
 - **Stone and part arrows:** Bone Arrow (now made straight from Bones), Flint Arrow, Nightmare Arrow. Archived: Bone Bolt, Bone Arrowheads, Scorpion Arrow.
 - **Thrown:** Leather Sling, Boomerang, Bamboo Blowpipe, Chain Bola, Coral Javelin, Harpoon of the Deep. Archived: Sling Stones, Silk Bola. The blowpipe has no darts in the plan yet.
+
+### Special bows and crossbows (owner, 21 Dec)
+
+- **Blowpipe** (owner: "Blowpipes can fire bolts, essentially just a thematically distinct crossbow. Probably gives some kind of bonus when using poison."): the Bamboo Blowpipe fires bolts like a crossbow, and poison bolts hit harder from it. The poison bonus is a new effect for the effects review.
+- **Early special bows** ("Horn Bow and Driftwood Bow"): archived Thorn Bow, Bamboo Bow, Bone-Backed Bow.
+- **Later special bows** ("Six: drop the demon twin"): Dragon Horn, Salamander, Flight, Archdemon, Dragon and Starfall Bows stay; Warlock Horn Bow archived.
+- **Special crossbows** ("Four: drop the Bamboo Crossbow"): Repeating Crossbow, Crimson Arbalest, Void Crossbow, First Light Arbalest stay.
